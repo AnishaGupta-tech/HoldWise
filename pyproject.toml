@@ -24,7 +24,7 @@ dependencies = [
 dev = ["httpx", "pytest", "pytest-cov", "ruff"]
 
 [tool.pytest.ini_options]
-testpaths = ["backend/tests"]
+testpaths = ["backend/tests", "ml/tests"]
 pythonpath = ["backend", "."]
 
 [tool.ruff]

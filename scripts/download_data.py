@@ -65,6 +65,13 @@ SOURCES.update(
         for site, (lat, lon) in WEATHER_SITES.items()
     }
 )
+# Full Expedia one-way fares, searches Apr-Oct 2022 (docs/SOURCES.md, D4). The 31 GB CSV inside the
+# 5.9 GB zip is converted once to Parquet and then removed; the zip stays as the locked source.
+SOURCES["expedia_flights"] = {
+    "url": f"{KAGGLE}/dilwong/flightprices",
+    "file": "data.zip",
+    "parquet": "itineraries.parquet",
+}
 SOURCES["ecb_fx"] = {
     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip",
     "file": "data.zip",
@@ -114,6 +121,20 @@ def extract_tables(archive: Path, folder: Path) -> None:
                 shutil.copyfileobj(source, out)
 
 
+def csv_to_parquet(folder: Path, out: Path) -> None:
+    """Convert the single extracted CSV to Parquet, then delete the CSV (rebuildable from the zip)."""
+    import duckdb
+
+    (csv,) = folder.glob("*.csv")
+    partial = out.with_suffix(".part")
+    duckdb.sql(
+        f"copy (select * from read_csv('{csv}', header=true)) to '{partial}' "
+        "(format parquet, compression zstd)"
+    )
+    partial.rename(out)
+    csv.unlink()
+
+
 def main() -> int:
     locked = json.loads(LOCK.read_text()) if LOCK.exists() else {}
     for key, source in SOURCES.items():
@@ -127,7 +148,11 @@ def main() -> int:
         if key in locked and locked[key]["sha256"] != digest:
             print(f"checksum mismatch for {key}: file changed since it was locked", file=sys.stderr)
             return 1
-        if target.suffix == ".zip":
+        if "parquet" in source:
+            if not (folder / source["parquet"]).exists():
+                extract_tables(target, folder)
+                csv_to_parquet(folder, folder / source["parquet"])
+        elif target.suffix == ".zip":
             extract_tables(target, folder)
         locked[key] = {"url": source["url"], "sha256": digest, "bytes": target.stat().st_size}
         print(f"ok {key} {target.stat().st_size} bytes")

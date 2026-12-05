@@ -1,0 +1,22 @@
+# Data licence log
+
+Checksums and exact URLs: `data/manifest.lock.json`. Raw data is not committed.
+
+| Key | Dataset | Declared licence | Checked | Caveat |
+|---|---|---|---|---|
+| hotel_bookings | Hotel booking demand (Antonio et al.), Kaggle cleaned mirror | CC BY 4.0 | Kaggle record, 5 Dec 2026 | Row counts per hotel match the paper |
+| india_fares | EaseMyTrip fare snapshots | CC0 | Kaggle record, 5 Dec 2026 | Scraped by the uploader |
+| dgca_domestic_city, dgca_international_city | DGCA city-pair traffic, parsed by Vonter, pinned commit | ODbL 1.0 | Repository, 5 Dec 2026 | Attribute DGCA and the repository; third-party parsing |
+| us_fares_2026 | Airfare time machine, US, 38,584,829 fares | "Research and educational use" | Kaggle record, 5 Dec 2026 | Scraped from Google Flights; not for commercial use |
+| freshretail_train, freshretail_eval | FreshRetailNet-50K, pinned revision | CC BY 4.0 | Dataset card, 5 Dec 2026 | Grocery retail, used only to test sold-out correction |
+| airbnb_bangkok, airbnb_singapore, airbnb_istanbul | Inside Airbnb, snapshots of Sep 2026 | CC BY 4.0 | Data policy page, 5 Dec 2026 | Attribute; do not republish raw files |
+| (not downloaded) | Expedia flight prices, 31 GB | CC BY 4.0 | Kaggle record | Needs a route subset; disk limit |
+
+## Observations at first load (5 Dec 2026)
+
+- Hotel: 119,390 rows; 180 with no guests, 715 with no nights, 2 with implausible rates. Flagged, not dropped.
+- Hotel: `Non Refund` bookings show 99.4% cancellation and `PRT` guests 56.6%. Both fields are held out until an ablation clears them.
+- DGCA domestic routes: Apr 2015 to Oct 2026, 137 distinct months, so some months are missing. Handle as gaps, not zeros.
+- US fares: 50 routes, searches 12 Mar to 30 Sep 2026, 7 to 180 days before departure. No seat counts.
+- FreshRetailNet: 44% of training series-days have at least one stock-out hour between 6:00 and 22:00.
+- Airbnb calendars look forward one year from a single snapshot and carry no price (prices are in listings). They show availability at one moment, not bookings, and unavailable may mean blocked by the host.

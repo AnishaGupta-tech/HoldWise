@@ -1,0 +1,67 @@
+{
+  "airbnb_bangkok_calendar": {
+    "bytes": 26243775,
+    "sha256": "9981924bbf13c672191f559ea61427a6f3b86bd96f18ab59082d4cae7ac6a9ad",
+    "url": "https://data.insideairbnb.com/thailand/central-thailand/bangkok/2026-09-22/data/calendar.csv.gz"
+  },
+  "airbnb_bangkok_listings": {
+    "bytes": 18669910,
+    "sha256": "87520f84e8ca495f6d48ae144685838c62d17e618e346e9c5e103120232a1f31",
+    "url": "https://data.insideairbnb.com/thailand/central-thailand/bangkok/2026-09-22/data/listings.csv.gz"
+  },
+  "airbnb_istanbul_calendar": {
+    "bytes": 23134061,
+    "sha256": "fafb934356a7872fca330f0073e6d8fc7c2ff6925be84c714440ab40893380e7",
+    "url": "https://data.insideairbnb.com/turkey/marmara/istanbul/2026-09-25/data/calendar.csv.gz"
+  },
+  "airbnb_istanbul_listings": {
+    "bytes": 13583358,
+    "sha256": "31f2e0429015e9111e06360f0124e2b4c6b1f24ac0d1b702290f4572e4bb8d21",
+    "url": "https://data.insideairbnb.com/turkey/marmara/istanbul/2026-09-25/data/listings.csv.gz"
+  },
+  "airbnb_singapore_calendar": {
+    "bytes": 2685997,
+    "sha256": "62635a1ffd91bf87b43c7ec32f4a3059f9341e6eb82bd3ff71cc9592a0b0ece3",
+    "url": "https://data.insideairbnb.com/singapore/sg/singapore/2026-09-23/data/calendar.csv.gz"
+  },
+  "airbnb_singapore_listings": {
+    "bytes": 1274919,
+    "sha256": "96dcc23048a03631aec9bbeee2f1e39b3bef871fc614e7a573df2e7dd42cb037",
+    "url": "https://data.insideairbnb.com/singapore/sg/singapore/2026-09-23/data/listings.csv.gz"
+  },
+  "dgca_domestic_city": {
+    "bytes": 4029087,
+    "sha256": "f4720ce6700c28bca65bc430cd769937642d33d0668d015fd000655aea963241",
+    "url": "https://raw.githubusercontent.com/Vonter/india-aviation-traffic/48d20c281f16ba9ce12319dbccc8d592e6299211/aggregated/domestic/city.csv"
+  },
+  "dgca_international_city": {
+    "bytes": 710321,
+    "sha256": "a8b24ceac4014215f27e9f73737320ef4ed7fb914642a660260deda707c7e99a",
+    "url": "https://raw.githubusercontent.com/Vonter/india-aviation-traffic/48d20c281f16ba9ce12319dbccc8d592e6299211/aggregated/international/city.csv"
+  },
+  "freshretail_eval": {
+    "bytes": 8440124,
+    "sha256": "1b118840664280c6b88bffc84c80ee1f54c05d911e354b7599e5da10995e960e",
+    "url": "https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K/resolve/c374e85975c82816c495acfa904cc55ab14a47d3/data/eval.parquet"
+  },
+  "freshretail_train": {
+    "bytes": 106436287,
+    "sha256": "6706832db892bbae4969c19d87e07975d2543d2ba7d7d4756360654785de5a3d",
+    "url": "https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K/resolve/c374e85975c82816c495acfa904cc55ab14a47d3/data/train.parquet"
+  },
+  "hotel_bookings": {
+    "bytes": 1308365,
+    "sha256": "27f3d58e41f60ae49813de60344d932bdbf6d48310ce19c5be209532e164612e",
+    "url": "https://www.kaggle.com/api/v1/datasets/download/jessemostipak/hotel-booking-demand"
+  },
+  "india_fares": {
+    "bytes": 4360218,
+    "sha256": "295e67ef7c8049301969862ef264d44d40811fc8ebb5b6783c90c87484dea146",
+    "url": "https://www.kaggle.com/api/v1/datasets/download/shubhambathwal/flight-price-prediction"
+  },
+  "us_fares_2026": {
+    "bytes": 114639288,
+    "sha256": "d38ca0afcc33e224655abe27c805066425efcdfd4164ec37cbd93b130d79c543",
+    "url": "https://www.kaggle.com/api/v1/datasets/download/pooyanayebi/airfare-time-machine-us-flight-prices"
+  }
+}

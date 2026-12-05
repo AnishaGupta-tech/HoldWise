@@ -1,0 +1,32 @@
+[project]
+name = "inventory-desk"
+version = "0.1.0"
+description = "Travel inventory investment desk (working name: Holdwise)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "catboost",
+  "duckdb",
+  "fastapi",
+  "highspy",
+  "holidays",
+  "lightgbm",
+  "numpy",
+  "pandas",
+  "pandera[pandas]",
+  "pyarrow",
+  "pydantic",
+  "scikit-learn",
+  "statsforecast",
+  "uvicorn[standard]",
+]
+
+[dependency-groups]
+dev = ["httpx", "pytest", "pytest-cov", "ruff"]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+pythonpath = ["backend", "."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

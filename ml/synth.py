@@ -71,19 +71,19 @@ ASSUMED = {
     "free_sale_cost_share_of_price": 0.88,
     "terms": {
         "releasable_allotment": {
-            "cost_share": 0.80,
+            "cost_share": 0.84,
             "release_days_before": 21,
             "refund_after_release": 0.0,
             "pay_share_upfront": 0.2,
         },
         "guaranteed_block": {
-            "cost_share": 0.72,
+            "cost_share": 0.78,
             "release_days_before": None,
             "refund_after_release": 0.0,
             "pay_share_upfront": 1.0,
         },
         "air_series": {
-            "cost_share": 0.78,
+            "cost_share": 0.82,
             "release_days_before": 30,
             "refund_after_release": 0.5,
             "pay_share_upfront": 0.25,

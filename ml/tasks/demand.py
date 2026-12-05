@@ -78,10 +78,12 @@ def finals(nights: pd.DataFrame, span) -> pd.DataFrame:
     return counts.reindex(full, fill_value=0).rename("y").reset_index()
 
 
-def on_books(nights: pd.DataFrame, origin: pd.Timestamp) -> pd.DataFrame:
+def on_books(
+    nights: pd.DataFrame, origin: pd.Timestamp, h_min: int = H_MIN, h_max: int = H_MAX
+) -> pd.DataFrame:
     window = nights[
-        (nights["night"] >= origin + pd.Timedelta(days=H_MIN))
-        & (nights["night"] < origin + pd.Timedelta(days=H_MAX))
+        (nights["night"] >= origin + pd.Timedelta(days=h_min))
+        & (nights["night"] < origin + pd.Timedelta(days=h_max))
     ]
     live = window[
         (window["booking_date"] < origin)
@@ -90,17 +92,17 @@ def on_books(nights: pd.DataFrame, origin: pd.Timestamp) -> pd.DataFrame:
     return live.groupby(["series", "night"]).size().rename("on_books").reset_index()
 
 
-def panel(nights, final, holidays, origins) -> pd.DataFrame:
+def panel(nights, final, holidays, origins, h_min=H_MIN, h_max=H_MAX) -> pd.DataFrame:
     """One row per (origin, series, night) with features known at the origin and the final."""
     by_night = final.set_index(["series", "night"])["y"]
     series = final["series"].unique()
     rows = []
     for origin in origins:
         ahead = pd.date_range(
-            origin + pd.Timedelta(days=H_MIN), origin + pd.Timedelta(days=H_MAX - 1), freq="D"
+            origin + pd.Timedelta(days=h_min), origin + pd.Timedelta(days=h_max - 1), freq="D"
         )
         grid = pd.MultiIndex.from_product([series, ahead], names=["series", "night"])
-        grid = grid.to_frame(index=False).merge(on_books(nights, origin), how="left")
+        grid = grid.to_frame(index=False).merge(on_books(nights, origin, h_min, h_max), how="left")
         grid["on_books"] = grid["on_books"].fillna(0)
         grid["origin"] = origin
         recent = final[

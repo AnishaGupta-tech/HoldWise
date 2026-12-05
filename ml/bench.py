@@ -62,17 +62,25 @@ def paired_bootstrap(a, b, rng: np.random.Generator) -> list[float]:
     return [float(np.quantile(means, 0.025)), float(np.quantile(means, 0.975))]
 
 
-def choose(scores: pd.DataFrame, metric: str, unit: list[str], order: list[str]) -> dict:
+def choose(
+    scores: pd.DataFrame,
+    metric: str,
+    unit: list[str],
+    order: list[str],
+    higher_is_better: bool = False,
+) -> dict:
     """Apply the choice rule. `scores` has a `model` column, the unit columns and `metric`."""
     rng = np.random.default_rng(SEED)
     per_unit = scores.groupby(["model", *unit])[metric].mean().unstack("model")
     per_unit = per_unit[[m for m in order if m in per_unit.columns]].dropna()
+    if higher_is_better:
+        per_unit = -per_unit
     means = per_unit.mean()
     best = means.idxmin()
     comparison = {}
     for model in per_unit.columns:
         interval = paired_bootstrap(per_unit[model], per_unit[best], rng)
-        gap = float(means[model] / means[best] - 1)
+        gap = float((means[model] - means[best]) / abs(means[best]))
         comparison[model] = {
             "gap_vs_best_pct": gap,
             "diff_vs_best_ci95": interval,
@@ -139,7 +147,7 @@ def note(
             "",
             "**Result.**",
             "",
-            "| Model | Mean | SD across units | Gap vs best | 95% CI of difference | Seconds |",
+            "| Model | Mean | SD across units | Worse than best by | 95% CI of difference | Seconds |",
             "|---|---|---|---|---|---|",
             *rows,
             "",

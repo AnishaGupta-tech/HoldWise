@@ -1,6 +1,21 @@
 {
   "rule": "Shared benchmark rules for every model comparison: metrics, bootstrap, choice rule, reports.\n\nThe choice rule is fixed here before any results are produced:\n  1. The deciding metric is set per task (lower is better) before running it.\n  2. The best model is the one with the lowest mean over scored units (folds or fold-segments).\n  3. A simpler model (earlier in the task's complexity order) is chosen instead when its mean is\n     within MARGIN of the best and the 95% paired-bootstrap interval of (simpler - best) includes\n     zero, i.e. the gap is not significant.\nThe first rolling origin of every task is used only for tuning and is never scored.",
   "tasks": {
+    "allocation_synthetic": {
+      "synthetic": true,
+      "deciding_metric": "expected incremental profit over free sale (INR) under the true demand process, per seed and planning date; CVaR95 loss reported against the limit",
+      "chosen": "milp_cvar",
+      "best": "milp_cvar",
+      "means": {
+        "last_year_growth": 24705545.924200002,
+        "mean_forecast": 17579926.50202222,
+        "greedy": 56269292.74936115,
+        "newsvendor": 49318587.163705565,
+        "milp_cvar": 73175128.1561556
+      },
+      "report": "allocation_synthetic.json",
+      "note": "allocation_synthetic.md"
+    },
     "cancel_hotel": {
       "synthetic": false,
       "deciding_metric": "log loss of cancellation probability (per fold and hotel)",

@@ -44,6 +44,11 @@
     "sha256": "171838853de5975c1b837195b908b75569617f3a34e4af266ec0b9201b3fae47",
     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip"
   },
+  "expedia_flights": {
+    "bytes": 5920770411,
+    "sha256": "e662b08ebe58ba8cd9fa25938e7cb6476997d071949cb629fa45588aaf8dedcf",
+    "url": "https://www.kaggle.com/api/v1/datasets/download/dilwong/flightprices"
+  },
   "freshretail_eval": {
     "bytes": 8440124,
     "sha256": "1b118840664280c6b88bffc84c80ee1f54c05d911e354b7599e5da10995e960e",

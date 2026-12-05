@@ -99,3 +99,30 @@ def load_us_daily_min(path: Path = US_FARES) -> pd.DataFrame:
     for column in ("departure_date", "search_date"):
         frame[column] = pd.to_datetime(frame[column])
     return frame
+
+
+EXPEDIA = RAW / "expedia_flights" / "itineraries.parquet"
+
+
+def load_expedia_legs(path: Path = EXPEDIA, sample_pct: int = 10) -> pd.DataFrame:
+    """Non-stop flights tracked across search dates: one row per leg and search date.
+
+    `legId` identifies one itinerary, so its fare path over search dates is the buy-or-wait
+    signal. `seats_remaining` is as displayed by Expedia (0 to 10, capped), the cheapest fare's
+    seats. `sample_pct` keeps a deterministic hash sample of legs to bound memory; whole legs are
+    kept or dropped, so fare paths stay complete. Declared CC BY 4.0 (docs/DATA_LICENSES.md).
+    """
+    query = f"""
+        select legId as leg_id, startingAirport || '-' || destinationAirport as route,
+               flightDate as departure_date, searchDate as search_date,
+               min(totalFare) as fare, arg_min(seatsRemaining, totalFare) as seats_remaining,
+               bool_or(isBasicEconomy) as basic_economy, count(*) as offers
+        from '{path}'
+        where isNonStop and totalFare > 0 and hash(legId) % 100 < {int(sample_pct)}
+        group by all
+    """
+    frame = duckdb.sql(query).df()
+    for column in ("departure_date", "search_date"):
+        frame[column] = pd.to_datetime(frame[column])
+    frame["days_before"] = (frame["departure_date"] - frame["search_date"]).dt.days
+    return frame.sort_values(["leg_id", "search_date"], ignore_index=True)

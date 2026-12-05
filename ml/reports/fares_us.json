@@ -1,0 +1,101 @@
+{
+  "task": "fares_us",
+  "synthetic": false,
+  "licence_note": "Research and education use only.",
+  "deciding_metric": "mean pinball loss over p10, p50, p90 of the fare 7 days later (USD)",
+  "unit_of_comparison": [
+    "fold",
+    "route"
+  ],
+  "tuning_fold": "2026-05-01",
+  "folds_scored": [
+    "2026-06-01",
+    "2026-07-01",
+    "2026-08-01",
+    "2026-09-01"
+  ],
+  "rows_scored": 858392,
+  "tuning": {
+    "chosen": {
+      "num_leaves": 31,
+      "learning_rate": 0.05,
+      "n_estimators": 300
+    },
+    "grid_pinball": [
+      5.271044191618524,
+      5.400267613465912,
+      5.474685374859575
+    ]
+  },
+  "features": [
+    "route",
+    "days_before",
+    "dow_departure",
+    "dow_search",
+    "fare",
+    "change_7d",
+    "fare_vs_route",
+    "offers"
+  ],
+  "overall": {
+    "last_price": {
+      "mean": 6.368692610621066,
+      "sd_across_units": 1.3910094418418266,
+      "wape": 0.13482082244034707,
+      "bias_pct": -0.014031007715803756,
+      "coverage_p10_p90": 0.773393740854994
+    },
+    "lightgbm": {
+      "mean": 5.530546856861708,
+      "sd_across_units": 1.2351221785703304,
+      "wape": 0.1263275539094505,
+      "bias_pct": 0.005423957661718514,
+      "coverage_p10_p90": 0.7305636585615896
+    }
+  },
+  "by_segment": {
+    "days_bucket": {
+      "last_price": {
+        "(0, 14]": 11.064024881143345,
+        "(120, 181]": 6.032295714931701,
+        "(14, 30]": 11.046688061826037,
+        "(30, 60]": 5.936460438321382,
+        "(60, 120]": 5.61030594484711
+      },
+      "lightgbm": {
+        "(0, 14]": 8.146192593899654,
+        "(120, 181]": 5.684226334454319,
+        "(14, 30]": 7.718587670153149,
+        "(30, 60]": 5.113494435316442,
+        "(60, 120]": 4.990239137657392
+      }
+    }
+  },
+  "seconds": {
+    "last_price": 0.21690145699540153,
+    "lightgbm": 52.6111402509996
+  },
+  "decision": {
+    "best": "lightgbm",
+    "chosen": "lightgbm",
+    "units_scored": 200,
+    "vs_best": {
+      "last_price": {
+        "gap_vs_best_pct": 0.15154844095018927,
+        "diff_vs_best_ci95": [
+          0.7674295133602768,
+          0.9121876837027575
+        ],
+        "significantly_worse": true
+      },
+      "lightgbm": {
+        "gap_vs_best_pct": 0.0,
+        "diff_vs_best_ci95": [
+          0.0,
+          0.0
+        ],
+        "significantly_worse": false
+      }
+    }
+  }
+}

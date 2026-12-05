@@ -1,0 +1,1618 @@
+{
+  "task": "elasticity_synthetic",
+  "synthetic": true,
+  "deciding_metric": "absolute error of the estimated elasticity against the true value",
+  "unit_of_comparison": [
+    "seed",
+    "series"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "overall": {
+    "loglog_naive": {
+      "mean": 1.409162119584312,
+      "sd_across_units": 0.19495324225007699,
+      "mean_bias": 1.409162119584312,
+      "share_within_0_2_of_truth": 0.0
+    },
+    "loglog_controls": {
+      "mean": 0.09983657935362839,
+      "sd_across_units": 0.08649337626058436,
+      "mean_bias": 0.028032943727936216,
+      "share_within_0_2_of_truth": 0.9215686274509803
+    },
+    "dml": {
+      "mean": 0.10388123220440092,
+      "sd_across_units": 0.07706782424622749,
+      "mean_bias": 0.05174686168736665,
+      "share_within_0_2_of_truth": 0.8627450980392157
+    }
+  },
+  "by_segment": {
+    "product_type": {
+      "loglog_naive": {
+        "air": 1.4009558928597101,
+        "hotel": 1.4125813807195624
+      },
+      "loglog_controls": {
+        "air": 0.05407971906467534,
+        "hotel": 0.11890193780735878
+      },
+      "dml": {
+        "air": 0.07131180014454039,
+        "hotel": 0.11745182889600943
+      }
+    }
+  },
+  "estimates": [
+    {
+      "model": "loglog_naive",
+      "seed": 0,
+      "series": "A-BOM-DXB:economy",
+      "product_type": "air",
+      "estimate": 0.4919739328903078,
+      "true": -0.8492426155432479,
+      "abs_error": 1.3412165484335556,
+      "error": 1.3412165484335556
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 0,
+      "series": "A-BOM-DXB:economy",
+      "product_type": "air",
+      "estimate": -0.8891981284680215,
+      "true": -0.8492426155432479,
+      "abs_error": 0.03995551292477362,
+      "error": -0.03995551292477362
+    },
+    {
+      "model": "dml",
+      "seed": 0,
+      "series": "A-BOM-DXB:economy",
+      "product_type": "air",
+      "estimate": -0.7855200520358412,
+      "true": -0.8492426155432479,
+      "abs_error": 0.06372256350740668,
+      "error": 0.06372256350740668
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 0,
+      "series": "A-BOM-SIN:economy",
+      "product_type": "air",
+      "estimate": -0.15089201027471158,
+      "true": -1.291922795982071,
+      "abs_error": 1.1410307857073594,
+      "error": 1.1410307857073594
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 0,
+      "series": "A-BOM-SIN:economy",
+      "product_type": "air",
+      "estimate": -1.2551804634222243,
+      "true": -1.291922795982071,
+      "abs_error": 0.0367423325598466,
+      "error": 0.0367423325598466
+    },
+    {
+      "model": "dml",
+      "seed": 0,
+      "series": "A-BOM-SIN:economy",
+      "product_type": "air",
+      "estimate": -1.2389320696723043,
+      "true": -1.291922795982071,
+      "abs_error": 0.052990726309766645,
+      "error": 0.052990726309766645
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 0,
+      "series": "A-DEL-BKK:economy",
+      "product_type": "air",
+      "estimate": 0.4909823632192461,
+      "true": -1.088862860816717,
+      "abs_error": 1.579845224035963,
+      "error": 1.579845224035963
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 0,
+      "series": "A-DEL-BKK:economy",
+      "product_type": "air",
+      "estimate": -1.0852162641782397,
+      "true": -1.088862860816717,
+      "abs_error": 0.0036465966384773285,
+      "error": 0.0036465966384773285
+    },
+    {
+      "model": "dml",
+      "seed": 0,
+      "series": "A-DEL-BKK:economy",
+      "product_type": "air",
+      "estimate": -1.0396869759309422,
+      "true": -1.088862860816717,
+      "abs_error": 0.049175884885774845,
+      "error": 0.049175884885774845
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 0,
+      "series": "A-DEL-DXB:economy",
+      "product_type": "air",
+      "estimate": 0.3628579506423255,
+      "true": -0.8796325789857469,
+      "abs_error": 1.2424905296280724,
+      "error": 1.2424905296280724
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 0,
+      "series": "A-DEL-DXB:economy",
+      "product_type": "air",
+      "estimate": -0.8638298214746641,
+      "true": -0.8796325789857469,
+      "abs_error": 0.015802757511082732,
+      "error": 0.015802757511082732
+    },
+    {
+      "model": "dml",
+      "seed": 0,
+      "series": "A-DEL-DXB:economy",
+      "product_type": "air",
+      "estimate": -0.7756992792975543,
+      "true": -0.8796325789857469,
+      "abs_error": 0.10393329968819254,
+      "error": 0.10393329968819254
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 0,
+      "series": "A-DEL-IST:economy",
+      "product_type": "air",
+      "estimate": 0.39279550536255425,
+      "true": -0.8228093278447346,
+      "abs_error": 1.2156048332072888,
+      "error": 1.2156048332072888
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 0,
+      "series": "A-DEL-IST:economy",
+      "product_type": "air",
+      "estimate": -0.7576953840748528,
+      "true": -0.8228093278447346,
+      "abs_error": 0.06511394376988178,
+      "error": 0.06511394376988178
+    },
+    {
+      "model": "dml",
+      "seed": 0,
+      "series": "A-DEL-IST:economy",
+      "product_type": "air",
+      "estimate": -0.7281388199047316,
+      "true": -0.8228093278447346,
+      "abs_error": 0.09467050794000298,
+      "error": 0.09467050794000298
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 0,
+      "series": "H-BKK-1:std",
+      "product_type": "hotel",
+      "estimate": -0.10540258957065876,
+      "true": -1.771680328854537,
+      "abs_error": 1.6662777392838783,
+      "error": 1.6662777392838783
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 0,
+      "series": "H-BKK-1:std",
+      "product_type": "hotel",
+      "estimate": -1.672740631354107,
+      "true": -1.771680328854537,
+      "abs_error": 0.09893969750042997,
+      "error": 0.09893969750042997
+    },
+    {
+      "model": "dml",
+      "seed": 0,
+      "series": "H-BKK-1:std",
+      "product_type": "hotel",
+      "estimate": -1.5685133517184948,
+      "true": -1.771680328854537,
+      "abs_error": 0.20316697713604226,
+      "error": 0.20316697713604226
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 0,
+      "series": "H-BKK-2:std",
+      "product_type": "hotel",
+      "estimate": 0.05808374319459039,
+      "true": -1.675716723500436,
+      "abs_error": 1.7338004666950264,
+      "error": 1.7338004666950264
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 0,
+      "series": "H-BKK-2:std",
+      "product_type": "hotel",
+      "estimate": -1.6845775530428968,
+      "true": -1.675716723500436,
+      "abs_error": 0.008860829542460813,
+      "error": -0.008860829542460813
+    },
+    {
+      "model": "dml",
+      "seed": 0,
+      "series": "H-BKK-2:std",
+      "product_type": "hotel",
+      "estimate": -1.6217905780962114,
+      "true": -1.675716723500436,
+      "abs_error": 0.05392614540422458,
+      "error": 0.05392614540422458
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 0,
+      "series": "H-BKK-3:std",
+      "product_type": "hotel",
+      "estimate": 0.5806747412817375,
+      "true": -1.1293755853063696,
+      "abs_error": 1.710050326588107,
+      "error": 1.710050326588107
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 0,
+      "series": "H-BKK-3:std",
+      "product_type": "hotel",
+      "estimate": -0.9683914023853242,
+      "true": -1.1293755853063696,
+      "abs_error": 0.16098418292104544,
+      "error": 0.16098418292104544
+    },
+    {
+      "model": "dml",
+      "seed": 0,
+      "series": "H-BKK-3:std",
+      "product_type": "hotel",
+      "estimate": -0.9160589479481209,
+      "true": -1.1293755853063696,
+      "abs_error": 0.21331663735824868,
+      "error": 0.21331663735824868
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 0,
+      "series": "H-DXB-1:std",
+      "product_type": "hotel",
+      "estimate": 0.12328311862406967,
+      "true": -1.2585387797509084,
+      "abs_error": 1.3818218983749782,
+      "error": 1.3818218983749782
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 0,
+      "series": "H-DXB-1:std",
+      "product_type": "hotel",
+      "estimate": -1.1330404321780918,
+      "true": -1.2585387797509084,
+      "abs_error": 0.12549834757281664,
+      "error": 0.12549834757281664
+    },
+    {
+      "model": "dml",
+      "seed": 0,
+      "series": "H-DXB-1:std",
+      "product_type": "hotel",
+      "estimate": -1.193572110902095,
+      "true": -1.2585387797509084,
+      "abs_error": 0.06496666884881352,
+      "error": 0.06496666884881352
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 0,
+      "series": "H-DXB-2:std",
+      "product_type": "hotel",
+      "estimate": -0.17466173878033373,
+      "true": -1.5002881094626153,
+      "abs_error": 1.3256263706822815,
+      "error": 1.3256263706822815
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 0,
+      "series": "H-DXB-2:std",
+      "product_type": "hotel",
+      "estimate": -1.4218556715651973,
+      "true": -1.5002881094626153,
+      "abs_error": 0.07843243789741794,
+      "error": 0.07843243789741794
+    },
+    {
+      "model": "dml",
+      "seed": 0,
+      "series": "H-DXB-2:std",
+      "product_type": "hotel",
+      "estimate": -1.3342020091688345,
+      "true": -1.5002881094626153,
+      "abs_error": 0.1660861002937808,
+      "error": 0.1660861002937808
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 0,
+      "series": "H-DXB-3:std",
+      "product_type": "hotel",
+      "estimate": -0.08773286587501532,
+      "true": -1.3773127788023416,
+      "abs_error": 1.2895799129273262,
+      "error": 1.2895799129273262
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 0,
+      "series": "H-DXB-3:std",
+      "product_type": "hotel",
+      "estimate": -1.4342660794448132,
+      "true": -1.3773127788023416,
+      "abs_error": 0.056953300642471616,
+      "error": -0.056953300642471616
+    },
+    {
+      "model": "dml",
+      "seed": 0,
+      "series": "H-DXB-3:std",
+      "product_type": "hotel",
+      "estimate": -1.5180056804569788,
+      "true": -1.3773127788023416,
+      "abs_error": 0.14069290165463721,
+      "error": -0.14069290165463721
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 0,
+      "series": "H-IST-1:std",
+      "product_type": "hotel",
+      "estimate": 0.3863965174521716,
+      "true": -0.802790064210789,
+      "abs_error": 1.1891865816629605,
+      "error": 1.1891865816629605
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 0,
+      "series": "H-IST-1:std",
+      "product_type": "hotel",
+      "estimate": -0.9210409371803513,
+      "true": -0.802790064210789,
+      "abs_error": 0.11825087296956227,
+      "error": -0.11825087296956227
+    },
+    {
+      "model": "dml",
+      "seed": 0,
+      "series": "H-IST-1:std",
+      "product_type": "hotel",
+      "estimate": -0.9572789570091291,
+      "true": -0.802790064210789,
+      "abs_error": 0.1544888927983401,
+      "error": -0.1544888927983401
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 0,
+      "series": "H-IST-2:std",
+      "product_type": "hotel",
+      "estimate": 0.43422888937332127,
+      "true": -0.81916466122377,
+      "abs_error": 1.2533935505970912,
+      "error": 1.2533935505970912
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 0,
+      "series": "H-IST-2:std",
+      "product_type": "hotel",
+      "estimate": -0.9500200898455285,
+      "true": -0.81916466122377,
+      "abs_error": 0.13085542862175858,
+      "error": -0.13085542862175858
+    },
+    {
+      "model": "dml",
+      "seed": 0,
+      "series": "H-IST-2:std",
+      "product_type": "hotel",
+      "estimate": -0.9762444308054116,
+      "true": -0.81916466122377,
+      "abs_error": 0.1570797695816416,
+      "error": -0.1570797695816416
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 0,
+      "series": "H-IST-3:std",
+      "product_type": "hotel",
+      "estimate": 0.1670639841674439,
+      "true": -1.1144580155193053,
+      "abs_error": 1.2815219996867493,
+      "error": 1.2815219996867493
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 0,
+      "series": "H-IST-3:std",
+      "product_type": "hotel",
+      "estimate": -1.1459155298912873,
+      "true": -1.1144580155193053,
+      "abs_error": 0.031457514371981965,
+      "error": -0.031457514371981965
+    },
+    {
+      "model": "dml",
+      "seed": 0,
+      "series": "H-IST-3:std",
+      "product_type": "hotel",
+      "estimate": -1.130113927702378,
+      "true": -1.1144580155193053,
+      "abs_error": 0.015655912183072607,
+      "error": -0.015655912183072607
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 0,
+      "series": "H-SIN-1:std",
+      "product_type": "hotel",
+      "estimate": -0.13232093807447157,
+      "true": -1.15281048842575,
+      "abs_error": 1.0204895503512783,
+      "error": 1.0204895503512783
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 0,
+      "series": "H-SIN-1:std",
+      "product_type": "hotel",
+      "estimate": -1.2739676200118246,
+      "true": -1.15281048842575,
+      "abs_error": 0.12115713158607466,
+      "error": -0.12115713158607466
+    },
+    {
+      "model": "dml",
+      "seed": 0,
+      "series": "H-SIN-1:std",
+      "product_type": "hotel",
+      "estimate": -1.1056297116903036,
+      "true": -1.15281048842575,
+      "abs_error": 0.047180776735446406,
+      "error": 0.047180776735446406
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 0,
+      "series": "H-SIN-2:std",
+      "product_type": "hotel",
+      "estimate": 0.05479059496046512,
+      "true": -1.1846148885187462,
+      "abs_error": 1.2394054834792114,
+      "error": 1.2394054834792114
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 0,
+      "series": "H-SIN-2:std",
+      "product_type": "hotel",
+      "estimate": -1.0153178102741962,
+      "true": -1.1846148885187462,
+      "abs_error": 0.16929707824454998,
+      "error": 0.16929707824454998
+    },
+    {
+      "model": "dml",
+      "seed": 0,
+      "series": "H-SIN-2:std",
+      "product_type": "hotel",
+      "estimate": -0.9652185380489878,
+      "true": -1.1846148885187462,
+      "abs_error": 0.21939635046975836,
+      "error": 0.21939635046975836
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 0,
+      "series": "H-SIN-3:std",
+      "product_type": "hotel",
+      "estimate": -0.24252448881961877,
+      "true": -1.4163224457381167,
+      "abs_error": 1.173797956918498,
+      "error": 1.173797956918498
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 0,
+      "series": "H-SIN-3:std",
+      "product_type": "hotel",
+      "estimate": -1.6064282030527133,
+      "true": -1.4163224457381167,
+      "abs_error": 0.19010575731459656,
+      "error": -0.19010575731459656
+    },
+    {
+      "model": "dml",
+      "seed": 0,
+      "series": "H-SIN-3:std",
+      "product_type": "hotel",
+      "estimate": -1.5225771879666974,
+      "true": -1.4163224457381167,
+      "abs_error": 0.10625474222858067,
+      "error": -0.10625474222858067
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 1,
+      "series": "A-BOM-DXB:economy",
+      "product_type": "air",
+      "estimate": 0.5117819047688585,
+      "true": -0.987145131561697,
+      "abs_error": 1.4989270363305556,
+      "error": 1.4989270363305556
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 1,
+      "series": "A-BOM-DXB:economy",
+      "product_type": "air",
+      "estimate": -1.035834912510016,
+      "true": -0.987145131561697,
+      "abs_error": 0.048689780948318884,
+      "error": -0.048689780948318884
+    },
+    {
+      "model": "dml",
+      "seed": 1,
+      "series": "A-BOM-DXB:economy",
+      "product_type": "air",
+      "estimate": -1.030217668534378,
+      "true": -0.987145131561697,
+      "abs_error": 0.043072536972680986,
+      "error": -0.043072536972680986
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 1,
+      "series": "A-BOM-SIN:economy",
+      "product_type": "air",
+      "estimate": 0.24142155043051297,
+      "true": -0.9012081955699996,
+      "abs_error": 1.1426297460005126,
+      "error": 1.1426297460005126
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 1,
+      "series": "A-BOM-SIN:economy",
+      "product_type": "air",
+      "estimate": -0.9202222800562505,
+      "true": -0.9012081955699996,
+      "abs_error": 0.01901408448625086,
+      "error": -0.01901408448625086
+    },
+    {
+      "model": "dml",
+      "seed": 1,
+      "series": "A-BOM-SIN:economy",
+      "product_type": "air",
+      "estimate": -0.8692183586188805,
+      "true": -0.9012081955699996,
+      "abs_error": 0.03198983695111912,
+      "error": 0.03198983695111912
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 1,
+      "series": "A-DEL-BKK:economy",
+      "product_type": "air",
+      "estimate": 0.22374985084394253,
+      "true": -1.3073075100233837,
+      "abs_error": 1.5310573608673264,
+      "error": 1.5310573608673264
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 1,
+      "series": "A-DEL-BKK:economy",
+      "product_type": "air",
+      "estimate": -1.33311726243419,
+      "true": -1.3073075100233837,
+      "abs_error": 0.025809752410806297,
+      "error": -0.025809752410806297
+    },
+    {
+      "model": "dml",
+      "seed": 1,
+      "series": "A-DEL-BKK:economy",
+      "product_type": "air",
+      "estimate": -1.1324277171476202,
+      "true": -1.3073075100233837,
+      "abs_error": 0.1748797928757635,
+      "error": 0.1748797928757635
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 1,
+      "series": "A-DEL-DXB:economy",
+      "product_type": "air",
+      "estimate": 0.8779519552592817,
+      "true": -0.6240596694270939,
+      "abs_error": 1.5020116246863755,
+      "error": 1.5020116246863755
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 1,
+      "series": "A-DEL-DXB:economy",
+      "product_type": "air",
+      "estimate": -0.5975901941608305,
+      "true": -0.6240596694270939,
+      "abs_error": 0.02646947526626342,
+      "error": 0.02646947526626342
+    },
+    {
+      "model": "dml",
+      "seed": 1,
+      "series": "A-DEL-DXB:economy",
+      "product_type": "air",
+      "estimate": -0.5825499492387163,
+      "true": -0.6240596694270939,
+      "abs_error": 0.04150972018837762,
+      "error": 0.04150972018837762
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 1,
+      "series": "A-DEL-IST:economy",
+      "product_type": "air",
+      "estimate": 0.4514028175528288,
+      "true": -0.7786535085261616,
+      "abs_error": 1.2300563260789903,
+      "error": 1.2300563260789903
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 1,
+      "series": "A-DEL-IST:economy",
+      "product_type": "air",
+      "estimate": -0.8599187773575385,
+      "true": -0.7786535085261616,
+      "abs_error": 0.08126526883137697,
+      "error": -0.08126526883137697
+    },
+    {
+      "model": "dml",
+      "seed": 1,
+      "series": "A-DEL-IST:economy",
+      "product_type": "air",
+      "estimate": -0.8255686594047863,
+      "true": -0.7786535085261616,
+      "abs_error": 0.046915150878624745,
+      "error": -0.046915150878624745
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 1,
+      "series": "H-BKK-1:std",
+      "product_type": "hotel",
+      "estimate": 0.48271117239615746,
+      "true": -1.0496353273699475,
+      "abs_error": 1.532346499766105,
+      "error": 1.532346499766105
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 1,
+      "series": "H-BKK-1:std",
+      "product_type": "hotel",
+      "estimate": -1.0127903265168976,
+      "true": -1.0496353273699475,
+      "abs_error": 0.03684500085304987,
+      "error": 0.03684500085304987
+    },
+    {
+      "model": "dml",
+      "seed": 1,
+      "series": "H-BKK-1:std",
+      "product_type": "hotel",
+      "estimate": -0.9870228935846607,
+      "true": -1.0496353273699475,
+      "abs_error": 0.0626124337852868,
+      "error": 0.0626124337852868
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 1,
+      "series": "H-BKK-2:std",
+      "product_type": "hotel",
+      "estimate": 0.02413184302905792,
+      "true": -1.5195912420139601,
+      "abs_error": 1.5437230850430181,
+      "error": 1.5437230850430181
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 1,
+      "series": "H-BKK-2:std",
+      "product_type": "hotel",
+      "estimate": -1.537215268857898,
+      "true": -1.5195912420139601,
+      "abs_error": 0.017624026843937823,
+      "error": -0.017624026843937823
+    },
+    {
+      "model": "dml",
+      "seed": 1,
+      "series": "H-BKK-2:std",
+      "product_type": "hotel",
+      "estimate": -1.474453567810541,
+      "true": -1.5195912420139601,
+      "abs_error": 0.045137674203419076,
+      "error": 0.045137674203419076
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 1,
+      "series": "H-BKK-3:std",
+      "product_type": "hotel",
+      "estimate": 0.21212735874913186,
+      "true": -1.314809025568365,
+      "abs_error": 1.526936384317497,
+      "error": 1.526936384317497
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 1,
+      "series": "H-BKK-3:std",
+      "product_type": "hotel",
+      "estimate": -1.4311593480357183,
+      "true": -1.314809025568365,
+      "abs_error": 0.11635032246735322,
+      "error": -0.11635032246735322
+    },
+    {
+      "model": "dml",
+      "seed": 1,
+      "series": "H-BKK-3:std",
+      "product_type": "hotel",
+      "estimate": -1.3582356661303463,
+      "true": -1.314809025568365,
+      "abs_error": 0.0434266405619812,
+      "error": -0.0434266405619812
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 1,
+      "series": "H-DXB-1:std",
+      "product_type": "hotel",
+      "estimate": 0.15909234662711016,
+      "true": -1.3968870135528708,
+      "abs_error": 1.555979360179981,
+      "error": 1.555979360179981
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 1,
+      "series": "H-DXB-1:std",
+      "product_type": "hotel",
+      "estimate": -1.2515540143240016,
+      "true": -1.3968870135528708,
+      "abs_error": 0.14533299922886922,
+      "error": 0.14533299922886922
+    },
+    {
+      "model": "dml",
+      "seed": 1,
+      "series": "H-DXB-1:std",
+      "product_type": "hotel",
+      "estimate": -1.2372501516061372,
+      "true": -1.3968870135528708,
+      "abs_error": 0.15963686194673365,
+      "error": 0.15963686194673365
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 1,
+      "series": "H-DXB-2:std",
+      "product_type": "hotel",
+      "estimate": -0.0758108505501445,
+      "true": -1.5965447593238504,
+      "abs_error": 1.520733908773706,
+      "error": 1.520733908773706
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 1,
+      "series": "H-DXB-2:std",
+      "product_type": "hotel",
+      "estimate": -1.575771961932203,
+      "true": -1.5965447593238504,
+      "abs_error": 0.02077279739164739,
+      "error": 0.02077279739164739
+    },
+    {
+      "model": "dml",
+      "seed": 1,
+      "series": "H-DXB-2:std",
+      "product_type": "hotel",
+      "estimate": -1.551663195317474,
+      "true": -1.5965447593238504,
+      "abs_error": 0.04488156400637644,
+      "error": 0.04488156400637644
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 1,
+      "series": "H-DXB-3:std",
+      "product_type": "hotel",
+      "estimate": -0.02149658919730651,
+      "true": -1.5376866595581506,
+      "abs_error": 1.5161900703608442,
+      "error": 1.5161900703608442
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 1,
+      "series": "H-DXB-3:std",
+      "product_type": "hotel",
+      "estimate": -1.5195431319708939,
+      "true": -1.5376866595581506,
+      "abs_error": 0.01814352758725679,
+      "error": 0.01814352758725679
+    },
+    {
+      "model": "dml",
+      "seed": 1,
+      "series": "H-DXB-3:std",
+      "product_type": "hotel",
+      "estimate": -1.5271157893114786,
+      "true": -1.5376866595581506,
+      "abs_error": 0.010570870246672026,
+      "error": 0.010570870246672026
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 1,
+      "series": "H-IST-1:std",
+      "product_type": "hotel",
+      "estimate": 0.18146608325778305,
+      "true": -1.2587731444525658,
+      "abs_error": 1.4402392277103488,
+      "error": 1.4402392277103488
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 1,
+      "series": "H-IST-1:std",
+      "product_type": "hotel",
+      "estimate": -0.9127052927846222,
+      "true": -1.2587731444525658,
+      "abs_error": 0.3460678516679436,
+      "error": 0.3460678516679436
+    },
+    {
+      "model": "dml",
+      "seed": 1,
+      "series": "H-IST-1:std",
+      "product_type": "hotel",
+      "estimate": -0.9360026988929669,
+      "true": -1.2587731444525658,
+      "abs_error": 0.3227704455595989,
+      "error": 0.3227704455595989
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 1,
+      "series": "H-IST-2:std",
+      "product_type": "hotel",
+      "estimate": -0.31538329558565026,
+      "true": -1.5231087959546292,
+      "abs_error": 1.207725500368979,
+      "error": 1.207725500368979
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 1,
+      "series": "H-IST-2:std",
+      "product_type": "hotel",
+      "estimate": -1.515334215684122,
+      "true": -1.5231087959546292,
+      "abs_error": 0.007774580270507148,
+      "error": 0.007774580270507148
+    },
+    {
+      "model": "dml",
+      "seed": 1,
+      "series": "H-IST-2:std",
+      "product_type": "hotel",
+      "estimate": -1.4693598336231466,
+      "true": -1.5231087959546292,
+      "abs_error": 0.05374896233148263,
+      "error": 0.05374896233148263
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 1,
+      "series": "H-IST-3:std",
+      "product_type": "hotel",
+      "estimate": -0.3618504721441804,
+      "true": -1.6393479912248732,
+      "abs_error": 1.2774975190806928,
+      "error": 1.2774975190806928
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 1,
+      "series": "H-IST-3:std",
+      "product_type": "hotel",
+      "estimate": -1.546742434039101,
+      "true": -1.6393479912248732,
+      "abs_error": 0.09260555718577224,
+      "error": 0.09260555718577224
+    },
+    {
+      "model": "dml",
+      "seed": 1,
+      "series": "H-IST-3:std",
+      "product_type": "hotel",
+      "estimate": -1.5024340397077762,
+      "true": -1.6393479912248732,
+      "abs_error": 0.13691395151709695,
+      "error": 0.13691395151709695
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 1,
+      "series": "H-SIN-1:std",
+      "product_type": "hotel",
+      "estimate": 0.46403385339748127,
+      "true": -0.8192628001987614,
+      "abs_error": 1.2832966535962427,
+      "error": 1.2832966535962427
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 1,
+      "series": "H-SIN-1:std",
+      "product_type": "hotel",
+      "estimate": -0.648806721138778,
+      "true": -0.8192628001987614,
+      "abs_error": 0.1704560790599834,
+      "error": 0.1704560790599834
+    },
+    {
+      "model": "dml",
+      "seed": 1,
+      "series": "H-SIN-1:std",
+      "product_type": "hotel",
+      "estimate": -0.7303088803202833,
+      "true": -0.8192628001987614,
+      "abs_error": 0.08895391987847812,
+      "error": 0.08895391987847812
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 1,
+      "series": "H-SIN-2:std",
+      "product_type": "hotel",
+      "estimate": 0.2960273697535079,
+      "true": -0.8383428063362133,
+      "abs_error": 1.1343701760897211,
+      "error": 1.1343701760897211
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 1,
+      "series": "H-SIN-2:std",
+      "product_type": "hotel",
+      "estimate": -0.9501312167926854,
+      "true": -0.8383428063362133,
+      "abs_error": 0.11178841045647214,
+      "error": -0.11178841045647214
+    },
+    {
+      "model": "dml",
+      "seed": 1,
+      "series": "H-SIN-2:std",
+      "product_type": "hotel",
+      "estimate": -0.8694036021517894,
+      "true": -0.8383428063362133,
+      "abs_error": 0.03106079581557608,
+      "error": -0.03106079581557608
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 1,
+      "series": "H-SIN-3:std",
+      "product_type": "hotel",
+      "estimate": 0.15063974788174483,
+      "true": -1.0752100592264664,
+      "abs_error": 1.2258498071082111,
+      "error": 1.2258498071082111
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 1,
+      "series": "H-SIN-3:std",
+      "product_type": "hotel",
+      "estimate": -0.8976520861763925,
+      "true": -1.0752100592264664,
+      "abs_error": 0.17755797305007393,
+      "error": 0.17755797305007393
+    },
+    {
+      "model": "dml",
+      "seed": 1,
+      "series": "H-SIN-3:std",
+      "product_type": "hotel",
+      "estimate": -0.9537189942068064,
+      "true": -1.0752100592264664,
+      "abs_error": 0.12149106501966,
+      "error": 0.12149106501966
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 2,
+      "series": "A-BOM-DXB:economy",
+      "product_type": "air",
+      "estimate": 0.4839602796089155,
+      "true": -1.2384740419764397,
+      "abs_error": 1.7224343215853553,
+      "error": 1.7224343215853553
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 2,
+      "series": "A-BOM-DXB:economy",
+      "product_type": "air",
+      "estimate": -1.3346226272057995,
+      "true": -1.2384740419764397,
+      "abs_error": 0.09614858522935976,
+      "error": -0.09614858522935976
+    },
+    {
+      "model": "dml",
+      "seed": 2,
+      "series": "A-BOM-DXB:economy",
+      "product_type": "air",
+      "estimate": -1.2642049810874534,
+      "true": -1.2384740419764397,
+      "abs_error": 0.02573093911101365,
+      "error": -0.02573093911101365
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 2,
+      "series": "A-BOM-SIN:economy",
+      "product_type": "air",
+      "estimate": 0.5922883021266063,
+      "true": -0.8561508308123331,
+      "abs_error": 1.4484391329389394,
+      "error": 1.4484391329389394
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 2,
+      "series": "A-BOM-SIN:economy",
+      "product_type": "air",
+      "estimate": -0.7417873141534878,
+      "true": -0.8561508308123331,
+      "abs_error": 0.11436351665884537,
+      "error": 0.11436351665884537
+    },
+    {
+      "model": "dml",
+      "seed": 2,
+      "series": "A-BOM-SIN:economy",
+      "product_type": "air",
+      "estimate": -0.7537266274391164,
+      "true": -0.8561508308123331,
+      "abs_error": 0.10242420337321667,
+      "error": 0.10242420337321667
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 2,
+      "series": "A-DEL-BKK:economy",
+      "product_type": "air",
+      "estimate": 0.9073829475644516,
+      "true": -0.6924402610493652,
+      "abs_error": 1.5998232086138167,
+      "error": 1.5998232086138167
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 2,
+      "series": "A-DEL-BKK:economy",
+      "product_type": "air",
+      "estimate": -0.5006168166910382,
+      "true": -0.6924402610493652,
+      "abs_error": 0.191823444358327,
+      "error": 0.191823444358327
+    },
+    {
+      "model": "dml",
+      "seed": 2,
+      "series": "A-DEL-BKK:economy",
+      "product_type": "air",
+      "estimate": -0.6141887348810184,
+      "true": -0.6924402610493652,
+      "abs_error": 0.07825152616834674,
+      "error": 0.07825152616834674
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 2,
+      "series": "A-DEL-DXB:economy",
+      "product_type": "air",
+      "estimate": 0.281154838744512,
+      "true": -1.3163651532536467,
+      "abs_error": 1.5975199919981586,
+      "error": 1.5975199919981586
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 2,
+      "series": "A-DEL-DXB:economy",
+      "product_type": "air",
+      "estimate": -1.2903796104137988,
+      "true": -1.3163651532536467,
+      "abs_error": 0.025985542839847886,
+      "error": 0.025985542839847886
+    },
+    {
+      "model": "dml",
+      "seed": 2,
+      "series": "A-DEL-DXB:economy",
+      "product_type": "air",
+      "estimate": -1.2138333685775737,
+      "true": -1.3163651532536467,
+      "abs_error": 0.10253178467607293,
+      "error": 0.10253178467607293
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 2,
+      "series": "A-DEL-IST:economy",
+      "product_type": "air",
+      "estimate": 0.500640781674931,
+      "true": -0.7206109411084524,
+      "abs_error": 1.2212517227833835,
+      "error": 1.2212517227833835
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 2,
+      "series": "A-DEL-IST:economy",
+      "product_type": "air",
+      "estimate": -0.7002457495717808,
+      "true": -0.7206109411084524,
+      "abs_error": 0.0203651915366716,
+      "error": 0.0203651915366716
+    },
+    {
+      "model": "dml",
+      "seed": 2,
+      "series": "A-DEL-IST:economy",
+      "product_type": "air",
+      "estimate": -0.6627324124667061,
+      "true": -0.7206109411084524,
+      "abs_error": 0.05787852864174625,
+      "error": 0.05787852864174625
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 2,
+      "series": "H-BKK-1:std",
+      "product_type": "hotel",
+      "estimate": 0.12315763673252611,
+      "true": -1.454039334428267,
+      "abs_error": 1.577196971160793,
+      "error": 1.577196971160793
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 2,
+      "series": "H-BKK-1:std",
+      "product_type": "hotel",
+      "estimate": -1.4415261368889725,
+      "true": -1.454039334428267,
+      "abs_error": 0.012513197539294474,
+      "error": 0.012513197539294474
+    },
+    {
+      "model": "dml",
+      "seed": 2,
+      "series": "H-BKK-1:std",
+      "product_type": "hotel",
+      "estimate": -1.387326720061097,
+      "true": -1.454039334428267,
+      "abs_error": 0.06671261436716991,
+      "error": 0.06671261436716991
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 2,
+      "series": "H-BKK-2:std",
+      "product_type": "hotel",
+      "estimate": 0.25696113631469675,
+      "true": -1.288934026430423,
+      "abs_error": 1.5458951627451198,
+      "error": 1.5458951627451198
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 2,
+      "series": "H-BKK-2:std",
+      "product_type": "hotel",
+      "estimate": -1.2987492877269329,
+      "true": -1.288934026430423,
+      "abs_error": 0.009815261296509892,
+      "error": -0.009815261296509892
+    },
+    {
+      "model": "dml",
+      "seed": 2,
+      "series": "H-BKK-2:std",
+      "product_type": "hotel",
+      "estimate": -1.268253958478822,
+      "true": -1.288934026430423,
+      "abs_error": 0.020680067951601044,
+      "error": 0.020680067951601044
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 2,
+      "series": "H-BKK-3:std",
+      "product_type": "hotel",
+      "estimate": 0.6871355363657843,
+      "true": -0.9087905904994209,
+      "abs_error": 1.5959261268652052,
+      "error": 1.5959261268652052
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 2,
+      "series": "H-BKK-3:std",
+      "product_type": "hotel",
+      "estimate": -0.7913370403126211,
+      "true": -0.9087905904994209,
+      "abs_error": 0.11745355018679982,
+      "error": 0.11745355018679982
+    },
+    {
+      "model": "dml",
+      "seed": 2,
+      "series": "H-BKK-3:std",
+      "product_type": "hotel",
+      "estimate": -0.9404506561063386,
+      "true": -0.9087905904994209,
+      "abs_error": 0.0316600656069177,
+      "error": -0.0316600656069177
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 2,
+      "series": "H-DXB-1:std",
+      "product_type": "hotel",
+      "estimate": 0.6865782431216625,
+      "true": -1.1169351776903746,
+      "abs_error": 1.8035134208120371,
+      "error": 1.8035134208120371
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 2,
+      "series": "H-DXB-1:std",
+      "product_type": "hotel",
+      "estimate": -0.945906351313736,
+      "true": -1.1169351776903746,
+      "abs_error": 0.17102882637663863,
+      "error": 0.17102882637663863
+    },
+    {
+      "model": "dml",
+      "seed": 2,
+      "series": "H-DXB-1:std",
+      "product_type": "hotel",
+      "estimate": -0.8850463928845944,
+      "true": -1.1169351776903746,
+      "abs_error": 0.23188878480578023,
+      "error": 0.23188878480578023
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 2,
+      "series": "H-DXB-2:std",
+      "product_type": "hotel",
+      "estimate": 0.22165728542975172,
+      "true": -1.4083751669199738,
+      "abs_error": 1.6300324523497256,
+      "error": 1.6300324523497256
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 2,
+      "series": "H-DXB-2:std",
+      "product_type": "hotel",
+      "estimate": -1.4689190005822896,
+      "true": -1.4083751669199738,
+      "abs_error": 0.06054383366231586,
+      "error": -0.06054383366231586
+    },
+    {
+      "model": "dml",
+      "seed": 2,
+      "series": "H-DXB-2:std",
+      "product_type": "hotel",
+      "estimate": -1.5885235689394646,
+      "true": -1.4083751669199738,
+      "abs_error": 0.18014840201949078,
+      "error": -0.18014840201949078
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 2,
+      "series": "H-DXB-3:std",
+      "product_type": "hotel",
+      "estimate": 0.10966116646875217,
+      "true": -1.612747430279902,
+      "abs_error": 1.7224085967486542,
+      "error": 1.7224085967486542
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 2,
+      "series": "H-DXB-3:std",
+      "product_type": "hotel",
+      "estimate": -1.3146256581479652,
+      "true": -1.612747430279902,
+      "abs_error": 0.2981217721319369,
+      "error": 0.2981217721319369
+    },
+    {
+      "model": "dml",
+      "seed": 2,
+      "series": "H-DXB-3:std",
+      "product_type": "hotel",
+      "estimate": -1.3133298089098915,
+      "true": -1.612747430279902,
+      "abs_error": 0.2994176213700106,
+      "error": 0.2994176213700106
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 2,
+      "series": "H-IST-1:std",
+      "product_type": "hotel",
+      "estimate": 0.0006310586274988232,
+      "true": -1.3290901145842424,
+      "abs_error": 1.3297211732117413,
+      "error": 1.3297211732117413
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 2,
+      "series": "H-IST-1:std",
+      "product_type": "hotel",
+      "estimate": -1.0392072553930074,
+      "true": -1.3290901145842424,
+      "abs_error": 0.289882859191235,
+      "error": 0.289882859191235
+    },
+    {
+      "model": "dml",
+      "seed": 2,
+      "series": "H-IST-1:std",
+      "product_type": "hotel",
+      "estimate": -1.1631922771371435,
+      "true": -1.3290901145842424,
+      "abs_error": 0.16589783744709896,
+      "error": 0.16589783744709896
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 2,
+      "series": "H-IST-2:std",
+      "product_type": "hotel",
+      "estimate": 0.08687620701787871,
+      "true": -1.10624115779777,
+      "abs_error": 1.1931173648156488,
+      "error": 1.1931173648156488
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 2,
+      "series": "H-IST-2:std",
+      "product_type": "hotel",
+      "estimate": -1.3025041774436863,
+      "true": -1.10624115779777,
+      "abs_error": 0.1962630196459163,
+      "error": -0.1962630196459163
+    },
+    {
+      "model": "dml",
+      "seed": 2,
+      "series": "H-IST-2:std",
+      "product_type": "hotel",
+      "estimate": -1.1105154779257895,
+      "true": -1.10624115779777,
+      "abs_error": 0.0042743201280195375,
+      "error": -0.0042743201280195375
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 2,
+      "series": "H-IST-3:std",
+      "product_type": "hotel",
+      "estimate": -0.4457880964994253,
+      "true": -1.692792691546412,
+      "abs_error": 1.2470045950469868,
+      "error": 1.2470045950469868
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 2,
+      "series": "H-IST-3:std",
+      "product_type": "hotel",
+      "estimate": -1.7282481095145452,
+      "true": -1.692792691546412,
+      "abs_error": 0.03545541796813323,
+      "error": -0.03545541796813323
+    },
+    {
+      "model": "dml",
+      "seed": 2,
+      "series": "H-IST-3:std",
+      "product_type": "hotel",
+      "estimate": -1.6313930513521828,
+      "true": -1.692792691546412,
+      "abs_error": 0.061399640194229166,
+      "error": 0.061399640194229166
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 2,
+      "series": "H-SIN-1:std",
+      "product_type": "hotel",
+      "estimate": 0.2072956044774276,
+      "true": -1.0244360575273106,
+      "abs_error": 1.2317316620047383,
+      "error": 1.2317316620047383
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 2,
+      "series": "H-SIN-1:std",
+      "product_type": "hotel",
+      "estimate": -1.339064653762029,
+      "true": -1.0244360575273106,
+      "abs_error": 0.3146285962347184,
+      "error": -0.3146285962347184
+    },
+    {
+      "model": "dml",
+      "seed": 2,
+      "series": "H-SIN-1:std",
+      "product_type": "hotel",
+      "estimate": -1.2869807062119214,
+      "true": -1.0244360575273106,
+      "abs_error": 0.2625446486846108,
+      "error": -0.2625446486846108
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 2,
+      "series": "H-SIN-2:std",
+      "product_type": "hotel",
+      "estimate": -0.012435793662318144,
+      "true": -1.4818533993846257,
+      "abs_error": 1.4694176057223076,
+      "error": 1.4694176057223076
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 2,
+      "series": "H-SIN-2:std",
+      "product_type": "hotel",
+      "estimate": -1.4395515848090106,
+      "true": -1.4818533993846257,
+      "abs_error": 0.042301814575615104,
+      "error": 0.042301814575615104
+    },
+    {
+      "model": "dml",
+      "seed": 2,
+      "series": "H-SIN-2:std",
+      "product_type": "hotel",
+      "estimate": -1.5682741293438112,
+      "true": -1.4818533993846257,
+      "abs_error": 0.08642072995918548,
+      "error": -0.08642072995918548
+    },
+    {
+      "model": "loglog_naive",
+      "seed": 2,
+      "series": "H-SIN-3:std",
+      "product_type": "hotel",
+      "estimate": 0.60134144128538,
+      "true": -0.8757831034931759,
+      "abs_error": 1.477124544778556,
+      "error": 1.477124544778556
+    },
+    {
+      "model": "loglog_controls",
+      "seed": 2,
+      "series": "H-SIN-3:std",
+      "product_type": "hotel",
+      "estimate": -0.6954331964854062,
+      "true": -0.8757831034931759,
+      "abs_error": 0.18034990700776965,
+      "error": 0.18034990700776965
+    },
+    {
+      "model": "dml",
+      "seed": 2,
+      "series": "H-SIN-3:std",
+      "product_type": "hotel",
+      "estimate": -0.7219790553358988,
+      "true": -0.8757831034931759,
+      "abs_error": 0.1538040481572771,
+      "error": 0.1538040481572771
+    }
+  ],
+  "seconds": {
+    "loglog_naive": 0.006411841019144049,
+    "loglog_controls": 0.07526095699722646,
+    "dml": 301.5039059580049
+  },
+  "decision": {
+    "best": "loglog_controls",
+    "chosen": "loglog_controls",
+    "units_scored": 51,
+    "vs_best": {
+      "loglog_naive": {
+        "gap_vs_best_pct": 13.114687509404323,
+        "diff_vs_best_ci95": [
+          1.2479926619156125,
+          1.367670497346621
+        ],
+        "significantly_worse": true
+      },
+      "loglog_controls": {
+        "gap_vs_best_pct": 0.0,
+        "diff_vs_best_ci95": [
+          0.0,
+          0.0
+        ],
+        "significantly_worse": false
+      },
+      "dml": {
+        "gap_vs_best_pct": 0.040512734680603124,
+        "diff_vs_best_ci95": [
+          -0.01476441917475006,
+          0.021143628226145485
+        ],
+        "significantly_worse": false
+      }
+    }
+  }
+}

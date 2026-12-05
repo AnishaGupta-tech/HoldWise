@@ -13,7 +13,7 @@ Checksums and exact URLs: `data/manifest.lock.json`. Raw data is not committed.
 | weather_lisbon, weather_faro | Open-Meteo historical weather API, daily, Jun 2015 to Sep 2017 | CC BY 4.0 (API data) | Licence and terms pages, 5 Dec 2026 | Free API is for non-commercial use only; credit "Weather data by Open-Meteo.com" with a link wherever shown. Sites are assumed hotel locations (SOURCES D8, unverified). Exploration only |
 | ecb_fx | ECB euro foreign exchange reference rates, full history | Free reuse with the ECB cited as source | ECB disclaimer page, 5 Dec 2026 (read via a summarised fetch; check the wording by hand) | State any modification (we derive INR cross rates) |
 | (library) | python-holidays | MIT (package metadata) | Installed package, 5 Dec 2026 | Calendar data; announcement dates are our assumption |
-| (not downloaded) | Expedia flight prices, 31 GB | CC BY 4.0 | Kaggle record | Needs a route subset; disk limit |
+| expedia_flights | Expedia flight prices, full: 82,138,753 itineraries, 235 routes, searches 16 Apr to 5 Oct 2022 (5.9 GB zip, stored as 4.4 GB Parquet) | CC BY 4.0 (declared) | Kaggle record | Collected from Expedia by the uploader. `seatsRemaining` is as displayed (0 to 10). Models use a fixed 10% hash sample of non-stop itineraries |
 
 ## Observations at first load (5 Dec 2026)
 

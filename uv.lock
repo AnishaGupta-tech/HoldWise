@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = "==3.12.*"
 resolution-markers = [
     "sys_platform == 'win32'",
@@ -406,6 +406,7 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "catboost" },
+    { name = "certifi" },
     { name = "duckdb" },
     { name = "fastapi" },
     { name = "highspy" },
@@ -432,6 +433,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "catboost" },
+    { name = "certifi", specifier = ">=2026.11.20" },
     { name = "duckdb" },
     { name = "fastapi" },
     { name = "highspy" },

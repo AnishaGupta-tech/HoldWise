@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import duckdb
 import pandas as pd
 import pandera.pandas as pa
 
@@ -49,3 +50,52 @@ def load_domestic_routes(path: Path = RAW / "dgca_domestic_city" / "city.csv") -
 def load_fares(path: Path = RAW / "india_fares" / "Clean_Dataset.csv") -> pd.DataFrame:
     frame = pd.read_csv(path, index_col=0)
     return FARES.validate(frame, lazy=True)
+
+
+def load_international_routes(
+    path: Path = RAW / "dgca_international_city" / "city.csv",
+) -> pd.DataFrame:
+    """Quarterly India international city-pair passengers, one row per quarter and direction.
+
+    `Year` is two-digit in the source. `quarter_start` is the first month of the calendar quarter;
+    whether DGCA quarters are calendar or fiscal is not stated in the file, so treat seasonality
+    read from this table with that caveat.
+    """
+    frame = pd.read_csv(path)
+    frame["quarter_start"] = pd.to_datetime(
+        {"year": 2000 + frame["Year"], "month": 3 * frame["Quarter"] - 2, "day": 1}
+    )
+    parts = []
+    for origin, destination, count in (
+        ("City1", "City2", "PaxToCity2"),
+        ("City2", "City1", "PaxFromCity2"),
+    ):
+        part = frame[["quarter_start", origin, destination, count]].copy()
+        part.columns = ["quarter_start", "origin", "destination", "passengers"]
+        parts.append(part)
+    routes = pd.concat(parts, ignore_index=True).dropna()
+    for column in ("origin", "destination"):
+        routes[column] = routes[column].str.strip().str.upper()
+    return routes.groupby(["quarter_start", "origin", "destination"], as_index=False).sum()
+
+
+US_FARES = RAW / "us_fares_2026" / "flight_prices.parquet"
+
+
+def load_us_daily_min(path: Path = US_FARES) -> pd.DataFrame:
+    """Cheapest fare per route, departure date and search date (USD), plus offer count.
+
+    Research and education use only (docs/DATA_LICENSES.md). No seat counts in this source, so
+    it is not mapped to `inventory_snapshots` (whose `units_available` means seats).
+    """
+    query = f"""
+        select route, origin, destination, departure_date, search_date,
+               min(days_before_departure) as days_before,
+               min(price_usd)::double as min_fare, count(*) as offers
+        from '{path}' where price_usd > 0
+        group by all order by route, departure_date, search_date
+    """
+    frame = duckdb.sql(query).df()
+    for column in ("departure_date", "search_date"):
+        frame[column] = pd.to_datetime(frame[column])
+    return frame

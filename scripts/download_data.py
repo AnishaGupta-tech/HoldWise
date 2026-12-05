@@ -3,10 +3,13 @@
 import hashlib
 import json
 import shutil
+import ssl
 import sys
 import urllib.request
 import zipfile
 from pathlib import Path
+
+import certifi
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
@@ -44,6 +47,28 @@ SOURCES = {
         "file": "eval.parquet",
     },
 }
+# Weather near the two Portuguese hotels. Locations follow the dataset documentation and are
+# not yet verified against the article (docs/SOURCES.md, D8). Used for exploration only.
+OPEN_METEO = (
+    "https://archive-api.open-meteo.com/v1/archive?latitude={lat}&longitude={lon}"
+    "&start_date=2015-06-01&end_date=2017-09-30"
+    "&daily=temperature_2m_mean,precipitation_sum&timezone=Europe%2FLisbon&format=csv"
+)
+WEATHER_SITES = {"lisbon": (38.72, -9.14), "faro": (37.02, -7.93)}
+SOURCES.update(
+    {
+        f"weather_{site}": {
+            "url": OPEN_METEO.format(lat=lat, lon=lon),
+            "folder": "weather",
+            "file": f"{site}.csv",
+        }
+        for site, (lat, lon) in WEATHER_SITES.items()
+    }
+)
+SOURCES["ecb_fx"] = {
+    "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip",
+    "file": "data.zip",
+}
 SOURCES.update(
     {
         f"airbnb_{city}_{table}": {
@@ -68,7 +93,11 @@ def sha256(path: Path) -> str:
 def fetch(url: str, target: Path) -> None:
     request = urllib.request.Request(url, headers={"User-Agent": "dataset-fetcher"})
     partial = target.with_suffix(target.suffix + ".part")
-    with urllib.request.urlopen(request, timeout=300) as response, partial.open("wb") as out:
+    context = ssl.create_default_context(cafile=certifi.where())  # system store lacks some CAs
+    with (
+        urllib.request.urlopen(request, timeout=300, context=context) as response,
+        partial.open("wb") as out,
+    ):
         while chunk := response.read(1 << 20):
             out.write(chunk)
     partial.rename(target)

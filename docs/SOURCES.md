@@ -38,6 +38,10 @@ Checked 5 Dec 2026. Page numbers are PDF page numbers.
 | D4 | Expedia one-way fares, searches 16 Apr to 5 Oct 2022, 16 US airports, `seatsRemaining`, 31.09 GB, declared CC BY 4.0 | [Kaggle record](https://www.kaggle.com/datasets/dilwong/flightprices) | A for the record; uploader-collected from Expedia |
 | D5 | EaseMyTrip fares, declared CC0; collected by web scraping | [Kaggle record](https://www.kaggle.com/datasets/shubhambathwal/flight-price-prediction) | A for the record; same caveat |
 | D6 | India city-pair traffic parsed from DGCA reports, mid-2015 onward, ODbL 1.0 | [vonter/india-aviation-traffic](https://github.com/vonter/india-aviation-traffic) | B |
+| D8 | Hotel H1 (resort) is in the Algarve and H2 (city) in Lisbon | D1 article; automated fetch blocked by a CAPTCHA | **Unverified. Used only to choose weather sites for exploration** |
+| D9 | Open-Meteo API data are CC BY 4.0; the free API may be used only for non-commercial purposes; credit with a link is required | [Licence](https://open-meteo.com/en/licence), [terms](https://open-meteo.com/en/terms) | A |
+| D10 | ECB website information may be used freely if reproduced accurately with the ECB cited as source; modifications must be stated | [ECB disclaimer](https://www.ecb.europa.eu/home/disclaimer/html/index.en.html) | B (read through a summarised fetch; confirm wording) |
+| D11 | ECB reference rates are quoted against the euro and include USD and INR | [ECB reference rates](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html); downloaded file header | A (file header checked) |
 | D7 | BTS T-100 route seats and passengers | Official page refused our request | **Unverified. Not used until checked by hand** |
 
 ## Methods

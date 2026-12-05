@@ -1,0 +1,574 @@
+openapi: 3.1.0
+info:
+  title: Inventory Desk API
+  version: 0.1.0
+paths:
+  /api/health:
+    get:
+      summary: Health
+      operationId: health_api_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+                title: Response Health Api Health Get
+  /api/portfolio:
+    get:
+      summary: Portfolio
+      operationId: getPortfolio
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Portfolio'
+  /api/positions/{position_id}:
+    get:
+      summary: Position
+      operationId: getPosition
+      parameters:
+      - name: position_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Position Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PositionDetail'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/opportunities:
+    get:
+      summary: Opportunities
+      operationId: getOpportunities
+      parameters:
+      - name: product
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Product'
+          default: hotel
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpportunityMap'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/allocations:
+    post:
+      summary: Allocate
+      operationId: createAllocation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AllocationRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Allocation'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/positions/{position_id}/decisions:
+    post:
+      summary: Decide
+      operationId: decide
+      parameters:
+      - name: position_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Position Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecisionRequest'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DecisionRecord'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/decisions:
+    get:
+      summary: Decisions
+      operationId: getLedger
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ledger'
+components:
+  schemas:
+    Allocation:
+      properties:
+        source:
+          $ref: '#/components/schemas/DataSource'
+        method:
+          type: string
+          title: Method
+        budget:
+          type: number
+          title: Budget
+        capital:
+          type: number
+          title: Capital
+        incremental_profit:
+          type: number
+          title: Incremental Profit
+        selected:
+          items:
+            type: string
+          type: array
+          title: Selected
+        left_out:
+          items:
+            type: string
+          type: array
+          title: Left Out
+      type: object
+      required:
+      - source
+      - method
+      - budget
+      - capital
+      - incremental_profit
+      - selected
+      - left_out
+      title: Allocation
+    AllocationRequest:
+      properties:
+        budget:
+          type: number
+          maximum: 100000000000.0
+          exclusiveMinimum: 0.0
+          title: Budget
+      type: object
+      required:
+      - budget
+      title: AllocationRequest
+    DataSource:
+      type: string
+      enum:
+      - sample
+      - synthetic
+      - uploaded
+      title: DataSource
+    DecisionAction:
+      type: string
+      enum:
+      - approve
+      - override
+      - reject
+      title: DecisionAction
+    DecisionRecord:
+      properties:
+        action:
+          $ref: '#/components/schemas/DecisionAction'
+        actor:
+          type: string
+          maxLength: 80
+          minLength: 2
+          title: Actor
+        reason:
+          type: string
+          maxLength: 500
+          minLength: 5
+          title: Reason
+        units:
+          anyOf:
+          - type: integer
+            maximum: 1000000.0
+            minimum: 0.0
+          - type: 'null'
+          title: Units
+        sequence:
+          type: integer
+          title: Sequence
+        position_id:
+          type: string
+          title: Position Id
+        recorded_at:
+          type: string
+          format: date-time
+          title: Recorded At
+        snapshot_hash:
+          type: string
+          title: Snapshot Hash
+        previous_hash:
+          type: string
+          title: Previous Hash
+        record_hash:
+          type: string
+          title: Record Hash
+      type: object
+      required:
+      - action
+      - actor
+      - reason
+      - sequence
+      - position_id
+      - recorded_at
+      - snapshot_hash
+      - previous_hash
+      - record_hash
+      title: DecisionRecord
+    DecisionRequest:
+      properties:
+        action:
+          $ref: '#/components/schemas/DecisionAction'
+        actor:
+          type: string
+          maxLength: 80
+          minLength: 2
+          title: Actor
+        reason:
+          type: string
+          maxLength: 500
+          minLength: 5
+          title: Reason
+        units:
+          anyOf:
+          - type: integer
+            maximum: 1000000.0
+            minimum: 0.0
+          - type: 'null'
+          title: Units
+      type: object
+      required:
+      - action
+      - actor
+      - reason
+      title: DecisionRequest
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    Instrument:
+      type: string
+      enum:
+      - free_sale
+      - releasable_allotment
+      - guaranteed_block
+      - air_series
+      - direct_contract
+      title: Instrument
+    Ledger:
+      properties:
+        intact:
+          type: boolean
+          title: Intact
+        records:
+          items:
+            $ref: '#/components/schemas/DecisionRecord'
+          type: array
+          title: Records
+      type: object
+      required:
+      - intact
+      - records
+      title: Ledger
+    OpportunityCell:
+      properties:
+        destination:
+          type: string
+          title: Destination
+        week_start:
+          type: string
+          format: date
+          title: Week Start
+        pressure:
+          type: number
+          minimum: 0.0
+          title: Pressure
+          description: Median demand divided by bookable supply
+      type: object
+      required:
+      - destination
+      - week_start
+      - pressure
+      title: OpportunityCell
+    OpportunityMap:
+      properties:
+        source:
+          $ref: '#/components/schemas/DataSource'
+        product:
+          $ref: '#/components/schemas/Product'
+        cells:
+          items:
+            $ref: '#/components/schemas/OpportunityCell'
+          type: array
+          title: Cells
+      type: object
+      required:
+      - source
+      - product
+      - cells
+      title: OpportunityMap
+    PacePoint:
+      properties:
+        days_before:
+          type: integer
+          minimum: 0.0
+          title: Days Before
+        booked:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Booked
+        forecast:
+          anyOf:
+          - $ref: '#/components/schemas/Quantiles'
+          - type: 'null'
+      type: object
+      required:
+      - days_before
+      title: PacePoint
+    Portfolio:
+      properties:
+        source:
+          $ref: '#/components/schemas/DataSource'
+        as_of:
+          type: string
+          format: date
+          title: As Of
+        budget:
+          type: number
+          exclusiveMinimum: 0.0
+          title: Budget
+        capital:
+          type: number
+          title: Capital
+        incremental_profit:
+          type: number
+          title: Incremental Profit
+        downside:
+          type: number
+          title: Downside
+        positions:
+          items:
+            $ref: '#/components/schemas/Position'
+          type: array
+          title: Positions
+      type: object
+      required:
+      - source
+      - as_of
+      - budget
+      - capital
+      - incremental_profit
+      - downside
+      - positions
+      title: Portfolio
+    Position:
+      properties:
+        id:
+          type: string
+          title: Id
+        product:
+          $ref: '#/components/schemas/Product'
+        destination:
+          type: string
+          title: Destination
+        name:
+          type: string
+          title: Name
+        travel_start:
+          type: string
+          format: date
+          title: Travel Start
+        travel_end:
+          type: string
+          format: date
+          title: Travel End
+        verdict:
+          $ref: '#/components/schemas/Verdict'
+        instrument:
+          $ref: '#/components/schemas/Instrument'
+        units:
+          type: integer
+          minimum: 0.0
+          title: Units
+          description: Room nights or seats
+        unit_cost:
+          type: number
+          minimum: 0.0
+          title: Unit Cost
+        sell_price:
+          type: number
+          minimum: 0.0
+          title: Sell Price
+        capital:
+          type: number
+          minimum: 0.0
+          title: Capital
+          description: Money at commitment, INR
+        incremental_profit:
+          type: number
+          title: Incremental Profit
+          description: Expected profit above free sale, INR
+        downside:
+          type: number
+          minimum: 0.0
+          title: Downside
+          description: Average loss in the worst 5% of scenarios, INR
+        demand:
+          $ref: '#/components/schemas/Quantiles'
+        release_by:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Release By
+        reasons:
+          items:
+            type: string
+          type: array
+          title: Reasons
+        missing_data:
+          items:
+            type: string
+          type: array
+          title: Missing Data
+          default: []
+      type: object
+      required:
+      - id
+      - product
+      - destination
+      - name
+      - travel_start
+      - travel_end
+      - verdict
+      - instrument
+      - units
+      - unit_cost
+      - sell_price
+      - capital
+      - incremental_profit
+      - downside
+      - demand
+      - reasons
+      title: Position
+    PositionDetail:
+      properties:
+        source:
+          $ref: '#/components/schemas/DataSource'
+        position:
+          $ref: '#/components/schemas/Position'
+        pace:
+          items:
+            $ref: '#/components/schemas/PacePoint'
+          type: array
+          title: Pace
+      type: object
+      required:
+      - source
+      - position
+      - pace
+      title: PositionDetail
+    Product:
+      type: string
+      enum:
+      - hotel
+      - air
+      title: Product
+    Quantiles:
+      properties:
+        p10:
+          type: number
+          minimum: 0.0
+          title: P10
+        p50:
+          type: number
+          minimum: 0.0
+          title: P50
+        p90:
+          type: number
+          minimum: 0.0
+          title: P90
+      type: object
+      required:
+      - p10
+      - p50
+      - p90
+      title: Quantiles
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+    Verdict:
+      type: string
+      enum:
+      - recommend
+      - abstain
+      title: Verdict

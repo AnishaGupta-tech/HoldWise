@@ -144,7 +144,7 @@ Design points:
 
 | Layer | Choice | Reason |
 |---|---|---|
-| Frontend | React, TypeScript, Vite, Tailwind, ECharts | Fast, rich charts |
+| Frontend | React, TypeScript, Vite, plain CSS tokens, hand-built SVG charts | Small bundle, full control of look and chart behaviour |
 | API | FastAPI, Pydantic | Same language as the models, typed contract |
 | Data | PostgreSQL; DuckDB and Parquet for training | Durable app state, fast analytics on a laptop |
 | ML | Python 3.12 via uv, LightGBM, CatBoost, statsforecast, MLflow | Mature libraries, tracked experiments |

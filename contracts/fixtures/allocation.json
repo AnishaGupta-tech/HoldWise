@@ -1,0 +1,15 @@
+{
+  "source": "sample",
+  "method": "placeholder ranking by profit per rupee",
+  "budget": 2000000.0,
+  "capital": 1471700.0,
+  "incremental_profit": 991000.0,
+  "selected": [
+    "HTL-SIN-05",
+    "HTL-DXB-01",
+    "AIR-DEL-DXB-03"
+  ],
+  "left_out": [
+    "HTL-BKK-02"
+  ]
+}

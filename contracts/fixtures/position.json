@@ -1,0 +1,125 @@
+{
+  "source": "sample",
+  "position": {
+    "id": "HTL-DXB-01",
+    "product": "hotel",
+    "destination": "Dubai",
+    "name": "Marina business hotel",
+    "travel_start": "2027-02-12",
+    "travel_end": "2027-02-19",
+    "verdict": "recommend",
+    "instrument": "releasable_allotment",
+    "units": 420,
+    "unit_cost": 9800.0,
+    "sell_price": 12400.0,
+    "capital": 823200.0,
+    "incremental_profit": 610000.0,
+    "downside": 240000.0,
+    "demand": {
+      "p10": 310.0,
+      "p50": 455.0,
+      "p90": 590.0
+    },
+    "release_by": "2027-01-12",
+    "reasons": [
+      "Median demand is above the allotment",
+      "Most of the block can be returned by release date"
+    ],
+    "missing_data": []
+  },
+  "pace": [
+    {
+      "days_before": 120,
+      "booked": 8.0,
+      "forecast": null
+    },
+    {
+      "days_before": 110,
+      "booked": 23.0,
+      "forecast": null
+    },
+    {
+      "days_before": 100,
+      "booked": 44.0,
+      "forecast": null
+    },
+    {
+      "days_before": 90,
+      "booked": 69.0,
+      "forecast": null
+    },
+    {
+      "days_before": 80,
+      "booked": 99.0,
+      "forecast": null
+    },
+    {
+      "days_before": 70,
+      "booked": 132.0,
+      "forecast": null
+    },
+    {
+      "days_before": 60,
+      "booked": null,
+      "forecast": {
+        "p10": 154.0,
+        "p50": 169.0,
+        "p90": 183.0
+      }
+    },
+    {
+      "days_before": 50,
+      "booked": null,
+      "forecast": {
+        "p10": 176.0,
+        "p50": 209.0,
+        "p90": 240.0
+      }
+    },
+    {
+      "days_before": 40,
+      "booked": null,
+      "forecast": {
+        "p10": 200.0,
+        "p50": 253.0,
+        "p90": 302.0
+      }
+    },
+    {
+      "days_before": 30,
+      "booked": null,
+      "forecast": {
+        "p10": 225.0,
+        "p50": 299.0,
+        "p90": 368.0
+      }
+    },
+    {
+      "days_before": 20,
+      "booked": null,
+      "forecast": {
+        "p10": 252.0,
+        "p50": 348.0,
+        "p90": 438.0
+      }
+    },
+    {
+      "days_before": 10,
+      "booked": null,
+      "forecast": {
+        "p10": 280.0,
+        "p50": 400.0,
+        "p90": 512.0
+      }
+    },
+    {
+      "days_before": 0,
+      "booked": null,
+      "forecast": {
+        "p10": 310.0,
+        "p50": 455.0,
+        "p90": 590.0
+      }
+    }
+  ]
+}

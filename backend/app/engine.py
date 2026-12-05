@@ -1,0 +1,74 @@
+"""Boundary between the product and the models. The ML track implements `Engine`."""
+
+from typing import Protocol
+
+from app import sample
+from app.models import (
+    Allocation,
+    DataSource,
+    OpportunityMap,
+    Portfolio,
+    PositionDetail,
+    Product,
+    Verdict,
+)
+
+
+class Engine(Protocol):
+    def portfolio(self) -> Portfolio: ...
+    def position(self, position_id: str) -> PositionDetail | None: ...
+    def opportunities(self, product: Product) -> OpportunityMap: ...
+    def allocate(self, budget: float) -> Allocation: ...
+
+
+class SampleEngine:
+    """Placeholder. Its allocation is a simple ranking, not the optimiser."""
+
+    def portfolio(self) -> Portfolio:
+        positions = sample.POSITIONS
+        return Portfolio(
+            source=DataSource.sample,
+            as_of=sample.AS_OF,
+            budget=sample.BUDGET,
+            capital=sum(p.capital for p in positions),
+            incremental_profit=sum(p.incremental_profit for p in positions),
+            # A plain sum ignores diversification; the real engine measures it jointly.
+            downside=sum(p.downside for p in positions),
+            positions=positions,
+        )
+
+    def position(self, position_id: str) -> PositionDetail | None:
+        for item in sample.POSITIONS:
+            if item.id == position_id:
+                return PositionDetail(
+                    source=DataSource.sample, position=item, pace=sample.pace(item)
+                )
+        return None
+
+    def opportunities(self, product: Product) -> OpportunityMap:
+        return OpportunityMap(
+            source=DataSource.sample, product=product, cells=sample.opportunity_cells(product)
+        )
+
+    def allocate(self, budget: float) -> Allocation:
+        candidates = [
+            p
+            for p in sample.POSITIONS
+            if p.verdict is Verdict.recommend and p.capital > 0 and p.incremental_profit > 0
+        ]
+        candidates.sort(key=lambda p: p.incremental_profit / p.capital, reverse=True)
+        selected, spent, profit = [], 0.0, 0.0
+        for item in candidates:
+            if spent + item.capital <= budget:
+                selected.append(item.id)
+                spent += item.capital
+                profit += item.incremental_profit
+        return Allocation(
+            source=DataSource.sample,
+            method="placeholder ranking by profit per rupee",
+            budget=budget,
+            capital=spent,
+            incremental_profit=profit,
+            selected=selected,
+            left_out=[p.id for p in candidates if p.id not in selected],
+        )

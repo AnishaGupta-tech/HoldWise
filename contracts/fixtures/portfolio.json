@@ -1,0 +1,174 @@
+{
+  "source": "sample",
+  "as_of": "2026-12-05",
+  "budget": 5000000.0,
+  "capital": 3135700.0,
+  "incremental_profit": 1386000.0,
+  "downside": 798000.0,
+  "positions": [
+    {
+      "id": "HTL-DXB-01",
+      "product": "hotel",
+      "destination": "Dubai",
+      "name": "Marina business hotel",
+      "travel_start": "2027-02-12",
+      "travel_end": "2027-02-19",
+      "verdict": "recommend",
+      "instrument": "releasable_allotment",
+      "units": 420,
+      "unit_cost": 9800.0,
+      "sell_price": 12400.0,
+      "capital": 823200.0,
+      "incremental_profit": 610000.0,
+      "downside": 240000.0,
+      "demand": {
+        "p10": 310.0,
+        "p50": 455.0,
+        "p90": 590.0
+      },
+      "release_by": "2027-01-12",
+      "reasons": [
+        "Median demand is above the allotment",
+        "Most of the block can be returned by release date"
+      ],
+      "missing_data": []
+    },
+    {
+      "id": "HTL-BKK-02",
+      "product": "hotel",
+      "destination": "Bangkok",
+      "name": "Riverside resort",
+      "travel_start": "2027-01-22",
+      "travel_end": "2027-01-28",
+      "verdict": "recommend",
+      "instrument": "guaranteed_block",
+      "units": 260,
+      "unit_cost": 6400.0,
+      "sell_price": 8700.0,
+      "capital": 1664000.0,
+      "incremental_profit": 395000.0,
+      "downside": 310000.0,
+      "demand": {
+        "p10": 240.0,
+        "p50": 330.0,
+        "p90": 420.0
+      },
+      "release_by": null,
+      "reasons": [
+        "Low case still covers most of the block",
+        "Guaranteed rate is below the free sale rate"
+      ],
+      "missing_data": []
+    },
+    {
+      "id": "AIR-DEL-DXB-03",
+      "product": "air",
+      "destination": "Dubai",
+      "name": "Delhi to Dubai, group seats",
+      "travel_start": "2027-02-11",
+      "travel_end": "2027-02-12",
+      "verdict": "recommend",
+      "instrument": "air_series",
+      "units": 80,
+      "unit_cost": 14200.0,
+      "sell_price": 16100.0,
+      "capital": 284000.0,
+      "incremental_profit": 96000.0,
+      "downside": 118000.0,
+      "demand": {
+        "p10": 55.0,
+        "p50": 84.0,
+        "p90": 118.0
+      },
+      "release_by": "2026-12-26",
+      "reasons": [
+        "Deposit limits money at risk",
+        "Thin margin, so exposure is kept small"
+      ],
+      "missing_data": []
+    },
+    {
+      "id": "HTL-IST-04",
+      "product": "hotel",
+      "destination": "Istanbul",
+      "name": "Old city boutique",
+      "travel_start": "2027-04-02",
+      "travel_end": "2027-04-07",
+      "verdict": "recommend",
+      "instrument": "free_sale",
+      "units": 0,
+      "unit_cost": 7900.0,
+      "sell_price": 9600.0,
+      "capital": 0.0,
+      "incremental_profit": 0.0,
+      "downside": 0.0,
+      "demand": {
+        "p10": 40.0,
+        "p50": 120.0,
+        "p90": 230.0
+      },
+      "release_by": null,
+      "reasons": [
+        "Demand range is too wide to justify committing",
+        "Free sale keeps the margin without risk"
+      ],
+      "missing_data": []
+    },
+    {
+      "id": "HTL-SIN-05",
+      "product": "hotel",
+      "destination": "Singapore",
+      "name": "Orchard district hotel",
+      "travel_start": "2027-03-05",
+      "travel_end": "2027-03-09",
+      "verdict": "recommend",
+      "instrument": "releasable_allotment",
+      "units": 180,
+      "unit_cost": 13500.0,
+      "sell_price": 16800.0,
+      "capital": 364500.0,
+      "incremental_profit": 285000.0,
+      "downside": 130000.0,
+      "demand": {
+        "p10": 130.0,
+        "p50": 195.0,
+        "p90": 260.0
+      },
+      "release_by": "2027-01-29",
+      "reasons": [
+        "Supply tightens around the travel week",
+        "Release terms cap the loss"
+      ],
+      "missing_data": []
+    },
+    {
+      "id": "HTL-BKK-06",
+      "product": "hotel",
+      "destination": "Bangkok",
+      "name": "Airport transit hotel",
+      "travel_start": "2027-05-14",
+      "travel_end": "2027-05-17",
+      "verdict": "abstain",
+      "instrument": "free_sale",
+      "units": 0,
+      "unit_cost": 3200.0,
+      "sell_price": 4100.0,
+      "capital": 0.0,
+      "incremental_profit": 0.0,
+      "downside": 0.0,
+      "demand": {
+        "p10": 0.0,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "release_by": null,
+      "reasons": [
+        "Not enough booking history to forecast this property"
+      ],
+      "missing_data": [
+        "booking history",
+        "sold-out dates"
+      ]
+    }
+  ]
+}

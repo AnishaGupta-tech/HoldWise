@@ -15,13 +15,19 @@ dependencies = [
   "pandera[pandas]",
   "pyarrow",
   "pydantic",
+  "pyyaml>=6.0.4",
   "scikit-learn",
   "statsforecast",
   "uvicorn[standard]",
 ]
 
 [dependency-groups]
-dev = ["httpx", "pytest", "pytest-cov", "ruff"]
+dev = [
+    "httpx",
+    "pytest",
+    "pytest-cov",
+    "ruff",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["backend/tests"]

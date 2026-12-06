@@ -15,7 +15,7 @@ const planned = ["Supplier desk", "Pricing desk", "Position monitor", "Disruptio
 
 const notices = {
   sample: "Sample data. These figures are not model output or TBO data.",
-  synthetic: "Simulated data. These figures are not TBO data.",
+  synthetic: "Simulated TBO-like market with known demand. Not TBO data.",
   uploaded: undefined,
 };
 

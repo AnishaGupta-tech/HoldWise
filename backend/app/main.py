@@ -1,6 +1,7 @@
 """HTTP API."""
 
 import os
+import threading
 from pathlib import Path
 from typing import Annotated
 
@@ -8,7 +9,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 
 from app.auth import RANK, SESSION_SECONDS, Locked, Role, User, UserStore
-from app.engine import Engine, SampleEngine
+from app.engine import Engine, ModelEngine, SampleEngine
 from app.ledger import DecisionLedger
 from app.models import (
     Allocation,
@@ -46,7 +47,12 @@ def create_app(
     users_path: Path | None = None,
     web_dir: Path | None = None,
 ) -> FastAPI:
-    engine = engine or SampleEngine()
+    if engine is None:
+        if os.getenv("ENGINE") == "model":
+            engine = ModelEngine()
+            threading.Thread(target=engine.warm_up, daemon=True).start()
+        else:
+            engine = SampleEngine()
     ledger = DecisionLedger(ledger_path or database_path("LEDGER_PATH", "ledger.sqlite"))
     users = UserStore(users_path or database_path("USERS_PATH", "users.sqlite"))
     if demo := os.getenv("DEMO_PASSWORD"):

@@ -11,5 +11,10 @@
   ],
   "left_out": [
     "HTL-BKK-02"
-  ]
+  ],
+  "risk_limit": null,
+  "downside": null,
+  "binding": [],
+  "lines": [],
+  "frontier": []
 }

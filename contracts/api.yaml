@@ -209,6 +209,37 @@ components:
             type: string
           type: array
           title: Left Out
+        risk_limit:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Risk Limit
+          description: Cap on average loss in the worst 5%
+        downside:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Downside
+          description: Average loss in the worst 5%, INR
+        binding:
+          items:
+            type: string
+          type: array
+          title: Binding
+          description: Limits that stopped further buying
+          default: []
+        lines:
+          items:
+            $ref: '#/components/schemas/AllocationLine'
+          type: array
+          title: Lines
+          default: []
+        frontier:
+          items:
+            $ref: '#/components/schemas/FrontierPoint'
+          type: array
+          title: Frontier
+          default: []
       type: object
       required:
       - source
@@ -219,6 +250,37 @@ components:
       - selected
       - left_out
       title: Allocation
+    AllocationLine:
+      properties:
+        position_id:
+          type: string
+          title: Position Id
+        instrument:
+          $ref: '#/components/schemas/Instrument'
+        units:
+          type: integer
+          minimum: 0.0
+          title: Units
+        price_multiplier:
+          type: number
+          exclusiveMinimum: 0.0
+          title: Price Multiplier
+          description: Selling price as a multiple of list price
+        capital:
+          type: number
+          title: Capital
+        incremental_profit:
+          type: number
+          title: Incremental Profit
+      type: object
+      required:
+      - position_id
+      - instrument
+      - units
+      - price_multiplier
+      - capital
+      - incremental_profit
+      title: AllocationLine
     AllocationRequest:
       properties:
         budget:
@@ -315,6 +377,45 @@ components:
       - action
       - reason
       title: DecisionRequest
+    FrontierPoint:
+      properties:
+        budget:
+          type: number
+          title: Budget
+        risk_limit_cvar95:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Risk Limit Cvar95
+          description: None means no risk limit
+        expected_incremental_profit:
+          type: number
+          title: Expected Incremental Profit
+        cvar95_loss:
+          type: number
+          title: Cvar95 Loss
+        probability_of_loss:
+          type: number
+          title: Probability Of Loss
+        unsold_share_of_units_held:
+          type: number
+          title: Unsold Share Of Units Held
+        missed_share_of_demand:
+          type: number
+          title: Missed Share Of Demand
+        capital:
+          type: number
+          title: Capital
+      type: object
+      required:
+      - budget
+      - expected_incremental_profit
+      - cvar95_loss
+      - probability_of_loss
+      - unsold_share_of_units_held
+      - missed_share_of_demand
+      - capital
+      title: FrontierPoint
     HTTPValidationError:
       properties:
         detail:

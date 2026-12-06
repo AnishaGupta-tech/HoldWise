@@ -32,7 +32,7 @@ export function PaceChart({ pace, units }: { pace: PositionDetail["pace"]; units
   return (
     <figure className="chart">
       <ul className="legend">
-        <li><i className="key-solid" /> Booked</li>
+        {booked.length > 0 && <li><i className="key-solid" /> Booked</li>}
         <li><i className="key-dash" /> Median forecast</li>
         <li><i className="key-band" /> 10th to 90th percentile</li>
         <li><i className="key-units" /> Units to commit</li>

@@ -193,6 +193,49 @@ export interface components {
             selected: string[];
             /** Left Out */
             left_out: string[];
+            /**
+             * Risk Limit
+             * @description Cap on average loss in the worst 5%
+             */
+            risk_limit?: number | null;
+            /**
+             * Downside
+             * @description Average loss in the worst 5%, INR
+             */
+            downside?: number | null;
+            /**
+             * Binding
+             * @description Limits that stopped further buying
+             * @default []
+             */
+            binding: string[];
+            /**
+             * Lines
+             * @default []
+             */
+            lines: components["schemas"]["AllocationLine"][];
+            /**
+             * Frontier
+             * @default []
+             */
+            frontier: components["schemas"]["FrontierPoint"][];
+        };
+        /** AllocationLine */
+        AllocationLine: {
+            /** Position Id */
+            position_id: string;
+            instrument: components["schemas"]["Instrument"];
+            /** Units */
+            units: number;
+            /**
+             * Price Multiplier
+             * @description Selling price as a multiple of list price
+             */
+            price_multiplier: number;
+            /** Capital */
+            capital: number;
+            /** Incremental Profit */
+            incremental_profit: number;
         };
         /** AllocationRequest */
         AllocationRequest: {
@@ -241,6 +284,28 @@ export interface components {
             reason: string;
             /** Units */
             units?: number | null;
+        };
+        /** FrontierPoint */
+        FrontierPoint: {
+            /** Budget */
+            budget: number;
+            /**
+             * Risk Limit Cvar95
+             * @description None means no risk limit
+             */
+            risk_limit_cvar95?: number | null;
+            /** Expected Incremental Profit */
+            expected_incremental_profit: number;
+            /** Cvar95 Loss */
+            cvar95_loss: number;
+            /** Probability Of Loss */
+            probability_of_loss: number;
+            /** Unsold Share Of Units Held */
+            unsold_share_of_units_held: number;
+            /** Missed Share Of Demand */
+            missed_share_of_demand: number;
+            /** Capital */
+            capital: number;
         };
         /** HTTPValidationError */
         HTTPValidationError: {

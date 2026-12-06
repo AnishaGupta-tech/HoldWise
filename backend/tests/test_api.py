@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 from app.auth import Role
 from app.main import create_app
+from app.models import Product
 from fastapi.testclient import TestClient
 
 CONTRACTS = Path(__file__).resolve().parents[2] / "contracts"
@@ -128,3 +129,23 @@ def test_site_files_cannot_escape_the_web_folder(tmp_path):
     assert client.get("/%2e%2e/secret.txt").text == "home"
     assert client.get("/radar").text == "home"
     assert client.get("/api/nothing").status_code == 404
+
+
+def _model_engine():
+    from app.engine import ModelEngine
+
+    try:
+        return ModelEngine()
+    except (ImportError, FileNotFoundError, StopIteration):
+        pytest.skip("run `uv run python -m engine.backtest` first")
+
+
+def test_model_engine_matches_the_contract(tmp_path):
+    engine = _model_engine()
+    portfolio = engine.portfolio()
+    assert portfolio.source == "synthetic"
+    assert portfolio.capital <= portfolio.budget * 1.001
+    assert any(p.instrument != "free_sale" for p in portfolio.positions)
+    first = portfolio.positions[0]
+    assert engine.position(first.id).position.id == first.id
+    assert engine.opportunities(Product.hotel).cells

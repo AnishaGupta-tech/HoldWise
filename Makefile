@@ -1,4 +1,4 @@
-.PHONY: setup data test lint contracts api web user token mock
+.PHONY: setup data test lint contracts api api-live web user token mock
 
 setup:
 	uv sync
@@ -10,6 +10,8 @@ lint:
 	uv run ruff check .
 contracts:
 	PYTHONPATH=backend uv run python backend/export_contracts.py
+api-live:
+	PYTHONPATH=. ENGINE=model uv run uvicorn --app-dir backend app.main:app --port 8000
 api:
 	uv run uvicorn --app-dir backend app.main:app --reload --port 8000
 web:

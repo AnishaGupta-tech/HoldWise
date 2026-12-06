@@ -37,14 +37,15 @@ function Releases({ portfolio }: { portfolio: Portfolio }) {
   const due = portfolio.positions
     .filter((p) => p.release_by)
     .sort((a, b) => a.release_by!.localeCompare(b.release_by!));
+  const shown = due.slice(0, 6);
   return (
-    <Section title="Release deadlines" note="Last dates to hand inventory back">
+    <Section title="Release deadlines" note={due.length > shown.length ? `Next ${shown.length} of ${due.length}` : "Last dates to hand inventory back"}>
       <ol className="timeline">
-        {due.map((p) => {
+        {shown.map((p) => {
           const left = daysBetween(portfolio.as_of, p.release_by!);
           return (
-            <li key={p.id} className={left <= 30 ? "soon" : ""}>
-              <b>{left}<small>days</small></b>
+            <li key={p.id} className={left <= 30 && left >= 0 ? "soon" : ""}>
+              {left >= 0 ? <b>{left}<small>days</small></b> : <b className="past">Passed<small>{-left} days ago</small></b>}
               <div><Link to={`/positions/${p.id}`}>{p.name}</Link><small>{day(p.release_by!)} · {rupees(p.capital)} committed</small></div>
             </li>
           );
@@ -57,11 +58,11 @@ function Releases({ portfolio }: { portfolio: Portfolio }) {
 
 function RiskReward({ positions }: { positions: Position[] }) {
   const rows = positions.filter((p) => p.incremental_profit || p.downside)
-    .sort((a, b) => b.incremental_profit - a.incremental_profit);
+    .sort((a, b) => b.incremental_profit - a.incremental_profit).slice(0, 8);
   const top = Math.max(1, ...rows.flatMap((p) => [p.incremental_profit, p.downside]));
   const width = (value: number) => `${(Math.max(value, 0) / top) * 100}%`;
   return (
-    <Section title="Reward against risk" note="Expected profit above free sale, and average loss in the worst 5% of cases"
+    <Section title="Reward against risk" note={`Largest ${rows.length} positions by expected profit above free sale`}
       aside={<ul className="legend"><li><i style={{ background: "var(--series-1)" }} />Extra profit</li><li><i style={{ background: "var(--series-2)" }} />Downside</li></ul>}>
       <ul className="bars">
         {rows.map((p) => (
@@ -80,9 +81,12 @@ function RiskReward({ positions }: { positions: Position[] }) {
 
 function Positions({ positions }: { positions: Position[] }) {
   const [filter, setFilter] = useState<"all" | "hotel" | "air">("all");
-  const rows = positions.filter((p) => filter === "all" || p.product === filter);
+  const [all, setAll] = useState(false);
+  const matching = positions.filter((p) => filter === "all" || p.product === filter)
+    .sort((a, b) => b.incremental_profit - a.incremental_profit);
+  const rows = all ? matching : matching.slice(0, 15);
   return (
-    <Section flush title="Positions" note={`${rows.length} shown`}
+    <Section flush title="Positions" note={`${rows.length} of ${matching.length}, largest expected profit first`}
       aside={<Segments label="Product" value={filter} onChange={setFilter} options={[["all", "All"], ["hotel", "Hotels"], ["air", "Air"]]} />}>
       <div className="scroll">
         <table>
@@ -105,6 +109,9 @@ function Positions({ positions }: { positions: Position[] }) {
           </tbody>
         </table>
       </div>
+      {matching.length > 15 && (
+        <div className="pad"><button className="button" onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${matching.length}`}</button></div>
+      )}
     </Section>
   );
 }
@@ -121,7 +128,9 @@ export function PortfolioPage() {
               { label: "Capital committed", value: rupees(portfolio.capital), note: `of ${rupees(portfolio.budget)} budget` },
               { label: "Expected profit above free sale", value: rupees(portfolio.incremental_profit), tone: "good",
                 note: `${share(portfolio.incremental_profit, portfolio.capital)} on committed capital` },
-              { label: "Loss in worst 5% of cases", value: rupees(portfolio.downside), tone: "risk", note: "Sum across positions" },
+              portfolio.downside > 0
+                ? { label: "Loss in worst 5% of cases", value: rupees(portfolio.downside), tone: "risk" as const, note: "Whole portfolio" }
+                : { label: "Loss in worst 5% of cases", value: "None", note: "Profit stays positive in simulation" },
               { label: "Budget still free", value: rupees(portfolio.budget - portfolio.capital), note: "Available to allocate" },
             ]} />
             <div className="columns">

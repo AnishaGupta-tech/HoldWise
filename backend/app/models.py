@@ -101,6 +101,26 @@ class AllocationRequest(BaseModel):
     budget: float = Field(gt=0, le=1e11)
 
 
+class AllocationLine(BaseModel):
+    position_id: str
+    instrument: Instrument
+    units: int = Field(ge=0)
+    price_multiplier: float = Field(gt=0, description="Selling price as a multiple of list price")
+    capital: float
+    incremental_profit: float
+
+
+class FrontierPoint(BaseModel):
+    budget: float
+    risk_limit_cvar95: float | None = Field(default=None, description="None means no risk limit")
+    expected_incremental_profit: float
+    cvar95_loss: float
+    probability_of_loss: float
+    unsold_share_of_units_held: float
+    missed_share_of_demand: float
+    capital: float
+
+
 class Allocation(BaseModel):
     source: DataSource
     method: str
@@ -109,6 +129,13 @@ class Allocation(BaseModel):
     incremental_profit: float
     selected: list[str]
     left_out: list[str]
+    risk_limit: float | None = Field(
+        default=None, description="Cap on average loss in the worst 5%"
+    )
+    downside: float | None = Field(default=None, description="Average loss in the worst 5%, INR")
+    binding: list[str] = Field(default=[], description="Limits that stopped further buying")
+    lines: list[AllocationLine] = []
+    frontier: list[FrontierPoint] = []
 
 
 class LoginRequest(BaseModel):

@@ -1,0 +1,112 @@
+{
+  "task": "fares_expedia",
+  "synthetic": false,
+  "licence_note": "Declared CC BY 4.0; collected from Expedia by the uploader.",
+  "deciding_metric": "mean pinball loss over p10, p50, p90 of the fare 7 days later (USD)",
+  "unit_of_comparison": [
+    "fold",
+    "route"
+  ],
+  "tuning_fold": "2022-06-01",
+  "folds_scored": [
+    "2022-07-01",
+    "2022-08-01",
+    "2022-09-01"
+  ],
+  "rows_scored": 948631,
+  "tuning": {
+    "chosen": {
+      "num_leaves": 31,
+      "learning_rate": 0.05,
+      "n_estimators": 300
+    },
+    "grid_pinball": [
+      15.646049353001233,
+      15.67106764175799,
+      15.679587808850176
+    ]
+  },
+  "features": [
+    "route",
+    "days_before",
+    "dow_departure",
+    "dow_search",
+    "fare",
+    "change_7d",
+    "fare_vs_route",
+    "offers",
+    "seats_remaining",
+    "basic_economy"
+  ],
+  "overall": {
+    "last_price": {
+      "mean": 12.988144905257709,
+      "sd_across_units": 4.3084527488355615,
+      "wape": 0.1530885029376182,
+      "bias_pct": -0.04930413367670117,
+      "coverage_p10_p90": 0.8161086871502197
+    },
+    "lightgbm": {
+      "mean": 11.025339138021753,
+      "sd_across_units": 4.119779856190572,
+      "wape": 0.1349058640247428,
+      "bias_pct": -0.012322528877785526,
+      "coverage_p10_p90": 0.7861929454129161
+    }
+  },
+  "by_segment": {
+    "days_bucket": {
+      "last_price": {
+        "(0, 14]": 19.781422271317897,
+        "(14, 30]": 13.48578291146354,
+        "(30, 60]": 8.849353490402818
+      },
+      "lightgbm": {
+        "(0, 14]": 14.855238115807675,
+        "(14, 30]": 11.233168172869803,
+        "(30, 60]": 8.886929320147392
+      }
+    },
+    "seats": {
+      "last_price": {
+        "(-1, 0]": 11.170564850937355,
+        "(0, 3]": 16.34165000645492,
+        "(3, 6]": 12.817809531716136,
+        "(6, 10]": 11.862289053246249
+      },
+      "lightgbm": {
+        "(-1, 0]": 9.100596685111007,
+        "(0, 3]": 15.10059479989288,
+        "(3, 6]": 11.991914109952585,
+        "(6, 10]": 10.132851923325621
+      }
+    }
+  },
+  "seconds": {
+    "last_price": 0.20272750000367523,
+    "lightgbm": 56.985588250001456
+  },
+  "decision": {
+    "best": "lightgbm",
+    "chosen": "lightgbm",
+    "units_scored": 610,
+    "vs_best": {
+      "last_price": {
+        "gap_vs_best_pct": 0.17802679288722145,
+        "diff_vs_best_ci95": [
+          1.7814333489152143,
+          2.1404343916892707
+        ],
+        "significantly_worse": true
+      },
+      "lightgbm": {
+        "gap_vs_best_pct": 0.0,
+        "diff_vs_best_ci95": [
+          0.0,
+          0.0
+        ],
+        "significantly_worse": false
+      }
+    }
+  }
+}

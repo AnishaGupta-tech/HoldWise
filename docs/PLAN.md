@@ -98,7 +98,7 @@ Reason: only here is true demand known, so unconstraining error, elasticity erro
 
 ### 3.3 Judge or TBO data
 
-- Canonical schema: `searches`, `bookings`, `inventory_snapshots`, `supplier_rates`, `events`.
+- Canonical schema: `searches`, `bookings`, `inventory_snapshots`, `supplier_terms`, `events`. Spec: [contracts/schema.md](../contracts/schema.md).
 - Upload CSV/Parquet, map columns, validate, get a data readiness report.
 - Model tier follows the data: rich history trains and compares all models; thin history uses pooled or zero-shot models; missing essentials returns "cannot recommend" with the reason.
 - No sold-out flag: infer from inventory snapshots, else switch unconstraining off and say so.

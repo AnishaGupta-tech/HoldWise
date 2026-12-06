@@ -1,0 +1,127 @@
+{
+  "task": "unconstrain_synthetic",
+  "synthetic": true,
+  "deciding_metric": "WAPE of predicted demand against true demand, per fold and series",
+  "unit_of_comparison": [
+    "fold",
+    "series"
+  ],
+  "folds_scored": [
+    "2025-05-01",
+    "2025-09-01",
+    "2026-01-01",
+    "2026-05-01",
+    "2026-09-01"
+  ],
+  "share_rows_censored": 0.1489909832546157,
+  "overall": {
+    "sales_as_demand": {
+      "mean": 0.27177312610323323,
+      "sd_across_units": 0.04720575986182536,
+      "wape_pooled": 0.2547138633015432,
+      "bias_pct": -0.10901724059669098
+    },
+    "drop_soldout": {
+      "mean": 0.2812798051710185,
+      "sd_across_units": 0.04695155537954242,
+      "wape_pooled": 0.2657570252374687,
+      "bias_pct": -0.1519581803367284
+    },
+    "em": {
+      "mean": 0.26882780321199357,
+      "sd_across_units": 0.04658227296230779,
+      "wape_pooled": 0.2521784806971528,
+      "bias_pct": -0.08902599784589188
+    },
+    "tobit": {
+      "mean": 0.26849846521989973,
+      "sd_across_units": 0.04615282190005808,
+      "wape_pooled": 0.2520985110370568,
+      "bias_pct": -0.08877462404142047
+    },
+    "censored_quantile": {
+      "mean": 0.2672722170524714,
+      "sd_across_units": 0.039109662703868064,
+      "wape_pooled": 0.2539067737341984,
+      "bias_pct": -0.11081916891214227
+    }
+  },
+  "by_segment": {
+    "censoring": {
+      "sales_as_demand": {
+        "below_cap": 0.20420288112260424,
+        "would_sell_out": 0.3991964702525307
+      },
+      "drop_soldout": {
+        "below_cap": 0.20813549963919073,
+        "would_sell_out": 0.43057877044604986
+      },
+      "em": {
+        "below_cap": 0.20647538712268954,
+        "would_sell_out": 0.38290850851507724
+      },
+      "tobit": {
+        "below_cap": 0.20634328844878844,
+        "would_sell_out": 0.3829776497114217
+      },
+      "censored_quantile": {
+        "below_cap": 0.20200598080330162,
+        "would_sell_out": 0.4023648226969846
+      }
+    }
+  },
+  "seconds": {
+    "sales_as_demand": 0.02012908400138258,
+    "drop_soldout": 0.014771041998756118,
+    "em": 0.18213033299980452,
+    "tobit": 0.20293279099860229,
+    "censored_quantile": 16.734467042002507
+  },
+  "decision": {
+    "best": "censored_quantile",
+    "chosen": "em",
+    "units_scored": 85,
+    "vs_best": {
+      "sales_as_demand": {
+        "gap_vs_best_pct": 0.0168401680518786,
+        "diff_vs_best_ci95": [
+          0.001941505764046313,
+          0.007522098576220647
+        ],
+        "significantly_worse": true
+      },
+      "drop_soldout": {
+        "gap_vs_best_pct": 0.05240944334965114,
+        "diff_vs_best_ci95": [
+          0.010857485263531157,
+          0.017546342718154313
+        ],
+        "significantly_worse": true
+      },
+      "em": {
+        "gap_vs_best_pct": 0.005820231435490708,
+        "diff_vs_best_ci95": [
+          -0.002216034842818504,
+          0.006267633845579615
+        ],
+        "significantly_worse": false
+      },
+      "tobit": {
+        "gap_vs_best_pct": 0.004588012105977812,
+        "diff_vs_best_ci95": [
+          -0.00267298606350858,
+          0.005604050070111889
+        ],
+        "significantly_worse": false
+      },
+      "censored_quantile": {
+        "gap_vs_best_pct": 0.0,
+        "diff_vs_best_ci95": [
+          0.0,
+          0.0
+        ],
+        "significantly_worse": false
+      }
+    }
+  }
+}

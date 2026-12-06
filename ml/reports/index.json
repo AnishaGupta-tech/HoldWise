@@ -1,0 +1,147 @@
+{
+  "rule": "Shared benchmark rules for every model comparison: metrics, bootstrap, choice rule, reports.\n\nThe choice rule is fixed here before any results are produced:\n  1. The deciding metric is set per task (lower is better) before running it.\n  2. The best model is the one with the lowest mean over scored units (folds or fold-segments).\n  3. A simpler model (earlier in the task's complexity order) is chosen instead when its mean is\n     within MARGIN of the best and the 95% paired-bootstrap interval of (simpler - best) includes\n     zero, i.e. the gap is not significant.\nThe first rolling origin of every task is used only for tuning and is never scored.",
+  "tasks": {
+    "allocation_synthetic": {
+      "synthetic": true,
+      "deciding_metric": "expected incremental profit over free sale (INR) under the true demand process, per seed and planning date; CVaR95 loss reported against the limit",
+      "chosen": "milp_cvar",
+      "best": "milp_cvar",
+      "means": {
+        "last_year_growth": 24705545.924200002,
+        "mean_forecast": 17579926.50202222,
+        "greedy": 56269292.74936115,
+        "newsvendor": 49318587.163705565,
+        "milp_cvar": 73175128.1561556
+      },
+      "report": "allocation_synthetic.json",
+      "note": "allocation_synthetic.md"
+    },
+    "cancel_hotel": {
+      "synthetic": false,
+      "deciding_metric": "log loss of cancellation probability (per fold and hotel)",
+      "chosen": "catboost",
+      "best": "catboost",
+      "means": {
+        "logistic": 0.5512596609810992,
+        "lightgbm": 0.547683676626197,
+        "catboost": 0.5347221075842581
+      },
+      "report": "cancel_hotel.json",
+      "note": "cancel_hotel.md"
+    },
+    "demand_hotel": {
+      "synthetic": false,
+      "deciding_metric": "mean pinball loss over p10, p50, p90 (units per night)",
+      "chosen": "lightgbm",
+      "best": "lightgbm",
+      "means": {
+        "seasonal_naive": 9.386767068273091,
+        "pickup": 7.747315261044176,
+        "ets": 16.323579973219687,
+        "lightgbm": 3.986072832511333,
+        "catboost": 4.09624884133326,
+        "chronos2": 6.557939093716174
+      },
+      "report": "demand_hotel.json",
+      "note": "demand_hotel.md"
+    },
+    "demand_synthetic": {
+      "synthetic": true,
+      "deciding_metric": "mean pinball loss over p10, p50, p90 (units per night)",
+      "chosen": "lightgbm",
+      "best": "lightgbm",
+      "means": {
+        "seasonal_naive": 4.672169946755347,
+        "pickup": 1.9390072507223468,
+        "ets": 3.9530210108082398,
+        "lightgbm": 1.5170962358850661,
+        "catboost": 1.5481658731220167,
+        "chronos2": 3.3674980480148546
+      },
+      "report": "demand_synthetic.json",
+      "note": "demand_synthetic.md"
+    },
+    "elasticity_synthetic": {
+      "synthetic": true,
+      "deciding_metric": "absolute error of the estimated elasticity against the true value",
+      "chosen": "loglog_controls",
+      "best": "loglog_controls",
+      "means": {
+        "loglog_naive": 1.409162119584312,
+        "loglog_controls": 0.09983657935362839,
+        "dml": 0.10388123220440092
+      },
+      "report": "elasticity_synthetic.json",
+      "note": "elasticity_synthetic.md"
+    },
+    "fares_expedia": {
+      "synthetic": false,
+      "deciding_metric": "mean pinball loss over p10, p50, p90 of the fare 7 days later (USD)",
+      "chosen": "lightgbm",
+      "best": "lightgbm",
+      "means": {
+        "last_price": 12.988144905257709,
+        "lightgbm": 11.025339138021753
+      },
+      "report": "fares_expedia.json",
+      "note": "fares_expedia.md"
+    },
+    "fares_us": {
+      "synthetic": false,
+      "deciding_metric": "mean pinball loss over p10, p50, p90 of the fare 7 days later (USD)",
+      "chosen": "lightgbm",
+      "best": "lightgbm",
+      "means": {
+        "last_price": 6.368692610621066,
+        "lightgbm": 5.530546856861708
+      },
+      "report": "fares_us.json",
+      "note": "fares_us.md"
+    },
+    "unconstrain_hotel": {
+      "synthetic": false,
+      "deciding_metric": "WAPE of predicted demand against true demand, per fold and series",
+      "chosen": "em",
+      "best": "em",
+      "means": {
+        "sales_as_demand": 0.15281421440663648,
+        "drop_soldout": 0.16689339607396833,
+        "em": 0.14772104644733564,
+        "tobit": 0.14788106540754195,
+        "censored_quantile": 0.15350768470033885
+      },
+      "report": "unconstrain_hotel.json",
+      "note": "unconstrain_hotel.md"
+    },
+    "unconstrain_retail": {
+      "synthetic": false,
+      "deciding_metric": "WAPE of predicted demand against true demand, per fold and series",
+      "chosen": "sales_as_demand",
+      "best": "sales_as_demand",
+      "means": {
+        "sales_as_demand": 0.40360137768089854,
+        "drop_soldout": 0.40628649633016994,
+        "em": 0.4704588462118165,
+        "tobit": 0.4704519762275458,
+        "censored_quantile": 0.4650374914881815
+      },
+      "report": "unconstrain_retail.json",
+      "note": "unconstrain_retail.md"
+    },
+    "unconstrain_synthetic": {
+      "synthetic": true,
+      "deciding_metric": "WAPE of predicted demand against true demand, per fold and series",
+      "chosen": "em",
+      "best": "censored_quantile",
+      "means": {
+        "sales_as_demand": 0.27177312610323323,
+        "drop_soldout": 0.2812798051710185,
+        "em": 0.26882780321199357,
+        "tobit": 0.26849846521989973,
+        "censored_quantile": 0.2672722170524714
+      },
+      "report": "unconstrain_synthetic.json",
+      "note": "unconstrain_synthetic.md"
+    }
+  }
+}

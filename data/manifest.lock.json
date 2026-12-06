@@ -39,6 +39,16 @@
     "sha256": "a8b24ceac4014215f27e9f73737320ef4ed7fb914642a660260deda707c7e99a",
     "url": "https://raw.githubusercontent.com/Vonter/india-aviation-traffic/48d20c281f16ba9ce12319dbccc8d592e6299211/aggregated/international/city.csv"
   },
+  "ecb_fx": {
+    "bytes": 644536,
+    "sha256": "171838853de5975c1b837195b908b75569617f3a34e4af266ec0b9201b3fae47",
+    "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip"
+  },
+  "expedia_flights": {
+    "bytes": 5920770411,
+    "sha256": "e662b08ebe58ba8cd9fa25938e7cb6476997d071949cb629fa45588aaf8dedcf",
+    "url": "https://www.kaggle.com/api/v1/datasets/download/dilwong/flightprices"
+  },
   "freshretail_eval": {
     "bytes": 8440124,
     "sha256": "1b118840664280c6b88bffc84c80ee1f54c05d911e354b7599e5da10995e960e",
@@ -63,5 +73,15 @@
     "bytes": 114639288,
     "sha256": "d38ca0afcc33e224655abe27c805066425efcdfd4164ec37cbd93b130d79c543",
     "url": "https://www.kaggle.com/api/v1/datasets/download/pooyanayebi/airfare-time-machine-us-flight-prices"
+  },
+  "weather_faro": {
+    "bytes": 18118,
+    "sha256": "7c26b6852f3867bffaa48910fa64403a0b51a6a98107f4395b8e216e361fb967",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=37.02&longitude=-7.93&start_date=2015-06-01&end_date=2017-09-30&daily=temperature_2m_mean,precipitation_sum&timezone=Europe%2FLisbon&format=csv"
+  },
+  "weather_lisbon": {
+    "bytes": 18097,
+    "sha256": "faab17d93b7eaf17f051807e551c25763f2454ac705cec3280a72349fa5cf943",
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=38.72&longitude=-9.14&start_date=2015-06-01&end_date=2017-09-30&daily=temperature_2m_mean,precipitation_sum&timezone=Europe%2FLisbon&format=csv"
   }
 }

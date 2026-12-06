@@ -149,3 +149,18 @@ def test_model_engine_matches_the_contract(tmp_path):
     first = portfolio.positions[0]
     assert engine.position(first.id).position.id == first.id
     assert engine.opportunities(Product.hotel).cells
+
+
+def test_reports_serve_model_track_files(app):
+    from app.reports import REPORTS
+
+    assert TestClient(app).get("/api/models").status_code == 401
+    if not (REPORTS / "index.json").exists():
+        pytest.skip("no model reports in this checkout")
+    viewer = sign_in(app, "viewer")
+    lab = viewer.get("/api/models").json()
+    assert lab["tasks"] and all(t["models"] for t in lab["tasks"])
+    for task in lab["tasks"]:
+        assert sum(m["chosen"] for m in task["models"]) == 1
+    season = viewer.get("/api/replay").json()
+    assert season["synthetic"] is True and len(season["weeks"]) > 1

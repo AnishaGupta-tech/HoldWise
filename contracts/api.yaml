@@ -117,6 +117,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/replay:
+    get:
+      summary: Season Replay
+      operationId: getReplay
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Replay'
+  /api/models:
+    get:
+      summary: Models
+      operationId: getModels
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelLab'
   /api/allocations:
     post:
       summary: Allocate
@@ -466,6 +488,67 @@ components:
       - name
       - password
       title: LoginRequest
+    ModelLab:
+      properties:
+        rule:
+          type: string
+          title: Rule
+        tasks:
+          items:
+            $ref: '#/components/schemas/TaskReport'
+          type: array
+          title: Tasks
+      type: object
+      required:
+      - rule
+      - tasks
+      title: ModelLab
+    ModelScore:
+      properties:
+        name:
+          type: string
+          title: Name
+        mean:
+          type: number
+          title: Mean
+        chosen:
+          type: boolean
+          title: Chosen
+        best:
+          type: boolean
+          title: Best
+        gap_vs_best_pct:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Gap Vs Best Pct
+        significantly_worse:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Significantly Worse
+        wape:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Wape
+        bias_pct:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Bias Pct
+        coverage_p10_p90:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Coverage P10 P90
+      type: object
+      required:
+      - name
+      - mean
+      - chosen
+      - best
+      title: ModelScore
     OpportunityCell:
       properties:
         destination:
@@ -522,6 +605,31 @@ components:
       required:
       - days_before
       title: PacePoint
+    PolicyWeek:
+      properties:
+        cumulative_profit:
+          type: number
+          title: Cumulative Profit
+        units_held:
+          type: number
+          title: Units Held
+        units_released:
+          type: number
+          title: Units Released
+        units_unsold:
+          type: number
+          title: Units Unsold
+        capital_committed:
+          type: number
+          title: Capital Committed
+      type: object
+      required:
+      - cumulative_profit
+      - units_held
+      - units_released
+      - units_unsold
+      - capital_committed
+      title: PolicyWeek
     Portfolio:
       properties:
         source:
@@ -691,6 +799,77 @@ components:
       - p50
       - p90
       title: Quantiles
+    Replay:
+      properties:
+        synthetic:
+          type: boolean
+          title: Synthetic
+        seed:
+          type: integer
+          title: Seed
+        planning_date:
+          type: string
+          title: Planning Date
+        note:
+          type: string
+          title: Note
+        policies:
+          items:
+            type: string
+          type: array
+          title: Policies
+        weeks:
+          items:
+            $ref: '#/components/schemas/ReplayWeek'
+          type: array
+          title: Weeks
+      type: object
+      required:
+      - synthetic
+      - seed
+      - planning_date
+      - note
+      - policies
+      - weeks
+      title: Replay
+    ReplayEvent:
+      properties:
+        destination:
+          type: string
+          title: Destination
+        kind:
+          type: string
+          title: Kind
+        announced_at:
+          type: string
+          title: Announced At
+      type: object
+      required:
+      - destination
+      - kind
+      - announced_at
+      title: ReplayEvent
+    ReplayWeek:
+      properties:
+        week_start:
+          type: string
+          title: Week Start
+        events:
+          items:
+            $ref: '#/components/schemas/ReplayEvent'
+          type: array
+          title: Events
+        policies:
+          additionalProperties:
+            $ref: '#/components/schemas/PolicyWeek'
+          type: object
+          title: Policies
+      type: object
+      required:
+      - week_start
+      - events
+      - policies
+      title: ReplayWeek
     Role:
       type: string
       enum:
@@ -698,6 +877,66 @@ components:
       - buyer
       - approver
       title: Role
+    TaskReport:
+      properties:
+        task:
+          type: string
+          title: Task
+        title:
+          type: string
+          title: Title
+        synthetic:
+          type: boolean
+          title: Synthetic
+        deciding_metric:
+          type: string
+          title: Deciding Metric
+        higher_is_better:
+          type: boolean
+          title: Higher Is Better
+        units_scored:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Units Scored
+        chosen:
+          type: string
+          title: Chosen
+        best:
+          type: string
+          title: Best
+        models:
+          items:
+            $ref: '#/components/schemas/ModelScore'
+          type: array
+          title: Models
+        reason:
+          type: string
+          title: Reason
+        limits:
+          items:
+            type: string
+          type: array
+          title: Limits
+        cautions:
+          items:
+            type: string
+          type: array
+          title: Cautions
+      type: object
+      required:
+      - task
+      - title
+      - synthetic
+      - deciding_metric
+      - higher_is_better
+      - chosen
+      - best
+      - models
+      - reason
+      - limits
+      - cautions
+      title: TaskReport
     User:
       properties:
         name:

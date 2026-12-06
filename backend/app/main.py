@@ -25,6 +25,7 @@ from app.models import (
     Product,
     Verdict,
 )
+from app.reports import ModelLab, Replay, model_lab, replay
 
 ROOT = Path(__file__).resolve().parents[2]
 COOKIE = "session"
@@ -141,6 +142,20 @@ def create_app(
     @app.get("/api/opportunities", operation_id="getOpportunities", dependencies=read)
     def opportunities(product: Product = Product.hotel) -> OpportunityMap:
         return engine.opportunities(product)
+
+    @app.get("/api/replay", operation_id="getReplay", dependencies=read)
+    def season_replay() -> Replay:
+        try:
+            return replay()
+        except LookupError:
+            raise HTTPException(404, "No back-test report found. Run the back-test first") from None
+
+    @app.get("/api/models", operation_id="getModels", dependencies=read)
+    def models() -> ModelLab:
+        try:
+            return model_lab()
+        except LookupError:
+            raise HTTPException(404, "No benchmark reports found. Run the benchmarks first") from None
 
     @app.post(
         "/api/allocations",

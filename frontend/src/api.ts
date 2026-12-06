@@ -11,6 +11,9 @@ export type Ledger = S["Ledger"];
 export type Instrument = S["Instrument"];
 export type DecisionAction = S["DecisionAction"];
 export type User = S["User"];
+export type Replay = S["Replay"];
+export type ModelLab = S["ModelLab"];
+export type TaskReport = S["TaskReport"];
 
 export async function request<T>(path: string, body?: unknown): Promise<T> {
   const response = await fetch(`/api${path}`, body === undefined ? undefined : {

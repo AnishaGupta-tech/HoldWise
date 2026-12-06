@@ -2,6 +2,7 @@
 !backend/app
 !frontend
 !deploy/requirements.txt
+!ml/reports
 frontend/node_modules
 frontend/dist
 **/__pycache__

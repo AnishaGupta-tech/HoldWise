@@ -8,10 +8,11 @@ import { useSignOut, useUser } from "./session";
 const groups = [
   { title: "Overview", links: [["/", "Portfolio", "portfolio"]] },
   { title: "Decide", links: [["/radar", "Opportunity radar", "radar"], ["/allocator", "Allocator", "allocator"]] },
+  { title: "Evidence", links: [["/replay", "Season replay", "replay"], ["/models", "Model lab", "models"]] },
   { title: "Govern", links: [["/ledger", "Decision ledger", "ledger"]] },
 ] as const;
 
-const planned = ["Supplier desk", "Pricing desk", "Position monitor", "Disruption desk", "Season replay", "Model lab", "Data hub"];
+const planned = ["Supplier desk", "Pricing desk", "Position monitor", "Disruption desk", "Data hub"];
 
 const notices = {
   sample: "Sample data. These figures are not model output or TBO data.",

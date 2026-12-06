@@ -11,6 +11,7 @@ WORKDIR /srv
 COPY deploy/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/app backend/app
+COPY ml/reports ml/reports
 COPY --from=web /web/dist frontend/dist
 RUN useradd --system app && mkdir -p data/processed && chown app data/processed
 USER app

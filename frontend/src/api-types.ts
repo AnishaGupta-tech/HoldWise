@@ -123,6 +123,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/replay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Season Replay */
+        get: operations["getReplay"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Models */
+        get: operations["getModels"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/allocations": {
         parameters: {
             query?: never;
@@ -331,6 +365,34 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** ModelLab */
+        ModelLab: {
+            /** Rule */
+            rule: string;
+            /** Tasks */
+            tasks: components["schemas"]["TaskReport"][];
+        };
+        /** ModelScore */
+        ModelScore: {
+            /** Name */
+            name: string;
+            /** Mean */
+            mean: number;
+            /** Chosen */
+            chosen: boolean;
+            /** Best */
+            best: boolean;
+            /** Gap Vs Best Pct */
+            gap_vs_best_pct?: number | null;
+            /** Significantly Worse */
+            significantly_worse?: boolean | null;
+            /** Wape */
+            wape?: number | null;
+            /** Bias Pct */
+            bias_pct?: number | null;
+            /** Coverage P10 P90 */
+            coverage_p10_p90?: number | null;
+        };
         /** OpportunityCell */
         OpportunityCell: {
             /** Destination */
@@ -360,6 +422,19 @@ export interface components {
             /** Booked */
             booked?: number | null;
             forecast?: components["schemas"]["Quantiles"] | null;
+        };
+        /** PolicyWeek */
+        PolicyWeek: {
+            /** Cumulative Profit */
+            cumulative_profit: number;
+            /** Units Held */
+            units_held: number;
+            /** Units Released */
+            units_released: number;
+            /** Units Unsold */
+            units_unsold: number;
+            /** Capital Committed */
+            capital_committed: number;
         };
         /** Portfolio */
         Portfolio: {
@@ -457,11 +532,73 @@ export interface components {
             /** P90 */
             p90: number;
         };
+        /** Replay */
+        Replay: {
+            /** Synthetic */
+            synthetic: boolean;
+            /** Seed */
+            seed: number;
+            /** Planning Date */
+            planning_date: string;
+            /** Note */
+            note: string;
+            /** Policies */
+            policies: string[];
+            /** Weeks */
+            weeks: components["schemas"]["ReplayWeek"][];
+        };
+        /** ReplayEvent */
+        ReplayEvent: {
+            /** Destination */
+            destination: string;
+            /** Kind */
+            kind: string;
+            /** Announced At */
+            announced_at: string;
+        };
+        /** ReplayWeek */
+        ReplayWeek: {
+            /** Week Start */
+            week_start: string;
+            /** Events */
+            events: components["schemas"]["ReplayEvent"][];
+            /** Policies */
+            policies: {
+                [key: string]: components["schemas"]["PolicyWeek"];
+            };
+        };
         /**
          * Role
          * @enum {string}
          */
         Role: "viewer" | "buyer" | "approver";
+        /** TaskReport */
+        TaskReport: {
+            /** Task */
+            task: string;
+            /** Title */
+            title: string;
+            /** Synthetic */
+            synthetic: boolean;
+            /** Deciding Metric */
+            deciding_metric: string;
+            /** Higher Is Better */
+            higher_is_better: boolean;
+            /** Units Scored */
+            units_scored?: number | null;
+            /** Chosen */
+            chosen: string;
+            /** Best */
+            best: string;
+            /** Models */
+            models: components["schemas"]["ModelScore"][];
+            /** Reason */
+            reason: string;
+            /** Limits */
+            limits: string[];
+            /** Cautions */
+            cautions: string[];
+        };
         /** User */
         User: {
             /** Name */
@@ -666,6 +803,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getReplay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Replay"];
+                };
+            };
+        };
+    };
+    getModels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelLab"];
                 };
             };
         };

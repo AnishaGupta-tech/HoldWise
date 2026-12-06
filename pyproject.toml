@@ -5,11 +5,14 @@ description = "Travel inventory investment desk (working name: Holdwise)"
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "catboost",
+  "defusedxml>=0.7.1",
   "duckdb",
   "fastapi",
   "highspy",
   "holidays",
+  "httpx>=0.29.0",
   "lightgbm",
+  "mcp>=2.3.0",
   "numpy",
   "pandas",
   "pandera[pandas]",

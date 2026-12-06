@@ -15,7 +15,9 @@ OUT = Path(__file__).resolve().parents[1] / "contracts"
 def main() -> None:
     engine = SampleEngine()
     with tempfile.TemporaryDirectory() as scratch:
-        spec = create_app(engine, Path(scratch) / "ledger.sqlite").openapi()
+        spec = create_app(
+            engine, Path(scratch) / "ledger.sqlite", Path(scratch) / "users.sqlite", Path(scratch)
+        ).openapi()
     (OUT / "api.yaml").write_text(yaml.safe_dump(spec, sort_keys=False, width=100))
     (OUT / "openapi.json").write_text(json.dumps(spec, indent=2) + "\n")
     fixtures = {

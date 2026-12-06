@@ -111,14 +111,19 @@ class Allocation(BaseModel):
     left_out: list[str]
 
 
+class LoginRequest(BaseModel):
+    name: str = Field(min_length=2, max_length=80)
+    password: str = Field(min_length=1, max_length=200)
+
+
 class DecisionRequest(BaseModel):
     action: DecisionAction
-    actor: str = Field(min_length=2, max_length=80)
     reason: str = Field(min_length=5, max_length=500)
     units: int | None = Field(default=None, ge=0, le=1_000_000)
 
 
 class DecisionRecord(DecisionRequest):
+    actor: str
     sequence: int
     position_id: str
     recorded_at: datetime

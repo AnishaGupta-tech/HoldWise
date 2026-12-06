@@ -35,12 +35,15 @@ class DecisionLedger:
         rows = db.execute("select body from decisions order by sequence").fetchall()
         return [DecisionRecord.model_validate_json(row[0]) for row in rows]
 
-    def append(self, detail: PositionDetail, request: DecisionRequest) -> DecisionRecord:
+    def append(
+        self, detail: PositionDetail, request: DecisionRequest, actor: str
+    ) -> DecisionRecord:
         with closing(self._connect()) as db, db:
             db.execute("begin immediate")
             existing = self._records(db)
             body = {
                 **request.model_dump(mode="json"),
+                "actor": actor,
                 "sequence": len(existing) + 1,
                 "position_id": detail.position.id,
                 "recorded_at": datetime.now(UTC).isoformat(),

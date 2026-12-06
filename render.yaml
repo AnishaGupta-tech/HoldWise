@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: inventory-desk
+    runtime: docker
+    dockerfilePath: ./deploy/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: false
+    envVars:
+      - key: DEMO_PASSWORD
+        sync: false
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"

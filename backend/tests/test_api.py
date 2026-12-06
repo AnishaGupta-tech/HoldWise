@@ -3,16 +3,37 @@ import sqlite3
 from pathlib import Path
 
 import pytest
+from app.auth import Role
 from app.main import create_app
 from fastapi.testclient import TestClient
 
 CONTRACTS = Path(__file__).resolve().parents[2] / "contracts"
-DECISION = {"action": "approve", "actor": "tester", "reason": "terms look acceptable"}
+DECISION = {"action": "approve", "reason": "terms look acceptable"}
+PASSWORD = "correct-horse-battery"
 
 
 @pytest.fixture
-def client(tmp_path):
-    return TestClient(create_app(ledger_path=tmp_path / "ledger.sqlite"))
+def app(tmp_path):
+    app = create_app(
+        ledger_path=tmp_path / "ledger.sqlite",
+        users_path=tmp_path / "users.sqlite",
+        web_dir=tmp_path / "web",
+    )
+    for role in Role:
+        app.state.users.save(role.value, role, PASSWORD)
+    return app
+
+
+def sign_in(app, name):
+    client = TestClient(app)
+    response = client.post("/api/login", json={"name": name, "password": PASSWORD})
+    assert response.status_code == 200
+    return client
+
+
+@pytest.fixture
+def client(app):
+    return sign_in(app, "approver")
 
 
 def test_portfolio_totals_match_positions(client):
@@ -53,6 +74,57 @@ def test_committed_contract_is_current(client):
 
 
 def test_abstention_cannot_be_approved(client):
-    body = {"action": "approve", "actor": "Reviewer", "reason": "Looks fine"}
+    body = {"action": "approve", "reason": "Looks fine"}
     assert client.post("/api/positions/HTL-BKK-06/decisions", json=body).status_code == 422
     assert client.get("/api/decisions").json()["records"] == []
+
+
+@pytest.mark.parametrize(
+    "path", ["/api/portfolio", "/api/positions/HTL-DXB-01", "/api/opportunities", "/api/decisions"]
+)
+def test_reading_needs_sign_in(app, path):
+    assert TestClient(app).get(path).status_code == 401
+
+
+def test_roles_limit_actions(app):
+    viewer, buyer = sign_in(app, "viewer"), sign_in(app, "buyer")
+    budget = {"budget": 1_000_000}
+    assert viewer.post("/api/allocations", json=budget).status_code == 403
+    assert buyer.post("/api/allocations", json=budget).status_code == 200
+    assert buyer.post("/api/positions/HTL-DXB-01/decisions", json=DECISION).status_code == 403
+
+
+def test_actor_comes_from_the_session(client):
+    body = {**DECISION, "actor": "someone else"}
+    record = client.post("/api/positions/HTL-DXB-01/decisions", json=body).json()
+    assert record["actor"] == "approver"
+
+
+def test_logout_ends_the_session(client):
+    token = client.cookies["session"]
+    assert client.post("/api/logout").status_code == 204
+    headers = {"Authorization": f"Bearer {token}"}
+    assert client.get("/api/me", headers=headers).status_code == 401
+
+
+def test_repeated_failures_lock_the_account(app):
+    client = TestClient(app)
+    wrong = {"name": "viewer", "password": "wrong-password"}
+    assert [client.post("/api/login", json=wrong).status_code for _ in range(6)] == [401] * 5 + [
+        429
+    ]
+    right = {"name": "viewer", "password": PASSWORD}
+    assert client.post("/api/login", json=right).status_code == 429
+
+
+def test_site_files_cannot_escape_the_web_folder(tmp_path):
+    web = tmp_path / "web"
+    web.mkdir()
+    (web / "index.html").write_text("home")
+    (tmp_path / "secret.txt").write_text("secret")
+    client = TestClient(
+        create_app(ledger_path=tmp_path / "l.sqlite", users_path=tmp_path / "u.sqlite", web_dir=web)
+    )
+    assert client.get("/%2e%2e/secret.txt").text == "home"
+    assert client.get("/radar").text == "home"
+    assert client.get("/api/nothing").status_code == 404

@@ -32,3 +32,7 @@ export const instrumentColor: Record<Instrument, string> = {
   air_series: "var(--series-3)",
   direct_contract: "var(--ink)",
 };
+
+export function share(part: number, whole: number): string {
+  return whole ? `${Math.round((part / whole) * 100)}%` : "–";
+}

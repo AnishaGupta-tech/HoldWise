@@ -21,6 +21,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Login */
+        post: operations["login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Logout */
+        post: operations["logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Me */
+        get: operations["getMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/portfolio": {
         parameters: {
             query?: never;
@@ -161,12 +212,12 @@ export interface components {
         /** DecisionRecord */
         DecisionRecord: {
             action: components["schemas"]["DecisionAction"];
-            /** Actor */
-            actor: string;
             /** Reason */
             reason: string;
             /** Units */
             units?: number | null;
+            /** Actor */
+            actor: string;
             /** Sequence */
             sequence: number;
             /** Position Id */
@@ -186,8 +237,6 @@ export interface components {
         /** DecisionRequest */
         DecisionRequest: {
             action: components["schemas"]["DecisionAction"];
-            /** Actor */
-            actor: string;
             /** Reason */
             reason: string;
             /** Units */
@@ -209,6 +258,13 @@ export interface components {
             intact: boolean;
             /** Records */
             records: components["schemas"]["DecisionRecord"][];
+        };
+        /** LoginRequest */
+        LoginRequest: {
+            /** Name */
+            name: string;
+            /** Password */
+            password: string;
         };
         /** OpportunityCell */
         OpportunityCell: {
@@ -336,6 +392,17 @@ export interface components {
             /** P90 */
             p90: number;
         };
+        /**
+         * Role
+         * @enum {string}
+         */
+        Role: "viewer" | "buyer" | "approver";
+        /** User */
+        User: {
+            /** Name */
+            name: string;
+            role: components["schemas"]["Role"];
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -381,6 +448,77 @@ export interface operations {
                     "application/json": {
                         [key: string]: string;
                     };
+                };
+            };
+        };
+    };
+    login: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    logout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
                 };
             };
         };

@@ -10,6 +10,7 @@ export type Allocation = S["Allocation"];
 export type Ledger = S["Ledger"];
 export type Instrument = S["Instrument"];
 export type DecisionAction = S["DecisionAction"];
+export type User = S["User"];
 
 export async function request<T>(path: string, body?: unknown): Promise<T> {
   const response = await fetch(`/api${path}`, body === undefined ? undefined : {
@@ -17,8 +18,12 @@ export async function request<T>(path: string, body?: unknown): Promise<T> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-  if (!response.ok) throw new Error(`Request failed (${response.status})`);
-  return response.json() as Promise<T>;
+  if (response.status === 401 && path !== "/login" && path !== "/me") window.location.reload();
+  if (!response.ok) {
+    const detail = await response.json().then((b: { detail?: unknown }) => b.detail).catch(() => undefined);
+    throw new Error(typeof detail === "string" ? detail : `Request failed (${response.status})`);
+  }
+  return (response.status === 204 ? undefined : await response.json()) as T;
 }
 
 export function useApi<T>(path: string) {

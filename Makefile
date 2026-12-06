@@ -1,4 +1,4 @@
-.PHONY: setup data test lint contracts api web
+.PHONY: setup data test lint contracts api web user token mock
 
 setup:
 	uv sync
@@ -14,3 +14,9 @@ api:
 	uv run uvicorn --app-dir backend app.main:app --reload --port 8000
 web:
 	cd frontend && npm run dev
+user:
+	PYTHONPATH=backend uv run python -m app.users add $(NAME) $(ROLE)
+token:
+	@PYTHONPATH=backend uv run python -m app.users token $(NAME)
+mock:
+	uv run uvicorn --app-dir backend app.tbo.mock:app --port 8100

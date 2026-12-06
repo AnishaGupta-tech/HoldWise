@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Inventory Desk API",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "paths": {
     "/api/health": {
@@ -20,6 +20,73 @@
                   },
                   "type": "object",
                   "title": "Response Health Api Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/login": {
+      "post": {
+        "summary": "Login",
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/logout": {
+      "post": {
+        "summary": "Logout",
+        "operationId": "logout",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        }
+      }
+    },
+    "/api/me": {
+      "get": {
+        "summary": "Me",
+        "operationId": "getMe",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
                 }
               }
             }
@@ -317,12 +384,6 @@
           "action": {
             "$ref": "#/components/schemas/DecisionAction"
           },
-          "actor": {
-            "type": "string",
-            "maxLength": 80,
-            "minLength": 2,
-            "title": "Actor"
-          },
           "reason": {
             "type": "string",
             "maxLength": 500,
@@ -341,6 +402,10 @@
               }
             ],
             "title": "Units"
+          },
+          "actor": {
+            "type": "string",
+            "title": "Actor"
           },
           "sequence": {
             "type": "integer",
@@ -371,8 +436,8 @@
         "type": "object",
         "required": [
           "action",
-          "actor",
           "reason",
+          "actor",
           "sequence",
           "position_id",
           "recorded_at",
@@ -386,12 +451,6 @@
         "properties": {
           "action": {
             "$ref": "#/components/schemas/DecisionAction"
-          },
-          "actor": {
-            "type": "string",
-            "maxLength": 80,
-            "minLength": 2,
-            "title": "Actor"
           },
           "reason": {
             "type": "string",
@@ -416,7 +475,6 @@
         "type": "object",
         "required": [
           "action",
-          "actor",
           "reason"
         ],
         "title": "DecisionRequest"
@@ -465,6 +523,28 @@
           "records"
         ],
         "title": "Ledger"
+      },
+      "LoginRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "password"
+        ],
+        "title": "LoginRequest"
       },
       "OpportunityCell": {
         "properties": {
@@ -773,6 +853,32 @@
           "p90"
         ],
         "title": "Quantiles"
+      },
+      "Role": {
+        "type": "string",
+        "enum": [
+          "viewer",
+          "buyer",
+          "approver"
+        ],
+        "title": "Role"
+      },
+      "User": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "role"
+        ],
+        "title": "User"
       },
       "ValidationError": {
         "properties": {

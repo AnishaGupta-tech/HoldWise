@@ -1,5 +1,5 @@
 {
-  "rule": "Shared benchmark rules for every model comparison: metrics, bootstrap, choice rule, reports.\n\nThe choice rule is fixed here before any results are produced:\n  1. The deciding metric is set per task (lower is better) before running it.\n  2. The best model is the one with the lowest mean over scored units (folds or fold-segments).\n  3. A simpler model (earlier in the task's complexity order) is chosen instead when its mean is\n     within MARGIN of the best and the 95% paired-bootstrap interval of (simpler - best) includes\n     zero, i.e. the gap is not significant.\nThe first rolling origin of every task is used only for tuning and is never scored.",
+  "rule": "Shared benchmark rules for every model comparison: metrics, bootstrap, choice rule, reports.\n\nThe choice rule is fixed here before any results are produced:\n  1. The deciding metric is set per task (lower is better) before running it.\n  2. The best model is the one with the lowest mean over scored units (folds or fold-segments).\n  3. A simpler model (earlier in the task's complexity order) is chosen instead when its mean is\n     within MARGIN of the best and the 95% paired-bootstrap interval of (simpler - best) includes\n     zero, i.e. the gap is not significant.\n  4. For range forecasts, a model whose p10-p90 coverage is outside COVERAGE (75-85%) cannot win\n     unless every candidate is outside; then the result is flagged as not calibrated.\nThe first rolling origin of every task is used only for tuning and is never scored.",
   "tasks": {
     "allocation_synthetic": {
       "synthetic": true,
@@ -9,9 +9,9 @@
       "means": {
         "last_year_growth": 24705545.924200002,
         "mean_forecast": 17579926.50202222,
-        "greedy": 56269292.74936115,
-        "newsvendor": 49318587.163705565,
-        "milp_cvar": 73175128.1561556
+        "greedy": 56252671.0842556,
+        "newsvendor": 46873829.414600015,
+        "milp_cvar": 73402349.84980558
       },
       "report": "allocation_synthetic.json",
       "note": "allocation_synthetic.md"
@@ -32,14 +32,17 @@
     "demand_hotel": {
       "synthetic": false,
       "deciding_metric": "mean pinball loss over p10, p50, p90 (units per night)",
-      "chosen": "lightgbm",
-      "best": "lightgbm",
+      "chosen": "lightgbm_cqr",
+      "best": "catboost_cqr",
       "means": {
         "seasonal_naive": 9.386767068273091,
         "pickup": 7.747315261044176,
         "ets": 16.323579973219687,
         "lightgbm": 3.986072832511333,
+        "lightgbm_cqr": 4.175108610207671,
+        "lightgbm_cqr_horizon": 4.175884126254441,
         "catboost": 4.09624884133326,
+        "catboost_cqr": 4.097679428938096,
         "chronos2": 6.557939093716174
       },
       "report": "demand_hotel.json",
@@ -55,7 +58,10 @@
         "pickup": 1.9390072507223468,
         "ets": 3.9530210108082398,
         "lightgbm": 1.5170962358850661,
+        "lightgbm_cqr": 1.519604317672334,
+        "lightgbm_cqr_horizon": 1.5197136601000096,
         "catboost": 1.5481658731220167,
+        "catboost_cqr": 1.5528528396810393,
         "chronos2": 3.3674980480148546
       },
       "report": "demand_synthetic.json",

@@ -60,3 +60,19 @@ def test_fare_training_rows_have_targets_observed_before_origin():
     train = frame[frame["search_date"] + pd.Timedelta(days=fares.STEP) < origin]
     assert (train["search_date"] + pd.Timedelta(days=fares.STEP) < origin).all()
     assert not train.empty
+
+
+def test_coverage_guard_blocks_uncalibrated_winner():
+    s = scores({"narrow": 0.9, "calibrated": 1.0})
+    order = ["narrow", "calibrated"]
+    decision = bench.choose(s, "loss", ["fold"], order, coverage={"narrow": 0.6, "calibrated": 0.8})
+    assert decision["chosen"] == "calibrated"
+    assert decision["best_ignoring_guard"] == "narrow"
+    assert decision["coverage_guard"].startswith("applied")
+
+
+def test_coverage_guard_flags_when_every_candidate_fails():
+    s = scores({"a": 1.0, "b": 1.2})
+    decision = bench.choose(s, "loss", ["fold"], ["a", "b"], coverage={"a": 0.5, "b": 0.95})
+    assert decision["chosen"] == "a"
+    assert decision["coverage_guard"].startswith("FAILED")

@@ -6,6 +6,8 @@ The choice rule is fixed here before any results are produced:
   3. A simpler model (earlier in the task's complexity order) is chosen instead when its mean is
      within MARGIN of the best and the 95% paired-bootstrap interval of (simpler - best) includes
      zero, i.e. the gap is not significant.
+  4. For range forecasts, a model whose p10-p90 coverage is outside COVERAGE (75-85%) cannot win
+     unless every candidate is outside; then the result is flagged as not calibrated.
 The first rolling origin of every task is used only for tuning and is never scored.
 """
 
@@ -22,6 +24,7 @@ MARGIN = 0.02
 BOOTSTRAP = 2000
 SEED = 0
 QUANTILES = (0.1, 0.5, 0.9)
+COVERAGE = (0.75, 0.85)  # allowed p10-p90 coverage for a range forecast to win
 
 
 def pinball(y: np.ndarray, pred: np.ndarray, q: float) -> np.ndarray:
@@ -62,21 +65,40 @@ def paired_bootstrap(a, b, rng: np.random.Generator) -> list[float]:
     return [float(np.quantile(means, 0.025)), float(np.quantile(means, 0.975))]
 
 
+def coverage(scores: pd.DataFrame) -> dict[str, float]:
+    """Share of outcomes inside p10-p90 per model (needs a `covered` column)."""
+    return {str(k): float(v) for k, v in scores.groupby("model")["covered"].mean().items()}
+
+
 def choose(
     scores: pd.DataFrame,
     metric: str,
     unit: list[str],
     order: list[str],
     higher_is_better: bool = False,
+    coverage: dict[str, float] | None = None,
 ) -> dict:
-    """Apply the choice rule. `scores` has a `model` column, the unit columns and `metric`."""
+    """Apply the choice rule. `scores` has a `model` column, the unit columns and `metric`.
+
+    With `coverage` (range forecasts), models whose p10-p90 coverage is outside COVERAGE are not
+    eligible to win. If no model is inside, all stay eligible and `coverage_guard` says so.
+    """
     rng = np.random.default_rng(SEED)
     per_unit = scores.groupby(["model", *unit])[metric].mean().unstack("model")
     per_unit = per_unit[[m for m in order if m in per_unit.columns]].dropna()
     if higher_is_better:
         per_unit = -per_unit
     means = per_unit.mean()
-    best = means.idxmin()
+    eligible = list(per_unit.columns)
+    guard = "not applied"
+    if coverage is not None:
+        inside = [m for m in eligible if COVERAGE[0] <= coverage.get(m, -1) <= COVERAGE[1]]
+        if inside:
+            guard = "applied: only models with p10-p90 coverage in range could win"
+            eligible = inside
+        else:
+            guard = "FAILED: no candidate's p10-p90 coverage is in range; ranges are not calibrated"
+    best = means[eligible].idxmin()
     comparison = {}
     for model in per_unit.columns:
         interval = paired_bootstrap(per_unit[model], per_unit[best], rng)
@@ -85,16 +107,27 @@ def choose(
             "gap_vs_best_pct": gap,
             "diff_vs_best_ci95": interval,
             "significantly_worse": interval[0] > 0,
+            "eligible": model in eligible,
         }
     chosen = best
-    for model in per_unit.columns:  # simplest first
+    for model in eligible:  # simplest first
         if model == best:
             break
         verdict = comparison[model]
         if verdict["gap_vs_best_pct"] <= MARGIN and not verdict["significantly_worse"]:
             chosen = model
             break
-    return {"best": best, "chosen": chosen, "units_scored": len(per_unit), "vs_best": comparison}
+    out = {
+        "best": best,
+        "chosen": chosen,
+        "units_scored": len(per_unit),
+        "vs_best": comparison,
+        "best_ignoring_guard": str(means.idxmin()),
+        "coverage_guard": guard,
+    }
+    if coverage is not None:
+        out["coverage_target"] = list(COVERAGE)
+    return out
 
 
 @contextmanager

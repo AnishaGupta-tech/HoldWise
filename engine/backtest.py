@@ -138,13 +138,21 @@ def _capital(cands, chosen) -> float:
 
 
 def run() -> dict:
-    rows, seconds_all, replay_inputs = [], {}, None
+    rows, seconds_all, replay_inputs, coverage = [], {}, None, []
     for seed in SEEDS:
         for origin in ORIGINS:
             p = plan_all(seed, origin)
             for k, v in p["seconds"].items():
                 seconds_all[k] = seconds_all.get(k, 0) + v
             draws, actual, elasticity = true_demand(seed, p["lots"], TRUE_DRAWS)
+            inside = (actual[0] >= p["lots"].p10) & (actual[0] <= p["lots"].p90)
+            coverage.append(
+                {
+                    "seed": seed,
+                    "origin": str(origin.date()),
+                    "share_lot_nights_inside_p10_p90": float(inside.mean()),
+                }
+            )
             for name, chosen in p["picks"].items():
                 planned = p["profits"][chosen].sum(axis=0) if chosen else np.zeros(plan.SCENARIOS)
                 true = summary(
@@ -204,6 +212,7 @@ def run() -> dict:
             "assumed": plan.ASSUMED,
         },
         "overall": overall,
+        "planning_forecast_coverage": coverage,
         "by_unit": rows,
         "seconds": seconds_all,
         "decision": bench.choose(

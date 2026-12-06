@@ -4,11 +4,12 @@ SYNTHETIC world only (ml/synth.py). Money in INR. One lot = one product for one 
 (7 nights or 7 departures); one unit = one room-night or one seat.
 
 Pipeline at planning date `origin`, using only information known then:
-  1. Forecast nightly requests per (product type, destination, origin airport) with the chosen
-     demand model (LightGBM quantile, ml/reports/demand_*.md). Searches carry a destination, not
+  1. Forecast nightly requests per (product type, destination, origin airport) with LightGBM
+     quantile regression (ml/reports/demand_*.md). Searches carry a destination, not
      a hotel, and include refused requests, so they are not capped by sold-outs.
-  2. Split to products by each product's share of bookings on nights that did not sell out, and
-     net off cancellations at the product's historical rate.
+  2. Split to products by each product's share of bookings on nights that did not sell out, net
+     off cancellations at the product's historical rate, and calibrate the product ranges by
+     conformal prediction on recent finished nights.
   3. Draw correlated scenarios: a shared destination-week factor plus product-night noise.
   4. For every lot, evaluate candidates (contract x quantity x price) on the same scenarios, as
      incremental profit over free sale, with the release rule applied in each scenario.
@@ -57,7 +58,34 @@ def _holidays(seed: int) -> set:
     return set(events.loc[events["kind"] == "public_holiday", "starts_on"])
 
 
-def _forecast_requests(seed: int, origin: pd.Timestamp) -> pd.DataFrame:
+def _product_rows(frame, lo, mid, hi, shares) -> pd.DataFrame:
+    """Series-level quantiles split to products by share and net of cancellations."""
+    out = pd.DataFrame(
+        {
+            "series": frame["series"].astype(str).to_numpy(),
+            "night": frame["night"].to_numpy(),
+            "lead": frame["lead"].to_numpy(),
+            "lo": lo,
+            "mid": mid,
+            "hi": hi,
+        }
+    ).merge(shares, on="series")
+    factor = out["share"] * out["keep"]
+    for column in ("lo", "mid", "hi"):
+        out[column] = out[column] * factor
+    return out
+
+
+def _forecast_products(seed: int, origin: pd.Timestamp) -> pd.DataFrame:
+    """Net demand quantiles per product and night, calibrated at the product level.
+
+    Requests are forecast per series (product type, destination, origin airport) with LightGBM
+    quantile regression and split to products. The split adds product and cancellation noise
+    that series-level ranges do not contain, so the ranges are calibrated where the decision is
+    made: conformal prediction on the last CAL_DAYS of finished nights, scoring each product's
+    split forecast against its net bookings on nights that did not sell out (relative scores,
+    one adjustment per two-week lead band).
+    """
     searches = synth.load(seed, "searches")
     nights = pd.DataFrame(
         {
@@ -75,16 +103,43 @@ def _forecast_requests(seed: int, origin: pd.Timestamp) -> pd.DataFrame:
     train = demand.panel(nights, final, holidays, train_origins, LEAD_MIN, h_max)
     train = train[train["night"] < origin].dropna(subset=["y"])
     test = demand.panel(nights, final, holidays, [origin], LEAD_MIN, h_max)
-    p10, p50, p90 = demand.lightgbm(train, test, LGB_PARAMS)
-    return pd.DataFrame(
-        {
-            "series": test["series"].astype(str),
-            "night": test["night"],
-            "p10": p10,
-            "p50": p50,
-            "p90": p90,
-        }
+    shares = _shares_and_keep(seed, origin)
+
+    _, p50, _ = demand.lightgbm(train, test, LGB_PARAMS)
+    cutoff = origin - pd.Timedelta(days=demand.CAL_DAYS)
+    proper, cal = train[train["night"] <= cutoff], train[train["night"] > cutoff]
+    lo_t, _, hi_t = demand.lightgbm(proper, test, LGB_PARAMS)
+    lo_c, mid_c, hi_c = demand.lightgbm(proper, cal, LGB_PARAMS)
+
+    calib = _product_rows(cal, lo_c, mid_c, hi_c, shares)
+    truth = synth.load(seed, "truth")
+    open_nights = truth.loc[~truth["sold_out"], ["product_key", "travel_date"]]
+    bookings = synth.load(seed, "bookings")
+    net = (
+        bookings[bookings["status"] != "cancelled"]
+        .groupby(["product_key", "travel_date"])
+        .size()
+        .rename("y")
     )
+    calib = calib.merge(
+        open_nights, left_on=["product_key", "night"], right_on=["product_key", "travel_date"]
+    )
+    calib["y"] = (
+        net.reindex(pd.MultiIndex.from_frame(calib[["product_key", "night"]])).fillna(0).to_numpy()
+    )
+    score = np.maximum(calib["lo"] - calib["y"], calib["y"] - calib["hi"]) / calib["mid"].clip(1)
+    overall = demand._conformal_quantile(score.to_numpy())
+    bands = score.groupby((calib["lead"] // 14).to_numpy()).apply(
+        lambda s: demand._conformal_quantile(s.to_numpy())
+    )
+
+    out = _product_rows(test, lo_t, p50, hi_t, shares)
+    adjust = (out["lead"] // 14).map(bands).fillna(overall).to_numpy() * out["mid"].clip(1)
+    stacked = np.sort(
+        np.clip(np.vstack([out["lo"] - adjust, out["mid"], out["hi"] + adjust]), 0, None), axis=0
+    )
+    out["p10"], out["p50"], out["p90"] = stacked
+    return out[["product_key", "night", "keep", "p10", "p50", "p90"]]
 
 
 def _shares_and_keep(seed: int, origin: pd.Timestamp) -> pd.DataFrame:
@@ -143,7 +198,7 @@ def lot_weeks(origin: pd.Timestamp) -> list[pd.Timestamp]:
 
 
 def build_lots(seed: int, origin: pd.Timestamp) -> Lots:
-    fc = _forecast_requests(seed, origin).merge(_shares_and_keep(seed, origin), on="series")
+    fc = _forecast_products(seed, origin)
     products = synth.load(seed, "products").set_index("product_key")
     truth = synth.load(seed, "truth").set_index(["product_key", "travel_date"])
     elasticities = _elasticities(seed, origin)
@@ -153,7 +208,6 @@ def build_lots(seed: int, origin: pd.Timestamp) -> Lots:
         for week in lot_weeks(origin):
             nights = pd.date_range(week, periods=7)
             part = mine.reindex(nights)
-            factor = (part["share"] * part["keep"]).to_numpy()
             p = products.loc[product]
             rows.append(
                 {
@@ -168,9 +222,9 @@ def build_lots(seed: int, origin: pd.Timestamp) -> Lots:
                 }
             )
             price.append(truth.loc[[(product, n) for n in nights], "price"].to_numpy())
-            q10.append(part["p10"].to_numpy() * factor)
-            q50.append(part["p50"].to_numpy() * factor)
-            q90.append(part["p90"].to_numpy() * factor)
+            q10.append(part["p10"].to_numpy())
+            q50.append(part["p50"].to_numpy())
+            q90.append(part["p90"].to_numpy())
     return Lots(pd.DataFrame(rows), np.array(price), np.array(q10), np.array(q50), np.array(q90))
 
 

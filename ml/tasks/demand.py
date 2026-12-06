@@ -20,7 +20,19 @@ from ml import bench
 from ml.data import external, hotel
 
 H_MIN, H_MAX = 7, 90
-ORDER = ["seasonal_naive", "pickup", "ets", "lightgbm", "catboost", "chronos2"]
+ORDER = [
+    "seasonal_naive",
+    "pickup",
+    "ets",
+    "lightgbm",
+    "lightgbm_cqr",
+    "lightgbm_cqr_horizon",
+    "catboost",
+    "catboost_cqr",
+    "chronos2",
+]
+CAL_DAYS = 90  # most recent finished nights held out to calibrate the ranges
+MISS = 0.2  # target share outside p10-p90
 FEATURES = [
     "series",
     "lead",
@@ -256,6 +268,40 @@ def catboost(train, test, params):
     return _sorted(pred[:, 0], pred[:, 1], pred[:, 2])
 
 
+def _conformal_quantile(scores: np.ndarray) -> float:
+    n = len(scores)
+    if n == 0:
+        return 0.0
+    return float(np.quantile(scores, min(1.0, (1 - MISS) * (1 + 1 / n)), method="higher"))
+
+
+def conformal(fn, params, train, test, p50, by_horizon=False):
+    """Conformalised quantile regression (Romano, Patterson and Candes, 2019).
+
+    The base model is refitted on training rows older than the last CAL_DAYS of finished nights;
+    those recent nights are the calibration set. The p10/p90 bounds for the test rows are widened
+    (or narrowed) by the conformal quantile of max(p10 - y, y - p90) on the calibration set, so
+    about 80% of outcomes fall inside. With `by_horizon`, one adjustment per two-week lead band.
+    The median `p50` comes from the model fitted on all training rows and is not changed.
+    """
+    cutoff = train["night"].max() - pd.Timedelta(days=CAL_DAYS)
+    proper, cal = train[train["night"] <= cutoff], train[train["night"] > cutoff]
+    lo_c, _, hi_c = fn(proper, cal, params)
+    lo, _, hi = fn(proper, test, params)
+    score = np.maximum(lo_c - cal["y"].to_numpy(), cal["y"].to_numpy() - hi_c)
+    overall = _conformal_quantile(score)
+    if by_horizon:
+        bands = (
+            pd.Series(score)
+            .groupby((cal["lead"] // 14).to_numpy())
+            .apply(lambda s: _conformal_quantile(s.to_numpy()))
+        )
+        adjust = (test["lead"] // 14).map(bands).fillna(overall).to_numpy()
+    else:
+        adjust = overall
+    return _sorted(lo - adjust, p50, hi + adjust)
+
+
 def _tune(fn, grid, train, test):
     losses = []
     for params in grid:
@@ -302,6 +348,15 @@ def run(kind: str = "hotel") -> dict:
             preds["lightgbm"] = lightgbm(train, test, tuned["lightgbm"])
         with bench.timer(seconds, "catboost"):
             preds["catboost"] = catboost(train, test, tuned["catboost"])
+        lgb_p50, cat_p50 = preds["lightgbm"][1], preds["catboost"][1]
+        with bench.timer(seconds, "lightgbm_cqr"):
+            preds["lightgbm_cqr"] = conformal(lightgbm, tuned["lightgbm"], train, test, lgb_p50)
+        with bench.timer(seconds, "lightgbm_cqr_horizon"):
+            preds["lightgbm_cqr_horizon"] = conformal(
+                lightgbm, tuned["lightgbm"], train, test, lgb_p50, by_horizon=True
+            )
+        with bench.timer(seconds, "catboost_cqr"):
+            preds["catboost_cqr"] = conformal(catboost, tuned["catboost"], train, test, cat_p50)
         if chronos:
             fc = chronos["forecasts"][origin]
             preds["chronos2"] = _sorted(*_lookup(test, fc, ["0.1", "0.5", "0.9"]))
@@ -309,7 +364,7 @@ def run(kind: str = "hotel") -> dict:
             s = pd.DataFrame(bench.quantile_scores(test["y"], p10, p50, p90))
             s["model"], s["fold"] = model, str(origin.date())
             s["series"] = test["series"].astype(str).to_numpy()
-            s["lead_bucket"] = pd.cut(test["lead"], [6, 30, 60, 89]).astype(str).to_numpy()
+            s["lead_bucket"] = pd.cut(test["lead"], [6, 14, 30, 60, 89]).astype(str).to_numpy()
             scored.append(s)
         print(f"{kind}: scored origin {origin.date()}", flush=True)
 
@@ -319,11 +374,11 @@ def run(kind: str = "hotel") -> dict:
     unit = ["fold", "series"]
     order = [m for m in ORDER if m in set(scores["model"])]
 
-    def by(segment):
+    def by(segment, metric="pinball"):
         return {
             m: {
                 str(k): float(v)
-                for k, v in scores[scores["model"] == m].groupby(segment)["pinball"].mean().items()
+                for k, v in scores[scores["model"] == m].groupby(segment)[metric].mean().items()
             }
             for m in order
         }
@@ -341,8 +396,12 @@ def run(kind: str = "hotel") -> dict:
             m: bench.summarise(scores[scores["model"] == m], "pinball", unit) for m in order
         },
         "by_segment": {"series": by("series"), "lead_bucket": by("lead_bucket")},
+        "coverage_p10_p90_by_segment": {
+            "series": by("series", "covered"),
+            "lead_bucket": by("lead_bucket", "covered"),
+        },
         "seconds": seconds,
-        "decision": bench.choose(scores, "pinball", unit, order),
+        "decision": bench.choose(scores, "pinball", unit, order, coverage=bench.coverage(scores)),
     }
 
 
@@ -369,6 +428,15 @@ LIMITS = [
         "boosting models use. This is each method's standard input, not an equal information set."
     ),
     "Real-data results cover two hotels; they may not transfer to other properties or to air.",
+    (
+        "Conformal calibration assumes the last 90 days of finished nights behave like the "
+        "coming ones; a sudden shift (new season, disruption) breaks that, and coverage by "
+        "horizon is reported so the gap is visible."
+    ),
+    (
+        "Coverage guard: a range forecast whose p10-p90 coverage is outside 75-85% cannot be "
+        "chosen unless every candidate fails (ml/bench.py)."
+    ),
 ]
 
 
@@ -376,26 +444,37 @@ def reason(report: dict) -> str:
     d = report["decision"]
     best, chosen = d["best"], d["chosen"]
     order = list(report["overall"])
+    cover = {m: r["coverage_p10_p90"] for m, r in report["overall"].items()}
+    guard = d.get("coverage_guard", "not applied")
+    lines = []
+    if d.get("best_ignoring_guard") and d["best_ignoring_guard"] != best:
+        lowest = d["best_ignoring_guard"]
+        lines.append(
+            f"`{lowest}` had the lowest pinball loss overall, but its p10-p90 range held "
+            f"{cover[lowest]:.1%} of outcomes, outside the 75-85% target, so it could not win."
+        )
     if chosen != best:
         gap = d["vs_best"][chosen]["gap_vs_best_pct"] * 100
-        return (
-            f"`{best}` had the lowest mean pinball loss, but `{chosen}` is simpler, within "
+        lines.append(
+            f"Among eligible models `{best}` was lowest; `{chosen}` is simpler, within "
             f"{gap:.1f}% and not significantly worse, so it is preferred."
         )
-    simpler = order[: order.index(best)]
-    detail = ", ".join(
-        f"`{m}` {d['vs_best'][m]['gap_vs_best_pct'] * 100:+.1f}%"
-        + (" (significant)" if d["vs_best"][m]["significantly_worse"] else "")
-        for m in simpler
-    )
-    return (
-        f"`{best}` had the lowest mean pinball loss and no simpler model came within the rule: "
-        f"{detail or 'it is the simplest candidate'}."
-    )
+    else:
+        simpler = [m for m in order[: order.index(best)] if d["vs_best"][m].get("eligible", True)]
+        detail = ", ".join(
+            f"`{m}` {d['vs_best'][m]['gap_vs_best_pct'] * 100:+.1f}%"
+            + (" (significant)" if d["vs_best"][m]["significantly_worse"] else "")
+            for m in simpler
+        )
+        lines.append(
+            f"`{best}` had the lowest pinball loss among eligible models and no simpler eligible "
+            f"model came within the rule: {detail or 'it is the simplest eligible candidate'}."
+        )
+    lines.append(f"Chosen model coverage: {cover[chosen]:.1%}. Coverage guard: {guard}.")
+    return " ".join(lines)
 
 
-def main(kind: str = "hotel") -> None:
-    report = run(kind)
+def write_note(kind: str, report: dict) -> None:
     metric = "Mean pinball loss over p10, p50 and p90, averaged per fold and series."
     text = bench.note(
         f"demand_{kind}", QUESTION, DATA[kind], metric, report, reason(report), LIMITS
@@ -403,6 +482,11 @@ def main(kind: str = "hotel") -> None:
     bench.write(
         f"demand_{kind}", report, text.replace(f"ml/tasks/demand_{kind}.py", "ml/tasks/demand.py")
     )
+
+
+def main(kind: str = "hotel") -> None:
+    report = run(kind)
+    write_note(kind, report)
     print(json.dumps(report["decision"], indent=1))
 
 

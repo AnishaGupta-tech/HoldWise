@@ -279,6 +279,8 @@ def plan_table(p) -> pd.DataFrame:
     rows = []
     for i, lot in enumerate(lots.table.itertuples()):
         week = scen[:, i, :].sum(axis=1)
+        # Capacity is used at booking time, before cancellations, so pressure uses gross demand.
+        gross = scen[:, i, :] / max(lot.keep, 1e-6)
         row = {
             "lot_id": lot.lot_id,
             "product_key": lot.product_key,
@@ -289,6 +291,8 @@ def plan_table(p) -> pd.DataFrame:
             "demand_p10": float(np.quantile(week, 0.1)),
             "demand_p50": float(np.quantile(week, 0.5)),
             "demand_p90": float(np.quantile(week, 0.9)),
+            "gross_demand_p50": float(np.quantile(gross.sum(axis=1), 0.5)),
+            "sellout_risk": float((gross > lot.capacity).any(axis=1).mean()),
             "price": float(lots.price[i].mean()),
             "elasticity_est": lot.elasticity_est,
             "option": "free_sale",

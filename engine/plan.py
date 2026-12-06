@@ -337,6 +337,20 @@ def lot_profit(
     }
 
 
+def release_date(option: str, week: pd.Timestamp) -> pd.Timestamp | None:
+    """Date by which unsold units of a releasable contract must be returned (None if none)."""
+    terms = synth.ASSUMED["terms"].get(option)
+    if not terms or terms["release_days_before"] is None:
+        return None
+    return week - pd.Timedelta(days=terms["release_days_before"])
+
+
+def contract_possible(option: str, week: pd.Timestamp, origin: pd.Timestamp) -> bool:
+    """A releasable contract can only be signed while its release date is still ahead."""
+    release = release_date(option, week)
+    return release is None or release > origin
+
+
 def unit_costs(seed: int, lots: Lots) -> dict[tuple[str, str], float]:
     terms = synth.load(seed, "supplier_terms")
     out = {}
@@ -362,6 +376,8 @@ def candidates(
     for i, lot in enumerate(lots.table.itertuples()):
         mean_need = max(1.0, float(lots.p50[i].mean()))
         for option in OPTIONS[lot.product_type]:
+            if not contract_possible(option, lot.week, origin):
+                continue
             upfront = synth.ASSUMED["terms"][option]["pay_share_upfront"]
             cost = costs[(lot.lot_id, option)]
             for level in QTY_LEVELS:
@@ -495,6 +511,8 @@ def policy_last_year(cands, lots, budget, seed):
         target = truth.reindex([(lot.product_key, n) for n in nights]).mean()
         target *= (1 + growth) * lot.keep
         options = pool[pool["lot"] == lot.Index]
+        if options.empty:  # no contract still possible: stays on free sale
+            continue
         picks[(options["qty"] - target).abs().idxmin()] = target
     order = sorted(picks, key=lambda idx: -picks[idx])
     return _fill(order, cands, budget)

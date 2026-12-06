@@ -7,11 +7,11 @@
       "chosen": "milp_cvar",
       "best": "milp_cvar",
       "means": {
-        "last_year_growth": 24705545.924200002,
-        "mean_forecast": 17579926.50202222,
-        "greedy": 56252671.0842556,
-        "newsvendor": 46873829.414600015,
-        "milp_cvar": 73402349.84980558
+        "last_year_growth": 22614954.38073333,
+        "mean_forecast": 17476120.274822224,
+        "greedy": 52569082.449588925,
+        "newsvendor": 43353793.71230002,
+        "milp_cvar": 68583790.91363892
       },
       "report": "allocation_synthetic.json",
       "note": "allocation_synthetic.md"

@@ -61,8 +61,8 @@ class ModelEngine:
         )
 
     def _position(self, row) -> dict:
-        days = synth.ASSUMED["terms"].get(row["option"], {}).get("release_days_before")
         week = pd.Timestamp(row["week"])
+        release = plan.release_date(row["option"], week)
         return {
             "id": row["lot_id"],
             "product": row["product_type"],
@@ -83,7 +83,7 @@ class ModelEngine:
                 "p50": round(float(row["demand_p50"]), 1),
                 "p90": round(float(row["demand_p90"]), 1),
             },
-            "release_by": str((week - pd.Timedelta(days=days)).date()) if days else None,
+            "release_by": str(release.date()) if release is not None else None,
             "reasons": _reasons(row),
             "missing_data": [],
         }
@@ -127,15 +127,26 @@ class ModelEngine:
         ]
 
     def opportunities(self, product: str) -> dict:
+        """Demand against bookable supply per destination and week.
+
+        pressure: median gross weekly demand (before cancellations, which is what uses up
+        capacity) divided by bookable supply (capacity x 7 nights), summed over the products.
+        It is below 1 for most weeks because synthetic capacity is 1.5 x base demand; sell-outs
+        happen on peak nights, which `sellout_risk` shows: the average over products of the
+        share of scenarios in which at least one night of the week sells out.
+        """
         part = self.plan[self.plan["product_type"] == product]
         grouped = part.groupby(["destination", "week"]).agg(
-            demand=("demand_p50", "sum"), capacity=("capacity", "sum")
+            demand=("gross_demand_p50", "sum"),
+            capacity=("capacity", "sum"),
+            sellout_risk=("sellout_risk", "mean"),
         )
         cells = [
             {
                 "destination": destination,
                 "week_start": str(pd.Timestamp(week).date()),
                 "pressure": round(float(r["demand"] / (r["capacity"] * 7)), 3),
+                "sellout_risk": round(float(r["sellout_risk"]), 3),
             }
             for (destination, week), r in grouped.iterrows()
         ]

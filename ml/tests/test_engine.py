@@ -93,3 +93,21 @@ def test_service_responses_have_contract_fields():
     detail = engine.position(position["id"])
     assert detail["pace"] and engine.position("nope") is None
     assert engine.opportunities("hotel")["cells"]
+
+
+def test_releasable_contract_not_offered_after_its_release_date():
+    origin = pd.Timestamp("2026-05-04")
+    assert not plan.contract_possible("air_series", pd.Timestamp("2026-06-01"), origin)
+    assert plan.contract_possible("air_series", pd.Timestamp("2026-06-08"), origin)
+    assert plan.contract_possible("guaranteed_block", pd.Timestamp("2026-05-05"), origin)
+
+
+def test_no_position_has_release_date_before_planning_date():
+    from engine import service
+
+    if not service.PLAN.exists():
+        pytest.skip("run `uv run python -m engine.backtest` first")
+    engine = service.ModelEngine()
+    as_of = engine.portfolio()["as_of"]
+    for position in engine.portfolio()["positions"]:
+        assert position["release_by"] is None or position["release_by"] > as_of

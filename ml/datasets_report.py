@@ -75,8 +75,8 @@ def build() -> list[dict]:
             "dataset": "DGCA domestic city pairs, REAL",
             "rows_available": _count(RAW / "dgca_domestic_city" / "city.csv"),
             "rows_used": "40 busiest directed routes, all months",
-            "models": "air_demand_dgca; synthetic market seasonality",
-            "score_change": _change(_report("air_demand_dgca")),
+            "models": "demand_air; synthetic market seasonality",
+            "score_change": _change(_report("demand_air")),
         },
         {
             "dataset": "DGCA international city pairs, REAL",

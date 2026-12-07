@@ -1,97 +1,5 @@
 {
   "entries": {
-    "air_demand@dgca_domestic": {
-      "task": "air_demand",
-      "dataset": "dgca_domestic",
-      "synthetic": false,
-      "data_fingerprint": "af57aae858f3cfd7",
-      "deciding_metric": "mean pinball loss over p10, p50, p90, scaled per route",
-      "higher_is_better": false,
-      "unit_of_comparison": [
-        "fold",
-        "route"
-      ],
-      "units_scored": 416,
-      "coverage_target": [
-        0.75,
-        0.85
-      ],
-      "coverage_guard": "applied: only models with p10-p90 coverage in range could win",
-      "seed": 0,
-      "libraries": {
-        "python": "3.12.13",
-        "numpy": "2.5.5",
-        "pandas": "3.1.2",
-        "scikit-learn": "1.9.1",
-        "lightgbm": "4.7.0",
-        "catboost": "1.2.10",
-        "statsforecast": "2.0.1",
-        "scipy": "1.18.1"
-      },
-      "models": [
-        {
-          "name": "seasonal_naive",
-          "mean": 0.06217187847061023,
-          "sd_across_units": 0.01165655694914405,
-          "gap_vs_best_pct": 1.0134765010366218,
-          "diff_vs_best_ci95": [
-            0.029979849944693063,
-            0.03260351671995101
-          ],
-          "significantly_worse": true,
-          "eligible": false,
-          "coverage_p10_p90": 0.9965217391304347
-        },
-        {
-          "name": "ets",
-          "mean": 0.03243834925372595,
-          "sd_across_units": 0.01368296448851091,
-          "gap_vs_best_pct": 0.050536923790569864,
-          "diff_vs_best_ci95": [
-            0.00042637043493925315,
-            0.0026711271681970333
-          ],
-          "significantly_worse": true,
-          "eligible": false,
-          "coverage_p10_p90": 0.9682608695652174
-        },
-        {
-          "name": "lightgbm",
-          "mean": 0.030877876368858317,
-          "sd_across_units": 0.012663841903952687,
-          "gap_vs_best_pct": 0.0,
-          "diff_vs_best_ci95": [
-            0.0,
-            0.0
-          ],
-          "significantly_worse": false,
-          "eligible": true,
-          "coverage_p10_p90": 0.8326086956521739
-        },
-        {
-          "name": "lightgbm_cqr",
-          "mean": 0.0315584125622805,
-          "sd_across_units": 0.01362457212580829,
-          "gap_vs_best_pct": 0.022039604838515834,
-          "diff_vs_best_ci95": [
-            0.000263276579614167,
-            0.001088013499488802
-          ],
-          "significantly_worse": true,
-          "eligible": true,
-          "coverage_p10_p90": 0.7965217391304348
-        }
-      ],
-      "rule_choice": "lightgbm",
-      "best": "lightgbm",
-      "champion": {
-        "model": "lightgbm",
-        "mean": 0.030877876368858317,
-        "since_fingerprint": "af57aae858f3cfd7"
-      },
-      "previous_champion": null,
-      "promotion": "no previous champion: rule choice becomes champion"
-    },
     "cancel@hotel": {
       "task": "cancel",
       "dataset": "hotel",
@@ -848,6 +756,137 @@
       "previous_champion": null,
       "promotion": "no previous champion: rule choice becomes champion"
     },
+    "demand_air@dgca_domestic": {
+      "task": "demand_air",
+      "dataset": "dgca_domestic",
+      "synthetic": false,
+      "data_fingerprint": "af57aae858f3cfd7",
+      "deciding_metric": "mean pinball loss over p10, p50, p90, scaled per route",
+      "higher_is_better": false,
+      "unit_of_comparison": [
+        "fold",
+        "route"
+      ],
+      "units_scored": 416,
+      "coverage_target": [
+        0.75,
+        0.85
+      ],
+      "coverage_guard": "applied: only models with p10-p90 coverage in range could win",
+      "seed": 0,
+      "libraries": {
+        "python": "3.12.13",
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.9.1",
+        "lightgbm": "4.7.0",
+        "catboost": "1.2.10",
+        "statsforecast": "2.0.1",
+        "scipy": "1.18.1"
+      },
+      "models": [
+        {
+          "name": "seasonal_naive",
+          "mean": 0.06156217940170087,
+          "sd_across_units": 0.011773292387193395,
+          "gap_vs_best_pct": 1.4414332937547294,
+          "diff_vs_best_ci95": [
+            0.03496813518036111,
+            0.03765643249165115
+          ],
+          "significantly_worse": true,
+          "eligible": false,
+          "coverage_p10_p90": 0.9965217391304347
+        },
+        {
+          "name": "ets",
+          "mean": 0.03243834925372595,
+          "sd_across_units": 0.01368296448851091,
+          "gap_vs_best_pct": 0.2864402565368299,
+          "diff_vs_best_ci95": [
+            0.0061981978418046224,
+            0.00825283745744162
+          ],
+          "significantly_worse": true,
+          "eligible": false,
+          "coverage_p10_p90": 0.9682608695652174
+        },
+        {
+          "name": "lightgbm",
+          "mean": 0.02971017110164071,
+          "sd_across_units": 0.013369261936813181,
+          "gap_vs_best_pct": 0.1782461504066118,
+          "diff_vs_best_ci95": [
+            0.0033922704469432244,
+            0.00559227303391738
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": 0.7834782608695652
+        },
+        {
+          "name": "lightgbm_cqr",
+          "mean": 0.030215069768321494,
+          "sd_across_units": 0.013325455893997334,
+          "gap_vs_best_pct": 0.1982694248713358,
+          "diff_vs_best_ci95": [
+            0.003916251240689629,
+            0.006167889271413619
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": 0.7978260869565217
+        },
+        {
+          "name": "catboost",
+          "mean": 0.03518577110732796,
+          "sd_across_units": 0.02173610888752593,
+          "gap_vs_best_pct": 0.39539752950153517,
+          "diff_vs_best_ci95": [
+            0.007944010694589712,
+            0.012122727323937987
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": 0.7521739130434782
+        },
+        {
+          "name": "catboost_cqr",
+          "mean": 0.0360698489933211,
+          "sd_across_units": 0.019847638039848382,
+          "gap_vs_best_pct": 0.43045829580501543,
+          "diff_vs_best_ci95": [
+            0.008842705806752848,
+            0.012857760561740827
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": 0.7721739130434783
+        },
+        {
+          "name": "chronos2",
+          "mean": 0.02521558936677854,
+          "sd_across_units": 0.014087640032310528,
+          "gap_vs_best_pct": 0.0,
+          "diff_vs_best_ci95": [
+            0.0,
+            0.0
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": 0.7930434782608695
+        }
+      ],
+      "rule_choice": "chronos2",
+      "best": "chronos2",
+      "champion": {
+        "model": "chronos2",
+        "mean": 0.02521558936677854,
+        "since_fingerprint": "af57aae858f3cfd7"
+      },
+      "previous_champion": null,
+      "promotion": "no previous champion: rule choice becomes champion"
+    },
     "elasticity@synthetic": {
       "task": "elasticity",
       "dataset": "synthetic",
@@ -920,6 +959,85 @@
         "model": "loglog_controls",
         "mean": 0.09983657935362839,
         "since_fingerprint": "dd775b89c923d9b7"
+      },
+      "previous_champion": null,
+      "promotion": "no previous champion: rule choice becomes champion"
+    },
+    "fares@expedia": {
+      "task": "fares",
+      "dataset": "expedia",
+      "synthetic": false,
+      "data_fingerprint": "6e52de1ad3246309",
+      "deciding_metric": "mean pinball loss over p10, p50, p90 of the fare 7 days later (USD)",
+      "higher_is_better": false,
+      "unit_of_comparison": [
+        "fold",
+        "route"
+      ],
+      "units_scored": 702,
+      "coverage_target": [
+        0.75,
+        0.85
+      ],
+      "coverage_guard": "applied: only models with p10-p90 coverage in range could win",
+      "seed": 0,
+      "libraries": {
+        "python": "3.12.13",
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.9.1",
+        "lightgbm": "4.7.0",
+        "catboost": "1.2.10",
+        "statsforecast": "2.0.1",
+        "scipy": "1.18.1"
+      },
+      "models": [
+        {
+          "name": "last_price",
+          "mean": 13.778210567812337,
+          "sd_across_units": 3.111356687785588,
+          "gap_vs_best_pct": 0.15770189735698428,
+          "diff_vs_best_ci95": [
+            1.7871426415391012,
+            1.9688990856162931
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": 0.8062146520127439
+        },
+        {
+          "name": "lightgbm",
+          "mean": 11.901345760309956,
+          "sd_across_units": 2.941141171057146,
+          "gap_vs_best_pct": 0.0,
+          "diff_vs_best_ci95": [
+            0.0,
+            0.0
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": 0.795671309658821
+        },
+        {
+          "name": "lightgbm_cqr",
+          "mean": 12.126166845041208,
+          "sd_across_units": 3.088572225518172,
+          "gap_vs_best_pct": 0.018890391831234095,
+          "diff_vs_best_ci95": [
+            0.20380082535711327,
+            0.24779500802005236
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": 0.8042989362412339
+        }
+      ],
+      "rule_choice": "lightgbm",
+      "best": "lightgbm",
+      "champion": {
+        "model": "lightgbm",
+        "mean": 11.901345760309956,
+        "since_fingerprint": "6e52de1ad3246309"
       },
       "previous_champion": null,
       "promotion": "no previous champion: rule choice becomes champion"

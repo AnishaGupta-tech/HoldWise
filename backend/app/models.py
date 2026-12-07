@@ -89,6 +89,9 @@ class OpportunityCell(BaseModel):
     destination: str
     week_start: date
     pressure: float = Field(ge=0, description="Median demand divided by bookable supply")
+    sellout_risk: float | None = Field(
+        None, ge=0, le=1, description="Chance that at least one night of the week sells out"
+    )
 
 
 class OpportunityMap(BaseModel):

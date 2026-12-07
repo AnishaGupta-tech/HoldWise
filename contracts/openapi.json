@@ -846,6 +846,20 @@
             "minimum": 0.0,
             "title": "Pressure",
             "description": "Median demand divided by bookable supply"
+          },
+          "sellout_risk": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sellout Risk",
+            "description": "Chance that at least one night of the week sells out"
           }
         },
         "type": "object",

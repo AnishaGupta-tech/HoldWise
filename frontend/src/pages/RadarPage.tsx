@@ -24,14 +24,21 @@ export function RadarPage() {
           const tight = map.cells.filter((c) => c.pressure > 1).length;
           const peak = ranked[0];
           const soft = ranked[ranked.length - 1];
+          const risky = map.cells.filter((c) => c.sellout_risk != null)
+            .sort((a, b) => (b.sellout_risk ?? 0) - (a.sellout_risk ?? 0))[0];
+          const risk = (c?: { sellout_risk?: number | null }) => (c?.sellout_risk == null ? "" : `${Math.round(c.sellout_risk * 100)}% sell-out risk`);
           return (
             <>
               <Figures items={[
                 { label: "Weeks where demand exceeds supply", value: `${tight} of ${map.cells.length}` },
                 { label: "Tightest", value: peak?.destination ?? "–", note: peak && `${peak.pressure.toFixed(2)} in week of ${week(peak.week_start)}`, tone: "risk" },
                 { label: "Softest", value: soft?.destination ?? "–", note: soft && `${soft.pressure.toFixed(2)} in week of ${week(soft.week_start)}` },
+                ...(risky ? [{ label: "Highest sell-out risk", value: risky.destination, tone: "risk" as const,
+                  note: `${risk(risky)} in week of ${week(risky.week_start)}` }] : []),
               ]} />
-              <Section title="Demand pressure by week" note="Median demand divided by bookable supply. 1.00 is balanced."
+              <Section title="Demand pressure by week" note={map.cells.some((c) => c.sellout_risk != null)
+                ? "Median demand divided by bookable supply; 1.00 is balanced. The small figure is the chance that at least one night that week sells out."
+                : "Median demand divided by bookable supply. 1.00 is balanced."}
                 aside={<ul className="legend">
                   <li><i style={{ background: shade(0.65) }} />Surplus</li>
                   <li><i style={{ background: shade(1) }} />Balanced</li>
@@ -44,7 +51,8 @@ export function RadarPage() {
                       <tr key={place}><th scope="row">{place}</th>{weeks.map((w) => {
                         const cell = map.cells.find((c) => c.destination === place && c.week_start === w);
                         return <td key={w} style={cell && { background: shade(cell.pressure) }}
-                          title={cell && `${place}, week of ${week(w)}: ${cell.pressure.toFixed(2)}`}>{cell?.pressure.toFixed(2) ?? "–"}</td>;
+                          title={cell && `${place}, week of ${week(w)}: pressure ${cell.pressure.toFixed(2)}${cell.sellout_risk == null ? "" : `, ${risk(cell)}`}`}>
+                          {cell?.pressure.toFixed(2) ?? "–"}{cell?.sellout_risk != null && <small className="risk-note">{Math.round(cell.sellout_risk * 100)}%</small>}</td>;
                       })}</tr>
                     ))}</tbody>
                   </table>

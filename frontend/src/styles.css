@@ -214,3 +214,4 @@ input, textarea { font: 14px "IBM Plex Sans", sans-serif; color: var(--ink); pad
 .rule { margin: 0; white-space: pre-line; color: var(--muted); font-size: 13px; max-width: 80ch; }
 @media (max-width: 900px) { .lab { grid-template-columns: 1fr; } .lab-list { position: static; } }
 .legend { align-items: center; } .legend li { display: inline-flex; align-items: center; gap: 8px; } .chart .legend svg.key { width: 22px; height: 8px; margin: 0; flex: none; }
+.heat .risk-note { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }

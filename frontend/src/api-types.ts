@@ -407,6 +407,11 @@ export interface components {
              * @description Median demand divided by bookable supply
              */
             pressure: number;
+            /**
+             * Sellout Risk
+             * @description Chance that at least one night of the week sells out
+             */
+            sellout_risk?: number | null;
         };
         /** OpportunityMap */
         OpportunityMap: {

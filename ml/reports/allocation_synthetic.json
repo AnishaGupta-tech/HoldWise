@@ -895,11 +895,11 @@
     }
   ],
   "seconds": {
-    "last_year_growth": 2.1100614180104458,
-    "mean_forecast": 0.07499974898382789,
-    "greedy": 0.4885945820060442,
-    "newsvendor": 0.038617915990471374,
-    "milp_cvar": 226.67175225099345
+    "last_year_growth": 0.5410448330003419,
+    "mean_forecast": 0.014858041002298705,
+    "greedy": 0.1489356649981346,
+    "newsvendor": 0.022364000004017726,
+    "milp_cvar": 79.39198550099536
   },
   "decision": {
     "best": "milp_cvar",
@@ -1408,6 +1408,7 @@
       }
     }
   ],
+  "frontier_label": "base world 0, planning date 2026-05-04",
   "term_sensitivity": [
     {
       "assumption": "baseline",
@@ -1620,6 +1621,5 @@
       0.8592603627425421,
       0.7116410961278898
     ]
-  },
-  "frontier_label": "base world 0, planning date 2026-05-04"
+  }
 }

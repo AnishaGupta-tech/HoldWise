@@ -46,6 +46,11 @@ def test_us_fares_daily_min_is_one_row_per_route_departure_search():
 
 
 @needs
+@pytest.mark.skipif(
+    not (external.RAW / "ecb_fx" / "eurofxref-hist.csv").exists()
+    or not (external.RAW / "weather").exists(),
+    reason="run `make data` first (ECB FX and weather)",
+)
 def test_external_signals_load():
     events = external.holiday_events("IN", range(2026, 2028))
     assert (events["announced_at"].dt.year < events["starts_on"].dt.year).all()

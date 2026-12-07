@@ -51,6 +51,13 @@
       "wape": 0.1263275539094505,
       "bias_pct": 0.005423957661718514,
       "coverage_p10_p90": 0.7305636585615896
+    },
+    "lightgbm_cqr": {
+      "mean": 5.56623135989053,
+      "sd_across_units": 1.1838749623219702,
+      "wape": 0.12634011700467776,
+      "bias_pct": 0.005344602844423044,
+      "coverage_p10_p90": 0.7583283627992805
     }
   },
   "by_segment": {
@@ -68,34 +75,62 @@
         "(14, 30]": 7.718587670153149,
         "(30, 60]": 5.113494435316442,
         "(60, 120]": 4.990239137657392
+      },
+      "lightgbm_cqr": {
+        "(0, 14]": 8.328244664469052,
+        "(120, 181]": 5.679814433125743,
+        "(14, 30]": 7.86522419591626,
+        "(30, 60]": 5.170578273302636,
+        "(60, 120]": 5.033976936126533
       }
     }
   },
   "seconds": {
-    "last_price": 0.21690145699540153,
-    "lightgbm": 52.6111402509996
+    "last_price": 0.17881516700435895,
+    "lightgbm": 41.48043396000139,
+    "lightgbm_cqr": 75.63347375200829
   },
   "decision": {
-    "best": "lightgbm",
-    "chosen": "lightgbm",
+    "best": "lightgbm_cqr",
+    "chosen": "lightgbm_cqr",
     "units_scored": 200,
     "vs_best": {
       "last_price": {
-        "gap_vs_best_pct": 0.15154844095018927,
+        "gap_vs_best_pct": 0.14416598931064165,
         "diff_vs_best_ci95": [
-          0.7674295133602768,
-          0.9121876837027575
+          0.7335863908731304,
+          0.8739507244040796
         ],
-        "significantly_worse": true
+        "significantly_worse": true,
+        "eligible": true
       },
       "lightgbm": {
+        "gap_vs_best_pct": -0.006410891089788698,
+        "diff_vs_best_ci95": [
+          -0.054612318814142066,
+          -0.01576502474443702
+        ],
+        "significantly_worse": false,
+        "eligible": false
+      },
+      "lightgbm_cqr": {
         "gap_vs_best_pct": 0.0,
         "diff_vs_best_ci95": [
           0.0,
           0.0
         ],
-        "significantly_worse": false
+        "significantly_worse": false,
+        "eligible": true
       }
-    }
+    },
+    "best_ignoring_guard": "lightgbm",
+    "coverage_guard": "applied: only models with p10-p90 coverage in range could win",
+    "coverage_target": [
+      0.75,
+      0.85
+    ],
+    "champion": "lightgbm_cqr",
+    "promotion": "no previous champion: rule choice becomes champion",
+    "leaderboard_key": "fares@us"
   }
 }

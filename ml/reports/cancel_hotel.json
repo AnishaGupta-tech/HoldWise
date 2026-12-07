@@ -59,12 +59,40 @@
       "auc": 0.7658496409023516,
       "ece": 0.08384120436637299
     },
+    "lightgbm_platt": {
+      "mean": 0.5514471719439507,
+      "sd_across_units": 0.07874929048058632,
+      "brier": 0.18631179900614342,
+      "auc": 0.7406162533219988,
+      "ece": 0.06834007669096252
+    },
+    "lightgbm_isotonic": {
+      "mean": 0.5592548278343472,
+      "sd_across_units": 0.07940113774724296,
+      "brier": 0.18833220180924887,
+      "auc": 0.7347327891119252,
+      "ece": 0.07247995062760657
+    },
     "catboost": {
       "mean": 0.5347221075842581,
       "sd_across_units": 0.07302573821352858,
       "brier": 0.17954305653111513,
       "auc": 0.7729048069468215,
       "ece": 0.08134862173718413
+    },
+    "catboost_platt": {
+      "mean": 0.5485420308973674,
+      "sd_across_units": 0.08513472619439423,
+      "brier": 0.18546176852529955,
+      "auc": 0.7465674502860684,
+      "ece": 0.0713922643935751
+    },
+    "catboost_isotonic": {
+      "mean": 0.5584441085114062,
+      "sd_across_units": 0.09696773559739676,
+      "brier": 0.18757239195065328,
+      "auc": 0.7433377776501492,
+      "ece": 0.0721477112004055
     }
   },
   "by_segment": {
@@ -77,9 +105,25 @@
         "City Hotel": 0.5992833419718828,
         "Resort Hotel": 0.496084011280511
       },
+      "lightgbm_platt": {
+        "City Hotel": 0.5961614393996525,
+        "Resort Hotel": 0.5067329044882489
+      },
+      "lightgbm_isotonic": {
+        "City Hotel": 0.6028849346037657,
+        "Resort Hotel": 0.5156247210649287
+      },
       "catboost": {
         "City Hotel": 0.573868293495168,
         "Resort Hotel": 0.49557592167334824
+      },
+      "catboost_platt": {
+        "City Hotel": 0.5935425716746237,
+        "Resort Hotel": 0.5035414901201113
+      },
+      "catboost_isotonic": {
+        "City Hotel": 0.6049783160084832,
+        "Resort Hotel": 0.5119099010143293
       }
     },
     "lead_bucket": {
@@ -95,18 +139,44 @@
         "(30, 90]": 0.6857174260169454,
         "(90, 180]": 0.6084860263175029
       },
+      "lightgbm_platt": {
+        "(-1, 30]": 0.4299321322046008,
+        "(180, 10000]": 0.663457785864768,
+        "(30, 90]": 0.6472950734710622,
+        "(90, 180]": 0.6110521937621821
+      },
+      "lightgbm_isotonic": {
+        "(-1, 30]": 0.4351527850266102,
+        "(180, 10000]": 0.6733075295379166,
+        "(30, 90]": 0.6552665728754623,
+        "(90, 180]": 0.6227300859475076
+      },
       "catboost": {
         "(-1, 30]": 0.41059540175675985,
         "(180, 10000]": 0.6176735989802925,
         "(30, 90]": 0.6397141044404955,
         "(90, 180]": 0.599665019621332
+      },
+      "catboost_platt": {
+        "(-1, 30]": 0.41974728896652225,
+        "(180, 10000]": 0.6737613765038778,
+        "(30, 90]": 0.6397277791735163,
+        "(90, 180]": 0.6116378490188723
+      },
+      "catboost_isotonic": {
+        "(-1, 30]": 0.42739889480110327,
+        "(180, 10000]": 0.6887145474090961,
+        "(30, 90]": 0.6490816962883569,
+        "(90, 180]": 0.6269142734545528
       }
     }
   },
   "seconds": {
-    "logistic": 1.7345968749978056,
-    "lightgbm": 5.77892612499636,
-    "catboost": 28.839291583997692
+    "logistic": 1.9355972510093125,
+    "lightgbm": 5.469937082998513,
+    "catboost": 35.263292083989654,
+    "lightgbm_calibration": 8.21994962599274,
+    "catboost_calibration": 50.91228316599154
   },
   "decision": {
     "best": "catboost",
@@ -114,20 +184,40 @@
     "units_scored": 8,
     "vs_best": {
       "logistic": {
-        "gap_vs_best_pct": 0.0309273792167557,
+        "gap_vs_best_pct": 0.030927379216755632,
         "diff_vs_best_ci95": [
           0.0048950312916360116,
           0.0270549978959346
         ],
-        "significantly_worse": true
+        "significantly_worse": true,
+        "eligible": true
       },
       "lightgbm": {
-        "gap_vs_best_pct": 0.024239822625804486,
+        "gap_vs_best_pct": 0.024239822625804545,
         "diff_vs_best_ci95": [
           -0.00435037506668173,
           0.032487125106341705
         ],
-        "significantly_worse": false
+        "significantly_worse": false,
+        "eligible": true
+      },
+      "lightgbm_platt": {
+        "gap_vs_best_pct": 0.03127804914454046,
+        "diff_vs_best_ci95": [
+          -0.0046557888298921855,
+          0.037197716218469574
+        ],
+        "significantly_worse": false,
+        "eligible": true
+      },
+      "lightgbm_isotonic": {
+        "gap_vs_best_pct": 0.04587938277121526,
+        "diff_vs_best_ci95": [
+          0.008514826762234608,
+          0.04132258864402387
+        ],
+        "significantly_worse": true,
+        "eligible": true
       },
       "catboost": {
         "gap_vs_best_pct": 0.0,
@@ -135,9 +225,33 @@
           0.0,
           0.0
         ],
-        "significantly_worse": false
+        "significantly_worse": false,
+        "eligible": true
+      },
+      "catboost_platt": {
+        "gap_vs_best_pct": 0.025845056931617108,
+        "diff_vs_best_ci95": [
+          -0.005581691747580024,
+          0.03471762338748569
+        ],
+        "significantly_worse": false,
+        "eligible": true
+      },
+      "catboost_isotonic": {
+        "gap_vs_best_pct": 0.04436323202404755,
+        "diff_vs_best_ci95": [
+          0.0014736737541670396,
+          0.050380706947135596
+        ],
+        "significantly_worse": true,
+        "eligible": true
       }
-    }
+    },
+    "best_ignoring_guard": "catboost",
+    "coverage_guard": "not applied",
+    "champion": "catboost",
+    "promotion": "no previous champion: rule choice becomes champion",
+    "leaderboard_key": "cancel@hotel"
   },
   "ablation_suspect_columns": [
     {

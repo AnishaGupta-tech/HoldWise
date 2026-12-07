@@ -32,3 +32,20 @@ Full output: `ml/reports/eda.json`. Points that change how data is used:
 - Hotel: in this dataset `is_canceled` is also 1 for no-shows (1,207 rows). The canonical mapping uses `reservation_status` to separate them, and no-shows count as sold rooms.
 - Every one of the 2,000 FreshRetailNet series sampled has at least one stock-out day, so sold-out tests cap individual fully observed days, not whole series.
 - US fares are not mapped to `inventory_snapshots`: they have no seat counts.
+
+## How each dataset is used (updated 6 Dec 2026)
+
+Rows used against rows available, model by model: `ml/reports/datasets.md` (generated).
+
+| Dataset | Feeds | Intentionally unused for modelling, and why |
+|---|---|---|
+| Hotel bookings (Portugal) | Demand, cancellation, sold-out correction (capped), real-demand decision backtest, unseen-data proof, synthetic-world parameters | - |
+| Expedia flight prices | Fare movement, every route (`scripts/build_expedia_legs.py`) | - |
+| US airfares 2026 | Fare movement (second dataset) | - |
+| DGCA domestic | Air demand backtest; market seasonality of the synthetic world | - |
+| DGCA international | Growth rate of the synthetic world | Quarterly, so not modelled as a forecast target |
+| EaseMyTrip India fares | Exploration: price level by route and days left (`ml/reports/eda.json`) | One snapshot per flight and no search date, so no rolling-origin evaluation and no fare movement is possible |
+| FreshRetailNet-50K | Sold-out correction: artificial caps and real stock-out days | - |
+| Inside Airbnb (Bangkok, Singapore, Istanbul) | Exploration only | Calendars cover Sep 2026 to Sep 2027 for three cities; no demand data we hold overlaps those places and dates (the hotel data is Portugal 2015-17; the synthetic world is ours), so a test of whether it improves a demand forecast cannot be run honestly |
+| Open-Meteo weather | Exploration only | Observed weather is not known weeks ahead; a forecast-time weather feature would need archived forecasts |
+| ECB FX | INR conversion | - |

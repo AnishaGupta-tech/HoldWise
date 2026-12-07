@@ -71,11 +71,11 @@
     }
   },
   "seconds": {
-    "sales_as_demand": 0.02012908400138258,
-    "drop_soldout": 0.014771041998756118,
-    "em": 0.18213033299980452,
-    "tobit": 0.20293279099860229,
-    "censored_quantile": 16.734467042002507
+    "sales_as_demand": 0.014125583009445108,
+    "drop_soldout": 0.011006459993950557,
+    "em": 0.13360845800343668,
+    "tobit": 0.14560699900175678,
+    "censored_quantile": 12.051062209997326
   },
   "decision": {
     "best": "censored_quantile",
@@ -83,36 +83,40 @@
     "units_scored": 85,
     "vs_best": {
       "sales_as_demand": {
-        "gap_vs_best_pct": 0.0168401680518786,
+        "gap_vs_best_pct": 0.01684016805187856,
         "diff_vs_best_ci95": [
           0.001941505764046313,
           0.007522098576220647
         ],
-        "significantly_worse": true
+        "significantly_worse": true,
+        "eligible": true
       },
       "drop_soldout": {
-        "gap_vs_best_pct": 0.05240944334965114,
+        "gap_vs_best_pct": 0.05240944334965123,
         "diff_vs_best_ci95": [
           0.010857485263531157,
           0.017546342718154313
         ],
-        "significantly_worse": true
+        "significantly_worse": true,
+        "eligible": true
       },
       "em": {
-        "gap_vs_best_pct": 0.005820231435490708,
+        "gap_vs_best_pct": 0.005820231435490804,
         "diff_vs_best_ci95": [
           -0.002216034842818504,
           0.006267633845579615
         ],
-        "significantly_worse": false
+        "significantly_worse": false,
+        "eligible": true
       },
       "tobit": {
-        "gap_vs_best_pct": 0.004588012105977812,
+        "gap_vs_best_pct": 0.004588012105977852,
         "diff_vs_best_ci95": [
           -0.00267298606350858,
           0.005604050070111889
         ],
-        "significantly_worse": false
+        "significantly_worse": false,
+        "eligible": true
       },
       "censored_quantile": {
         "gap_vs_best_pct": 0.0,
@@ -120,8 +124,14 @@
           0.0,
           0.0
         ],
-        "significantly_worse": false
+        "significantly_worse": false,
+        "eligible": true
       }
-    }
+    },
+    "best_ignoring_guard": "censored_quantile",
+    "coverage_guard": "not applied",
+    "champion": "em",
+    "promotion": "no previous champion: rule choice becomes champion",
+    "leaderboard_key": "unconstrain@synthetic"
   }
 }

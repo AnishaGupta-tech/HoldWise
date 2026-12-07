@@ -1,0 +1,1417 @@
+{
+  "entries": {
+    "air_demand@dgca_domestic": {
+      "task": "air_demand",
+      "dataset": "dgca_domestic",
+      "synthetic": false,
+      "data_fingerprint": "af57aae858f3cfd7",
+      "deciding_metric": "mean pinball loss over p10, p50, p90, scaled per route",
+      "higher_is_better": false,
+      "unit_of_comparison": [
+        "fold",
+        "route"
+      ],
+      "units_scored": 416,
+      "coverage_target": [
+        0.75,
+        0.85
+      ],
+      "coverage_guard": "applied: only models with p10-p90 coverage in range could win",
+      "seed": 0,
+      "libraries": {
+        "python": "3.12.13",
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.9.1",
+        "lightgbm": "4.7.0",
+        "catboost": "1.2.10",
+        "statsforecast": "2.0.1",
+        "scipy": "1.18.1"
+      },
+      "models": [
+        {
+          "name": "seasonal_naive",
+          "mean": 0.06217187847061023,
+          "sd_across_units": 0.01165655694914405,
+          "gap_vs_best_pct": 1.0134765010366218,
+          "diff_vs_best_ci95": [
+            0.029979849944693063,
+            0.03260351671995101
+          ],
+          "significantly_worse": true,
+          "eligible": false,
+          "coverage_p10_p90": 0.9965217391304347
+        },
+        {
+          "name": "ets",
+          "mean": 0.03243834925372595,
+          "sd_across_units": 0.01368296448851091,
+          "gap_vs_best_pct": 0.050536923790569864,
+          "diff_vs_best_ci95": [
+            0.00042637043493925315,
+            0.0026711271681970333
+          ],
+          "significantly_worse": true,
+          "eligible": false,
+          "coverage_p10_p90": 0.9682608695652174
+        },
+        {
+          "name": "lightgbm",
+          "mean": 0.030877876368858317,
+          "sd_across_units": 0.012663841903952687,
+          "gap_vs_best_pct": 0.0,
+          "diff_vs_best_ci95": [
+            0.0,
+            0.0
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": 0.8326086956521739
+        },
+        {
+          "name": "lightgbm_cqr",
+          "mean": 0.0315584125622805,
+          "sd_across_units": 0.01362457212580829,
+          "gap_vs_best_pct": 0.022039604838515834,
+          "diff_vs_best_ci95": [
+            0.000263276579614167,
+            0.001088013499488802
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": 0.7965217391304348
+        }
+      ],
+      "rule_choice": "lightgbm",
+      "best": "lightgbm",
+      "champion": {
+        "model": "lightgbm",
+        "mean": 0.030877876368858317,
+        "since_fingerprint": "af57aae858f3cfd7"
+      },
+      "previous_champion": null,
+      "promotion": "no previous champion: rule choice becomes champion"
+    },
+    "cancel@hotel": {
+      "task": "cancel",
+      "dataset": "hotel",
+      "synthetic": false,
+      "data_fingerprint": "8d333ff86faac97b",
+      "deciding_metric": "log loss of cancellation probability (per fold and hotel)",
+      "higher_is_better": false,
+      "unit_of_comparison": [
+        "fold",
+        "series"
+      ],
+      "units_scored": 8,
+      "coverage_target": null,
+      "coverage_guard": "not applied",
+      "seed": 0,
+      "libraries": {
+        "python": "3.12.13",
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.9.1",
+        "lightgbm": "4.7.0",
+        "catboost": "1.2.10",
+        "statsforecast": "2.0.1",
+        "scipy": "1.18.1"
+      },
+      "models": [
+        {
+          "name": "logistic",
+          "mean": 0.5512596609810992,
+          "sd_across_units": 0.07029004353890637,
+          "gap_vs_best_pct": 0.030927379216755632,
+          "diff_vs_best_ci95": [
+            0.0048950312916360116,
+            0.0270549978959346
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": null
+        },
+        {
+          "name": "lightgbm",
+          "mean": 0.5476836766261969,
+          "sd_across_units": 0.0827318250057594,
+          "gap_vs_best_pct": 0.024239822625804545,
+          "diff_vs_best_ci95": [
+            -0.00435037506668173,
+            0.032487125106341705
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": null
+        },
+        {
+          "name": "lightgbm_platt",
+          "mean": 0.5514471719439508,
+          "sd_across_units": 0.07874929048058632,
+          "gap_vs_best_pct": 0.03127804914454046,
+          "diff_vs_best_ci95": [
+            -0.0046557888298921855,
+            0.037197716218469574
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": null
+        },
+        {
+          "name": "lightgbm_isotonic",
+          "mean": 0.5592548278343472,
+          "sd_across_units": 0.07940113774724296,
+          "gap_vs_best_pct": 0.04587938277121526,
+          "diff_vs_best_ci95": [
+            0.008514826762234608,
+            0.04132258864402387
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": null
+        },
+        {
+          "name": "catboost",
+          "mean": 0.5347221075842581,
+          "sd_across_units": 0.07302573821352858,
+          "gap_vs_best_pct": 0.0,
+          "diff_vs_best_ci95": [
+            0.0,
+            0.0
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": null
+        },
+        {
+          "name": "catboost_platt",
+          "mean": 0.5485420308973675,
+          "sd_across_units": 0.08513472619439423,
+          "gap_vs_best_pct": 0.025845056931617108,
+          "diff_vs_best_ci95": [
+            -0.005581691747580024,
+            0.03471762338748569
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": null
+        },
+        {
+          "name": "catboost_isotonic",
+          "mean": 0.5584441085114062,
+          "sd_across_units": 0.09696773559739676,
+          "gap_vs_best_pct": 0.04436323202404755,
+          "diff_vs_best_ci95": [
+            0.0014736737541670396,
+            0.050380706947135596
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": null
+        }
+      ],
+      "rule_choice": "catboost",
+      "best": "catboost",
+      "champion": {
+        "model": "catboost",
+        "mean": 0.5347221075842581,
+        "since_fingerprint": "8d333ff86faac97b"
+      },
+      "previous_champion": null,
+      "promotion": "no previous champion: rule choice becomes champion"
+    },
+    "demand@holdout_city_to_resort": {
+      "task": "demand",
+      "dataset": "holdout_city_to_resort",
+      "synthetic": false,
+      "data_fingerprint": "c47a18aaed26b41c",
+      "deciding_metric": "mean pinball loss over p10, p50, p90 (units per night)",
+      "higher_is_better": false,
+      "unit_of_comparison": [
+        "fold",
+        "series"
+      ],
+      "units_scored": 10,
+      "coverage_target": [
+        0.75,
+        0.85
+      ],
+      "coverage_guard": "applied: only models with p10-p90 coverage in range could win",
+      "seed": 0,
+      "libraries": {
+        "python": "3.12.13",
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.9.1",
+        "lightgbm": "4.7.0",
+        "catboost": "1.2.10",
+        "statsforecast": "2.0.1",
+        "scipy": "1.18.1"
+      },
+      "models": [
+        {
+          "name": "seasonal_naive",
+          "mean": 8.364497991967871,
+          "sd_across_units": 3.915570118473259,
+          "gap_vs_best_pct": 0.6693816316269672,
+          "diff_vs_best_ci95": [
+            2.3607537239028744,
+            4.854186725110892
+          ],
+          "significantly_worse": true,
+          "eligible": false,
+          "coverage_p10_p90": 0.6831325301204819
+        },
+        {
+          "name": "pickup",
+          "mean": 6.51179518072289,
+          "sd_across_units": 1.8500542261278017,
+          "gap_vs_best_pct": 0.2996202849297731,
+          "diff_vs_best_ci95": [
+            0.3528852964837865,
+            2.6325814789339237
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": 0.8228915662650602
+        },
+        {
+          "name": "ets",
+          "mean": 14.193256488587243,
+          "sd_across_units": 3.7541031799766116,
+          "gap_vs_best_pct": 1.8326818534441969,
+          "diff_vs_best_ci95": [
+            7.762144257659712,
+            10.558633813773291
+          ],
+          "significantly_worse": true,
+          "eligible": false,
+          "coverage_p10_p90": 0.980722891566265
+        },
+        {
+          "name": "lightgbm",
+          "mean": 12.353037950688893,
+          "sd_across_units": 3.0593707038501785,
+          "gap_vs_best_pct": 1.4654121107415388,
+          "diff_vs_best_ci95": [
+            4.151284537885035,
+            10.545693835159998
+          ],
+          "significantly_worse": true,
+          "eligible": false,
+          "coverage_p10_p90": 0.24096385542168675
+        },
+        {
+          "name": "lightgbm_cqr",
+          "mean": 11.838016010383724,
+          "sd_across_units": 3.120198265708012,
+          "gap_vs_best_pct": 1.3626243322214249,
+          "diff_vs_best_ci95": [
+            3.435338027267517,
+            10.065842332734302
+          ],
+          "significantly_worse": true,
+          "eligible": false,
+          "coverage_p10_p90": 0.3337349397590361
+        },
+        {
+          "name": "lightgbm_cqr_horizon",
+          "mean": 11.686717163910888,
+          "sd_across_units": 3.1141188938415767,
+          "gap_vs_best_pct": 1.3324281966696392,
+          "diff_vs_best_ci95": [
+            3.4457259037058603,
+            9.846912965956161
+          ],
+          "significantly_worse": true,
+          "eligible": false,
+          "coverage_p10_p90": 0.3421686746987952
+        },
+        {
+          "name": "catboost",
+          "mean": 12.48359467714293,
+          "sd_across_units": 3.338897935743513,
+          "gap_vs_best_pct": 1.4914685460753752,
+          "diff_vs_best_ci95": [
+            4.373936359322829,
+            10.70274505937732
+          ],
+          "significantly_worse": true,
+          "eligible": false,
+          "coverage_p10_p90": 0.2433734939759036
+        },
+        {
+          "name": "catboost_cqr",
+          "mean": 9.968576287044945,
+          "sd_across_units": 1.9707466269867466,
+          "gap_vs_best_pct": 0.9895226423683867,
+          "diff_vs_best_ci95": [
+            2.391545242073643,
+            7.818994441488169
+          ],
+          "significantly_worse": true,
+          "eligible": false,
+          "coverage_p10_p90": 0.5337349397590362
+        },
+        {
+          "name": "chronos2",
+          "mean": 5.01053673617811,
+          "sd_across_units": 2.8505315246991185,
+          "gap_vs_best_pct": 0.0,
+          "diff_vs_best_ci95": [
+            0.0,
+            0.0
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": 0.8
+        }
+      ],
+      "rule_choice": "chronos2",
+      "best": "chronos2",
+      "champion": {
+        "model": "chronos2",
+        "mean": 5.01053673617811,
+        "since_fingerprint": "c47a18aaed26b41c"
+      },
+      "previous_champion": null,
+      "promotion": "no previous champion: rule choice becomes champion"
+    },
+    "demand@hotel": {
+      "task": "demand",
+      "dataset": "hotel",
+      "synthetic": false,
+      "data_fingerprint": "c47a18aaed26b41c",
+      "deciding_metric": "mean pinball loss over p10, p50, p90 (units per night)",
+      "higher_is_better": false,
+      "unit_of_comparison": [
+        "fold",
+        "series"
+      ],
+      "units_scored": 20,
+      "coverage_target": [
+        0.75,
+        0.85
+      ],
+      "coverage_guard": "applied: only models with p10-p90 coverage in range could win",
+      "seed": 0,
+      "libraries": {
+        "python": "3.12.13",
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.9.1",
+        "lightgbm": "4.7.0",
+        "catboost": "1.2.10",
+        "statsforecast": "2.0.1",
+        "scipy": "1.18.1"
+      },
+      "models": [
+        {
+          "name": "seasonal_naive",
+          "mean": 9.386767068273091,
+          "sd_across_units": 3.7385762417376536,
+          "gap_vs_best_pct": 1.2907519319308123,
+          "diff_vs_best_ci95": [
+            4.279867032566222,
+            6.374447433659312
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": 0.7506024096385542
+        },
+        {
+          "name": "pickup",
+          "mean": 7.747315261044177,
+          "sd_across_units": 2.4669949566548097,
+          "gap_vs_best_pct": 0.8906591878154498,
+          "diff_vs_best_ci95": [
+            2.613957699663503,
+            4.808555549187856
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": 0.7771084337349398
+        },
+        {
+          "name": "ets",
+          "mean": 16.323579973219687,
+          "sd_across_units": 4.904368884125506,
+          "gap_vs_best_pct": 2.98361566742909,
+          "diff_vs_best_ci95": [
+            10.507833241264617,
+            14.172376993134622
+          ],
+          "significantly_worse": true,
+          "eligible": false,
+          "coverage_p10_p90": 0.9867469879518073
+        },
+        {
+          "name": "lightgbm",
+          "mean": 3.986072832511333,
+          "sd_across_units": 2.108837776591124,
+          "gap_vs_best_pct": -0.02723653676727117,
+          "diff_vs_best_ci95": [
+            -0.2356174066915397,
+            0.01358801263615065
+          ],
+          "significantly_worse": false,
+          "eligible": false,
+          "coverage_p10_p90": 0.6054216867469879
+        },
+        {
+          "name": "lightgbm_cqr",
+          "mean": 4.175108610207671,
+          "sd_across_units": 2.3832558039737783,
+          "gap_vs_best_pct": 0.018895861087318017,
+          "diff_vs_best_ci95": [
+            -0.09427896761397112,
+            0.26944730681965406
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": 0.808433734939759
+        },
+        {
+          "name": "lightgbm_cqr_horizon",
+          "mean": 4.175884126254442,
+          "sd_across_units": 2.3655514808318294,
+          "gap_vs_best_pct": 0.019085118460965833,
+          "diff_vs_best_ci95": [
+            -0.09261867946675427,
+            0.2619945700009828
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": 0.805421686746988
+        },
+        {
+          "name": "catboost",
+          "mean": 4.09624884133326,
+          "sd_across_units": 1.942419603067303,
+          "gap_vs_best_pct": -0.00034912140630939393,
+          "diff_vs_best_ci95": [
+            -0.2767214334059321,
+            0.23850166711204404
+          ],
+          "significantly_worse": false,
+          "eligible": false,
+          "coverage_p10_p90": 0.5277108433734939
+        },
+        {
+          "name": "catboost_cqr",
+          "mean": 4.097679428938096,
+          "sd_across_units": 2.1045058584141825,
+          "gap_vs_best_pct": 0.0,
+          "diff_vs_best_ci95": [
+            0.0,
+            0.0
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": 0.7933734939759036
+        },
+        {
+          "name": "chronos2",
+          "mean": 6.557939093716174,
+          "sd_across_units": 5.056525189500974,
+          "gap_vs_best_pct": 0.6004031568217741,
+          "diff_vs_best_ci95": [
+            0.8794378784502593,
+            4.356979718849306
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": 0.8289156626506025
+        }
+      ],
+      "rule_choice": "lightgbm_cqr",
+      "best": "catboost_cqr",
+      "champion": {
+        "model": "lightgbm_cqr",
+        "mean": 4.175108610207671,
+        "since_fingerprint": "c47a18aaed26b41c"
+      },
+      "previous_champion": null,
+      "promotion": "no previous champion: rule choice becomes champion"
+    },
+    "demand@synthetic": {
+      "task": "demand",
+      "dataset": "synthetic",
+      "synthetic": true,
+      "data_fingerprint": "c23927243cd7e439",
+      "deciding_metric": "mean pinball loss over p10, p50, p90 (units per night)",
+      "higher_is_better": false,
+      "unit_of_comparison": [
+        "fold",
+        "series"
+      ],
+      "units_scored": 221,
+      "coverage_target": [
+        0.75,
+        0.85
+      ],
+      "coverage_guard": "applied: only models with p10-p90 coverage in range could win",
+      "seed": 0,
+      "libraries": {
+        "python": "3.12.13",
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.9.1",
+        "lightgbm": "4.7.0",
+        "catboost": "1.2.10",
+        "statsforecast": "2.0.1",
+        "scipy": "1.18.1"
+      },
+      "models": [
+        {
+          "name": "seasonal_naive",
+          "mean": 4.672169946755347,
+          "sd_across_units": 3.2972663511709093,
+          "gap_vs_best_pct": 2.079679348113094,
+          "diff_vs_best_ci95": [
+            2.814735544398545,
+            3.490952731567789
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": 0.8124080030529357
+        },
+        {
+          "name": "pickup",
+          "mean": 1.939007250722346,
+          "sd_across_units": 1.19474886230255,
+          "gap_vs_best_pct": 0.2781043185379337,
+          "diff_vs_best_ci95": [
+            0.35347795456893283,
+            0.4978955440433205
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": 0.7705936869650548
+        },
+        {
+          "name": "ets",
+          "mean": 3.9530210108082406,
+          "sd_across_units": 2.9985727894605794,
+          "gap_vs_best_pct": 1.6056494751646855,
+          "diff_vs_best_ci95": [
+            2.114776238738146,
+            2.7457679323929143
+          ],
+          "significantly_worse": true,
+          "eligible": false,
+          "coverage_p10_p90": 0.8712315324647004
+        },
+        {
+          "name": "lightgbm",
+          "mean": 1.5170962358850655,
+          "sd_across_units": 0.7013405864049774,
+          "gap_vs_best_pct": 0.0,
+          "diff_vs_best_ci95": [
+            0.0,
+            0.0
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": 0.782750913154882
+        },
+        {
+          "name": "lightgbm_cqr",
+          "mean": 1.5196043176723342,
+          "sd_across_units": 0.7040999590412117,
+          "gap_vs_best_pct": 0.0016532120559942522,
+          "diff_vs_best_ci95": [
+            0.00017531701194032888,
+            0.004989990989417762
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": 0.7943084555416235
+        },
+        {
+          "name": "lightgbm_cqr_horizon",
+          "mean": 1.5197136601000092,
+          "sd_across_units": 0.7041702590064871,
+          "gap_vs_best_pct": 0.0017252855507987718,
+          "diff_vs_best_ci95": [
+            0.00023006903088462516,
+            0.005044815142785577
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": 0.7939268385760235
+        },
+        {
+          "name": "catboost",
+          "mean": 1.5481658731220171,
+          "sd_across_units": 0.7436793189704084,
+          "gap_vs_best_pct": 0.020479674592842036,
+          "diff_vs_best_ci95": [
+            0.015332909161729927,
+            0.04929718967806387
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": 0.769067219102655
+        },
+        {
+          "name": "catboost_cqr",
+          "mean": 1.55285283968104,
+          "sd_across_units": 0.7502648951666154,
+          "gap_vs_best_pct": 0.023569107186607874,
+          "diff_vs_best_ci95": [
+            0.019583889576884,
+            0.054320027501877456
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": 0.8019953115629941
+        },
+        {
+          "name": "chronos2",
+          "mean": 3.367498048014854,
+          "sd_across_units": 2.364657543551874,
+          "gap_vs_best_pct": 1.2196996923206225,
+          "diff_vs_best_ci95": [
+            1.6329997290388159,
+            2.080753982437182
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": 0.791909720329281
+        }
+      ],
+      "rule_choice": "lightgbm",
+      "best": "lightgbm",
+      "champion": {
+        "model": "lightgbm",
+        "mean": 1.5170962358850655,
+        "since_fingerprint": "c23927243cd7e439"
+      },
+      "previous_champion": null,
+      "promotion": "no previous champion: rule choice becomes champion"
+    },
+    "demand@upload_resort_hotel": {
+      "task": "demand",
+      "dataset": "upload_resort_hotel",
+      "synthetic": false,
+      "data_fingerprint": "93d2f92328a1e7cc",
+      "deciding_metric": "mean pinball loss over p10, p50, p90 (units per night)",
+      "higher_is_better": false,
+      "unit_of_comparison": [
+        "fold",
+        "series"
+      ],
+      "units_scored": 110,
+      "coverage_target": [
+        0.75,
+        0.85
+      ],
+      "coverage_guard": "applied: only models with p10-p90 coverage in range could win",
+      "seed": 0,
+      "libraries": {
+        "python": "3.12.13",
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.9.1",
+        "lightgbm": "4.7.0",
+        "catboost": "1.2.10",
+        "statsforecast": "2.0.1",
+        "scipy": "1.18.1"
+      },
+      "models": [
+        {
+          "name": "seasonal_naive",
+          "mean": 1.3427601314348308,
+          "sd_across_units": 1.922441885897893,
+          "gap_vs_best_pct": 0.9126424795278034,
+          "diff_vs_best_ci95": [
+            0.4739974302175454,
+            0.8212007411459181
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": 0.8362541073384447
+        },
+        {
+          "name": "pickup",
+          "mean": 0.8849591091639284,
+          "sd_across_units": 1.4580183904550568,
+          "gap_vs_best_pct": 0.260545606923362,
+          "diff_vs_best_ci95": [
+            0.0927506689750932,
+            0.28209713944249626
+          ],
+          "significantly_worse": true,
+          "eligible": false,
+          "coverage_p10_p90": 0.8863088718510406
+        },
+        {
+          "name": "ets",
+          "mean": 2.017586976433116,
+          "sd_across_units": 2.809940478948739,
+          "gap_vs_best_pct": 1.8738733500707359,
+          "diff_vs_best_ci95": [
+            0.9684055327902474,
+            1.6741497016145648
+          ],
+          "significantly_worse": true,
+          "eligible": false,
+          "coverage_p10_p90": 0.9869660460021906
+        },
+        {
+          "name": "lightgbm",
+          "mean": 0.7020444990672453,
+          "sd_across_units": 1.0468986459300047,
+          "gap_vs_best_pct": 0.0,
+          "diff_vs_best_ci95": [
+            0.0,
+            0.0
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": 0.7892661555312158
+        },
+        {
+          "name": "lightgbm_cqr",
+          "mean": 0.7173212015728286,
+          "sd_across_units": 1.0940430081506622,
+          "gap_vs_best_pct": 0.021760305117240225,
+          "diff_vs_best_ci95": [
+            -0.0002994586312309097,
+            0.03807194144231361
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": 0.80065717415115
+        },
+        {
+          "name": "lightgbm_cqr_horizon",
+          "mean": 0.7171250805092421,
+          "sd_across_units": 1.0936315502992253,
+          "gap_vs_best_pct": 0.021480948090944675,
+          "diff_vs_best_ci95": [
+            -0.00011964021872696152,
+            0.03667192738781829
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": 0.8001095290251917
+        },
+        {
+          "name": "catboost",
+          "mean": 0.7584526443092444,
+          "sd_across_units": 1.080448848429012,
+          "gap_vs_best_pct": 0.08034839004784518,
+          "diff_vs_best_ci95": [
+            0.007319865199052106,
+            0.10986685491331558
+          ],
+          "significantly_worse": true,
+          "eligible": false,
+          "coverage_p10_p90": 0.6798466593647317
+        },
+        {
+          "name": "catboost_cqr",
+          "mean": 0.7585747080791908,
+          "sd_across_units": 1.036958550947147,
+          "gap_vs_best_pct": 0.08052225904063491,
+          "diff_vs_best_ci95": [
+            0.017979678931760563,
+            0.09606185458151692
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": 0.7916757940854326
+        },
+        {
+          "name": "chronos2",
+          "mean": 1.0521449024578113,
+          "sd_across_units": 1.4841317648484915,
+          "gap_vs_best_pct": 0.498686912091354,
+          "diff_vs_best_ci95": [
+            0.24808426595140406,
+            0.4605028064794732
+          ],
+          "significantly_worse": true,
+          "eligible": false,
+          "coverage_p10_p90": 0.8610076670317635
+        }
+      ],
+      "rule_choice": "lightgbm",
+      "best": "lightgbm",
+      "champion": {
+        "model": "lightgbm",
+        "mean": 0.7020444990672453,
+        "since_fingerprint": "93d2f92328a1e7cc"
+      },
+      "previous_champion": null,
+      "promotion": "no previous champion: rule choice becomes champion"
+    },
+    "elasticity@synthetic": {
+      "task": "elasticity",
+      "dataset": "synthetic",
+      "synthetic": true,
+      "data_fingerprint": "dd775b89c923d9b7",
+      "deciding_metric": "absolute error of the estimated elasticity against the true value",
+      "higher_is_better": false,
+      "unit_of_comparison": [
+        "seed",
+        "series"
+      ],
+      "units_scored": 51,
+      "coverage_target": null,
+      "coverage_guard": "not applied",
+      "seed": 0,
+      "libraries": {
+        "python": "3.12.13",
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.9.1",
+        "lightgbm": "4.7.0",
+        "catboost": "1.2.10",
+        "statsforecast": "2.0.1",
+        "scipy": "1.18.1"
+      },
+      "models": [
+        {
+          "name": "loglog_naive",
+          "mean": 1.409162119584312,
+          "sd_across_units": 0.19495324225007699,
+          "gap_vs_best_pct": 13.114687509404321,
+          "diff_vs_best_ci95": [
+            1.2479926619156125,
+            1.367670497346621
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": null
+        },
+        {
+          "name": "loglog_controls",
+          "mean": 0.09983657935362839,
+          "sd_across_units": 0.08649337626058436,
+          "gap_vs_best_pct": 0.0,
+          "diff_vs_best_ci95": [
+            0.0,
+            0.0
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": null
+        },
+        {
+          "name": "dml",
+          "mean": 0.10388123220440092,
+          "sd_across_units": 0.07706782424622749,
+          "gap_vs_best_pct": 0.04051273468060317,
+          "diff_vs_best_ci95": [
+            -0.01476441917475006,
+            0.021143628226145485
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": null
+        }
+      ],
+      "rule_choice": "loglog_controls",
+      "best": "loglog_controls",
+      "champion": {
+        "model": "loglog_controls",
+        "mean": 0.09983657935362839,
+        "since_fingerprint": "dd775b89c923d9b7"
+      },
+      "previous_champion": null,
+      "promotion": "no previous champion: rule choice becomes champion"
+    },
+    "fares@us": {
+      "task": "fares",
+      "dataset": "us",
+      "synthetic": false,
+      "data_fingerprint": "6571d33a3313c642",
+      "deciding_metric": "mean pinball loss over p10, p50, p90 of the fare 7 days later (USD)",
+      "higher_is_better": false,
+      "unit_of_comparison": [
+        "fold",
+        "route"
+      ],
+      "units_scored": 200,
+      "coverage_target": [
+        0.75,
+        0.85
+      ],
+      "coverage_guard": "applied: only models with p10-p90 coverage in range could win",
+      "seed": 0,
+      "libraries": {
+        "python": "3.12.13",
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.9.1",
+        "lightgbm": "4.7.0",
+        "catboost": "1.2.10",
+        "statsforecast": "2.0.1",
+        "scipy": "1.18.1"
+      },
+      "models": [
+        {
+          "name": "last_price",
+          "mean": 6.3686926106210695,
+          "sd_across_units": 1.3910094418418266,
+          "gap_vs_best_pct": 0.14416598931064165,
+          "diff_vs_best_ci95": [
+            0.7335863908731304,
+            0.8739507244040796
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": 0.773393740854994
+        },
+        {
+          "name": "lightgbm",
+          "mean": 5.530546856861708,
+          "sd_across_units": 1.2351221785703304,
+          "gap_vs_best_pct": -0.006410891089788698,
+          "diff_vs_best_ci95": [
+            -0.054612318814142066,
+            -0.01576502474443702
+          ],
+          "significantly_worse": false,
+          "eligible": false,
+          "coverage_p10_p90": 0.7305636585615896
+        },
+        {
+          "name": "lightgbm_cqr",
+          "mean": 5.566231359890533,
+          "sd_across_units": 1.1838749623219702,
+          "gap_vs_best_pct": 0.0,
+          "diff_vs_best_ci95": [
+            0.0,
+            0.0
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": 0.7583283627992805
+        }
+      ],
+      "rule_choice": "lightgbm_cqr",
+      "best": "lightgbm_cqr",
+      "champion": {
+        "model": "lightgbm_cqr",
+        "mean": 5.566231359890533,
+        "since_fingerprint": "6571d33a3313c642"
+      },
+      "previous_champion": null,
+      "promotion": "no previous champion: rule choice becomes champion"
+    },
+    "unconstrain@hotel": {
+      "task": "unconstrain",
+      "dataset": "hotel",
+      "synthetic": false,
+      "data_fingerprint": "d2e54e75fe2bca33",
+      "deciding_metric": "WAPE of predicted demand against true demand, per fold and series",
+      "higher_is_better": false,
+      "unit_of_comparison": [
+        "fold",
+        "series"
+      ],
+      "units_scored": 6,
+      "coverage_target": null,
+      "coverage_guard": "not applied",
+      "seed": 0,
+      "libraries": {
+        "python": "3.12.13",
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.9.1",
+        "lightgbm": "4.7.0",
+        "catboost": "1.2.10",
+        "statsforecast": "2.0.1",
+        "scipy": "1.18.1"
+      },
+      "models": [
+        {
+          "name": "sales_as_demand",
+          "mean": 0.15281421440663648,
+          "sd_across_units": 0.07009717546987705,
+          "gap_vs_best_pct": 0.034478282423463735,
+          "diff_vs_best_ci95": [
+            -0.0007208760673917287,
+            0.01151155128637725
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": null
+        },
+        {
+          "name": "drop_soldout",
+          "mean": 0.16689339607396833,
+          "sd_across_units": 0.06266865214505919,
+          "gap_vs_best_pct": 0.12978752918236247,
+          "diff_vs_best_ci95": [
+            0.008878347552390807,
+            0.0322201074910777
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": null
+        },
+        {
+          "name": "em",
+          "mean": 0.14772104644733564,
+          "sd_across_units": 0.07113701157510394,
+          "gap_vs_best_pct": 0.0,
+          "diff_vs_best_ci95": [
+            0.0,
+            0.0
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": null
+        },
+        {
+          "name": "tobit",
+          "mean": 0.14788106540754195,
+          "sd_across_units": 0.07127612033690718,
+          "gap_vs_best_pct": 0.0010832509250018334,
+          "diff_vs_best_ci95": [
+            -7.865278786157424e-05,
+            0.00032444875136742
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": null
+        },
+        {
+          "name": "censored_quantile",
+          "mean": 0.15350768470033885,
+          "sd_across_units": 0.08556157362763635,
+          "gap_vs_best_pct": 0.03917274073106583,
+          "diff_vs_best_ci95": [
+            -0.012720290641084714,
+            0.027531069864792326
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": null
+        }
+      ],
+      "rule_choice": "em",
+      "best": "em",
+      "champion": {
+        "model": "em",
+        "mean": 0.14772104644733564,
+        "since_fingerprint": "d2e54e75fe2bca33"
+      },
+      "previous_champion": null,
+      "promotion": "no previous champion: rule choice becomes champion"
+    },
+    "unconstrain@retail": {
+      "task": "unconstrain",
+      "dataset": "retail",
+      "synthetic": false,
+      "data_fingerprint": "c8c8e62927d176d2",
+      "deciding_metric": "WAPE of predicted demand against true demand, per fold and series",
+      "higher_is_better": false,
+      "unit_of_comparison": [
+        "fold",
+        "series"
+      ],
+      "units_scored": 597,
+      "coverage_target": null,
+      "coverage_guard": "not applied",
+      "seed": 0,
+      "libraries": {
+        "python": "3.12.13",
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.9.1",
+        "lightgbm": "4.7.0",
+        "catboost": "1.2.10",
+        "statsforecast": "2.0.1",
+        "scipy": "1.18.1"
+      },
+      "models": [
+        {
+          "name": "sales_as_demand",
+          "mean": 0.40360137768090176,
+          "sd_across_units": 0.2296435091214482,
+          "gap_vs_best_pct": 0.0,
+          "diff_vs_best_ci95": [
+            0.0,
+            0.0
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": null
+        },
+        {
+          "name": "drop_soldout",
+          "mean": 0.40628649633017194,
+          "sd_across_units": 0.16978859267344748,
+          "gap_vs_best_pct": 0.006652897630575254,
+          "diff_vs_best_ci95": [
+            -0.006526468063218545,
+            0.011081189888183067
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": null
+        },
+        {
+          "name": "em",
+          "mean": 0.47045884621182193,
+          "sd_across_units": 0.34747362104271295,
+          "gap_vs_best_pct": 0.16565223071111393,
+          "diff_vs_best_ci95": [
+            0.053194569541825505,
+            0.08119255945818363
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": null
+        },
+        {
+          "name": "tobit",
+          "mean": 0.4704527951161065,
+          "sd_across_units": 0.34745277461226903,
+          "gap_vs_best_pct": 0.1656372379582393,
+          "diff_vs_best_ci95": [
+            0.05369246432249071,
+            0.08061350176313349
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": null
+        },
+        {
+          "name": "censored_quantile",
+          "mean": 0.47173405405496927,
+          "sd_across_units": 0.3776503441816616,
+          "gap_vs_best_pct": 0.16881180328362272,
+          "diff_vs_best_ci95": [
+            0.05063679585550473,
+            0.08794484734372225
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": null
+        }
+      ],
+      "rule_choice": "sales_as_demand",
+      "best": "sales_as_demand",
+      "champion": {
+        "model": "sales_as_demand",
+        "mean": 0.40360137768090176,
+        "since_fingerprint": "c8c8e62927d176d2"
+      },
+      "previous_champion": null,
+      "promotion": "no previous champion: rule choice becomes champion"
+    },
+    "unconstrain@retail_real_stockouts": {
+      "task": "unconstrain",
+      "dataset": "retail_real_stockouts",
+      "synthetic": false,
+      "data_fingerprint": "05ea63cc6ec044a1",
+      "deciding_metric": "WAPE of predicted demand against true demand, per fold and series",
+      "higher_is_better": false,
+      "unit_of_comparison": [
+        "fold",
+        "series"
+      ],
+      "units_scored": 597,
+      "coverage_target": null,
+      "coverage_guard": "not applied",
+      "seed": 0,
+      "libraries": {
+        "python": "3.12.13",
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.9.1",
+        "lightgbm": "4.7.0",
+        "catboost": "1.2.10",
+        "statsforecast": "2.0.1",
+        "scipy": "1.18.1"
+      },
+      "models": [
+        {
+          "name": "sales_as_demand",
+          "mean": 0.4648200218627506,
+          "sd_across_units": 0.33040961753683445,
+          "gap_vs_best_pct": 0.010700097784520128,
+          "diff_vs_best_ci95": [
+            -0.004394116537604397,
+            0.013166498212268582
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": null
+        },
+        {
+          "name": "drop_soldout",
+          "mean": 0.45989905698203426,
+          "sd_across_units": 0.34000045913256827,
+          "gap_vs_best_pct": 0.0,
+          "diff_vs_best_ci95": [
+            0.0,
+            0.0
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": null
+        },
+        {
+          "name": "em",
+          "mean": 0.775902505615481,
+          "sd_across_units": 0.64444955650179,
+          "gap_vs_best_pct": 0.6871148001631829,
+          "diff_vs_best_ci95": [
+            0.2833426607040442,
+            0.35244225112328303
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": null
+        },
+        {
+          "name": "tobit",
+          "mean": 0.7764514850743739,
+          "sd_across_units": 0.6437579364558607,
+          "gap_vs_best_pct": 0.6883084957156275,
+          "diff_vs_best_ci95": [
+            0.28275157551787794,
+            0.35114712180972874
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": null
+        },
+        {
+          "name": "censored_quantile",
+          "mean": 0.4975581400953097,
+          "sd_across_units": 0.3895349615229942,
+          "gap_vs_best_pct": 0.08188554105851659,
+          "diff_vs_best_ci95": [
+            0.025148277306520753,
+            0.05062390224841382
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": null
+        }
+      ],
+      "rule_choice": "sales_as_demand",
+      "best": "drop_soldout",
+      "champion": {
+        "model": "sales_as_demand",
+        "mean": 0.4648200218627506,
+        "since_fingerprint": "05ea63cc6ec044a1"
+      },
+      "previous_champion": null,
+      "promotion": "no previous champion: rule choice becomes champion"
+    },
+    "unconstrain@synthetic": {
+      "task": "unconstrain",
+      "dataset": "synthetic",
+      "synthetic": true,
+      "data_fingerprint": "8b1005b821afc443",
+      "deciding_metric": "WAPE of predicted demand against true demand, per fold and series",
+      "higher_is_better": false,
+      "unit_of_comparison": [
+        "fold",
+        "series"
+      ],
+      "units_scored": 85,
+      "coverage_target": null,
+      "coverage_guard": "not applied",
+      "seed": 0,
+      "libraries": {
+        "python": "3.12.13",
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.9.1",
+        "lightgbm": "4.7.0",
+        "catboost": "1.2.10",
+        "statsforecast": "2.0.1",
+        "scipy": "1.18.1"
+      },
+      "models": [
+        {
+          "name": "sales_as_demand",
+          "mean": 0.2717731261032332,
+          "sd_across_units": 0.04720575986182536,
+          "gap_vs_best_pct": 0.01684016805187856,
+          "diff_vs_best_ci95": [
+            0.001941505764046313,
+            0.007522098576220647
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": null
+        },
+        {
+          "name": "drop_soldout",
+          "mean": 0.2812798051710186,
+          "sd_across_units": 0.04695155537954242,
+          "gap_vs_best_pct": 0.05240944334965123,
+          "diff_vs_best_ci95": [
+            0.010857485263531157,
+            0.017546342718154313
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": null
+        },
+        {
+          "name": "em",
+          "mean": 0.2688278032119935,
+          "sd_across_units": 0.04658227296230779,
+          "gap_vs_best_pct": 0.005820231435490804,
+          "diff_vs_best_ci95": [
+            -0.002216034842818504,
+            0.006267633845579615
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": null
+        },
+        {
+          "name": "tobit",
+          "mean": 0.2684984652198997,
+          "sd_across_units": 0.04615282190005808,
+          "gap_vs_best_pct": 0.004588012105977852,
+          "diff_vs_best_ci95": [
+            -0.00267298606350858,
+            0.005604050070111889
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": null
+        },
+        {
+          "name": "censored_quantile",
+          "mean": 0.2672722170524714,
+          "sd_across_units": 0.039109662703868064,
+          "gap_vs_best_pct": 0.0,
+          "diff_vs_best_ci95": [
+            0.0,
+            0.0
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": null
+        }
+      ],
+      "rule_choice": "em",
+      "best": "censored_quantile",
+      "champion": {
+        "model": "em",
+        "mean": 0.2688278032119935,
+        "since_fingerprint": "8b1005b821afc443"
+      },
+      "previous_champion": null,
+      "promotion": "no previous champion: rule choice becomes champion"
+    }
+  },
+  "format_version": 1,
+  "rule": "Shared benchmark rules for every model comparison: metrics, bootstrap, choice rule, reports.\n\nThe choice rule is fixed here before any results are produced:\n  1. The deciding metric is set per task (lower is better) before running it.\n  2. The best model is the one with the lowest mean over scored units (folds or fold-segments).\n  3. A simpler model (earlier in the task's complexity order) is chosen instead when its mean is\n     within MARGIN of the best and the 95% paired-bootstrap interval of (simpler - best) includes\n     zero, i.e. the gap is not significant.\n  4. For range forecasts, a model whose p10-p90 coverage is outside COVERAGE (75-85%) cannot win\n     unless every candidate is outside; then the result is flagged as not calibrated.\nThe first rolling origin of every task is used only for tuning and is never scored."
+}

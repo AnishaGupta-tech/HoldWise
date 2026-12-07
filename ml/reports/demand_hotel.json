@@ -298,15 +298,15 @@
     }
   },
   "seconds": {
-    "seasonal_naive": 0.014822333017946221,
-    "pickup": 0.03646800199931022,
-    "ets": 4.765838919011003,
-    "lightgbm": 18.34681075201661,
-    "catboost": 4.448161542008165,
-    "lightgbm_cqr": 35.13282600099046,
-    "lightgbm_cqr_horizon": 35.22837675100891,
-    "catboost_cqr": 7.960040251011378,
-    "chronos2": 2.0294056669954443
+    "seasonal_naive": 0.02332004100026097,
+    "pickup": 0.06396666599903256,
+    "ets": 7.306895497982623,
+    "lightgbm": 47.9290123309911,
+    "catboost": 7.15205741799582,
+    "lightgbm_cqr": 85.86742629301443,
+    "lightgbm_cqr_horizon": 82.91624679201777,
+    "catboost_cqr": 13.000807204989542,
+    "chronos2": 3.713766332999512
   },
   "decision": {
     "best": "catboost_cqr",
@@ -400,6 +400,9 @@
     "coverage_target": [
       0.75,
       0.85
-    ]
+    ],
+    "champion": "lightgbm_cqr",
+    "promotion": "no previous champion: rule choice becomes champion",
+    "leaderboard_key": "demand@hotel"
   }
 }

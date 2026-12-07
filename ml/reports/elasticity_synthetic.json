@@ -1580,9 +1580,9 @@
     }
   ],
   "seconds": {
-    "loglog_naive": 0.006411841019144049,
-    "loglog_controls": 0.07526095699722646,
-    "dml": 301.5039059580049
+    "loglog_naive": 0.006916624013683759,
+    "loglog_controls": 0.07390428897633683,
+    "dml": 265.75432520901813
   },
   "decision": {
     "best": "loglog_controls",
@@ -1590,12 +1590,13 @@
     "units_scored": 51,
     "vs_best": {
       "loglog_naive": {
-        "gap_vs_best_pct": 13.114687509404323,
+        "gap_vs_best_pct": 13.114687509404321,
         "diff_vs_best_ci95": [
           1.2479926619156125,
           1.367670497346621
         ],
-        "significantly_worse": true
+        "significantly_worse": true,
+        "eligible": true
       },
       "loglog_controls": {
         "gap_vs_best_pct": 0.0,
@@ -1603,16 +1604,23 @@
           0.0,
           0.0
         ],
-        "significantly_worse": false
+        "significantly_worse": false,
+        "eligible": true
       },
       "dml": {
-        "gap_vs_best_pct": 0.040512734680603124,
+        "gap_vs_best_pct": 0.04051273468060317,
         "diff_vs_best_ci95": [
           -0.01476441917475006,
           0.021143628226145485
         ],
-        "significantly_worse": false
+        "significantly_worse": false,
+        "eligible": true
       }
-    }
+    },
+    "best_ignoring_guard": "loglog_controls",
+    "coverage_guard": "not applied",
+    "champion": "loglog_controls",
+    "promotion": "no previous champion: rule choice becomes champion",
+    "leaderboard_key": "elasticity@synthetic"
   }
 }

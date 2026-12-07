@@ -16,7 +16,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from ml import bench
+from ml import bench, pipeline
 from ml.data import external, hotel
 
 H_MIN, H_MAX = 7, 90
@@ -61,10 +61,10 @@ def hotel_inputs():
     return nights, holidays, span, origins, False
 
 
-def synthetic_inputs():
+def synthetic_inputs(world=0):
     from ml import synth
 
-    bookings = synth.load(0, "bookings")
+    bookings = synth.load(world, "bookings")
     nights = pd.DataFrame(
         {
             "series": bookings["product_key"],
@@ -73,7 +73,7 @@ def synthetic_inputs():
             "cancel_date": bookings["cancelled_at"].dt.tz_localize(None),
         }
     )
-    events = synth.load(0, "events")
+    events = synth.load(world, "events")
     holidays = set(events.loc[events["kind"] == "public_holiday", "starts_on"])
     span = (pd.Timestamp("2024-01-01"), pd.Timestamp("2026-12-31"))
     origins = pd.date_range("2025-08-01", "2026-09-01", freq="MS")
@@ -317,9 +317,22 @@ def has_chronos() -> bool:
     return importlib.util.find_spec("chronos") is not None
 
 
-def run(kind: str = "hotel") -> dict:
-    inputs = hotel_inputs() if kind == "hotel" else synthetic_inputs()
+def run(
+    kind: str = "hotel",
+    inputs=None,
+    train_series: set | None = None,
+    test_series: set | None = None,
+    dataset: str | None = None,
+) -> dict:
+    """Score every candidate on rolling origins. `inputs` replaces the built-in data (an upload
+    or an unseen world). With `train_series`/`test_series` the trained models (LightGBM,
+    CatBoost) learn only from `train_series` and every model is scored only on `test_series`;
+    local methods (seasonal naive, pickup, ETS, Chronos-2) use the test series' own history,
+    as they would in use."""
+    if inputs is None:
+        inputs = hotel_inputs() if kind == "hotel" else synthetic_inputs()
     nights, holidays, span, origins, synthetic = inputs
+    dataset = dataset or kind
     final = finals(nights, span)
     train_origins = pd.date_range(span[0] + pd.Timedelta(days=35), origins[-1], freq="7D")
     full = panel(nights, final, holidays, sorted(set(train_origins) | set(origins)))
@@ -329,12 +342,15 @@ def run(kind: str = "hotel") -> dict:
     for i, origin in enumerate(origins):
         train = full[full["origin"].isin(train_origins) & (full["night"] < origin)].copy()
         test = full[full["origin"] == origin].copy()
+        if test_series is not None:
+            test = test[test["series"].isin(test_series)].copy()
+        learn = train if train_series is None else train[train["series"].isin(train_series)]
         if i == 0:
             tuned["lightgbm"], tuned["lightgbm_grid_losses"] = _tune(
-                lightgbm, LGB_GRID, train, test
+                lightgbm, LGB_GRID, learn, test
             )
             tuned["catboost"], tuned["catboost_grid_losses"] = _tune(
-                catboost, CAT_GRID, train, test
+                catboost, CAT_GRID, learn, test
             )
             continue
         preds = {}
@@ -345,18 +361,18 @@ def run(kind: str = "hotel") -> dict:
         with bench.timer(seconds, "ets"):
             preds["ets"] = ets(final, origin, test)
         with bench.timer(seconds, "lightgbm"):
-            preds["lightgbm"] = lightgbm(train, test, tuned["lightgbm"])
+            preds["lightgbm"] = lightgbm(learn, test, tuned["lightgbm"])
         with bench.timer(seconds, "catboost"):
-            preds["catboost"] = catboost(train, test, tuned["catboost"])
+            preds["catboost"] = catboost(learn, test, tuned["catboost"])
         lgb_p50, cat_p50 = preds["lightgbm"][1], preds["catboost"][1]
         with bench.timer(seconds, "lightgbm_cqr"):
-            preds["lightgbm_cqr"] = conformal(lightgbm, tuned["lightgbm"], train, test, lgb_p50)
+            preds["lightgbm_cqr"] = conformal(lightgbm, tuned["lightgbm"], learn, test, lgb_p50)
         with bench.timer(seconds, "lightgbm_cqr_horizon"):
             preds["lightgbm_cqr_horizon"] = conformal(
-                lightgbm, tuned["lightgbm"], train, test, lgb_p50, by_horizon=True
+                lightgbm, tuned["lightgbm"], learn, test, lgb_p50, by_horizon=True
             )
         with bench.timer(seconds, "catboost_cqr"):
-            preds["catboost_cqr"] = conformal(catboost, tuned["catboost"], train, test, cat_p50)
+            preds["catboost_cqr"] = conformal(catboost, tuned["catboost"], learn, test, cat_p50)
         if chronos:
             fc = chronos["forecasts"][origin]
             preds["chronos2"] = _sorted(*_lookup(test, fc, ["0.1", "0.5", "0.9"]))
@@ -384,7 +400,7 @@ def run(kind: str = "hotel") -> dict:
         }
 
     return {
-        "task": f"demand_{kind}",
+        "task": f"demand_{dataset}",
         "synthetic": synthetic,
         "deciding_metric": "mean pinball loss over p10, p50, p90 (units per night)",
         "unit_of_comparison": unit,
@@ -401,7 +417,18 @@ def run(kind: str = "hotel") -> dict:
             "lead_bucket": by("lead_bucket", "covered"),
         },
         "seconds": seconds,
-        "decision": bench.choose(scores, "pinball", unit, order, coverage=bench.coverage(scores)),
+        "decision": pipeline.select(
+            "demand",
+            dataset,
+            scores,
+            "pinball",
+            unit,
+            order,
+            pipeline.fingerprint(nights),
+            synthetic,
+            "mean pinball loss over p10, p50, p90 (units per night)",
+            coverage=bench.coverage(scores),
+        ),
     }
 
 

@@ -69,11 +69,11 @@
     }
   },
   "seconds": {
-    "sales_as_demand": 0.000690956996550085,
-    "drop_soldout": 0.0005987499971524812,
-    "em": 0.013339541997993365,
-    "tobit": 0.061356791004072875,
-    "censored_quantile": 0.6652353329991456
+    "sales_as_demand": 0.0005168749994481914,
+    "drop_soldout": 0.0004498329944908619,
+    "em": 0.009563708001223858,
+    "tobit": 0.04172087400365854,
+    "censored_quantile": 0.414382666007441
   },
   "decision": {
     "best": "em",
@@ -86,7 +86,8 @@
           -0.0007208760673917287,
           0.01151155128637725
         ],
-        "significantly_worse": false
+        "significantly_worse": false,
+        "eligible": true
       },
       "drop_soldout": {
         "gap_vs_best_pct": 0.12978752918236247,
@@ -94,7 +95,8 @@
           0.008878347552390807,
           0.0322201074910777
         ],
-        "significantly_worse": true
+        "significantly_worse": true,
+        "eligible": true
       },
       "em": {
         "gap_vs_best_pct": 0.0,
@@ -102,24 +104,32 @@
           0.0,
           0.0
         ],
-        "significantly_worse": false
+        "significantly_worse": false,
+        "eligible": true
       },
       "tobit": {
-        "gap_vs_best_pct": 0.001083250925001833,
+        "gap_vs_best_pct": 0.0010832509250018334,
         "diff_vs_best_ci95": [
           -7.865278786157424e-05,
           0.00032444875136742
         ],
-        "significantly_worse": false
+        "significantly_worse": false,
+        "eligible": true
       },
       "censored_quantile": {
-        "gap_vs_best_pct": 0.0391727407310658,
+        "gap_vs_best_pct": 0.03917274073106583,
         "diff_vs_best_ci95": [
           -0.012720290641084714,
           0.027531069864792326
         ],
-        "significantly_worse": false
+        "significantly_worse": false,
+        "eligible": true
       }
-    }
+    },
+    "best_ignoring_guard": "em",
+    "coverage_guard": "not applied",
+    "champion": "em",
+    "promotion": "no previous champion: rule choice becomes champion",
+    "leaderboard_key": "unconstrain@hotel"
   }
 }

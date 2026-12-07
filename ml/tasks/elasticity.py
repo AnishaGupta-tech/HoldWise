@@ -20,7 +20,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from ml import bench, synth
+from ml import bench, pipeline, synth
 
 ORDER = ["loglog_naive", "loglog_controls", "dml"]
 SEEDS = (0, 1, 2)
@@ -129,7 +129,19 @@ def run() -> dict:
         "by_segment": {"product_type": by_type},
         "estimates": scores.to_dict("records"),
         "seconds": seconds,
-        "decision": bench.choose(scores, "abs_error", unit, ORDER),
+        "decision": pipeline.select(
+            "elasticity",
+            "synthetic",
+            scores,
+            "abs_error",
+            unit,
+            ORDER,
+            pipeline.fingerprint(
+                *(panel(seed)[["product_key", "price", "true_demand"]] for seed in SEEDS)
+            ),
+            True,
+            "absolute error of the estimated elasticity against the true value",
+        ),
     }
 
 

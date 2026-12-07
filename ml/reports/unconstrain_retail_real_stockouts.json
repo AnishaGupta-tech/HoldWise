@@ -1,0 +1,129 @@
+{
+  "task": "unconstrain_retail_real_stockouts",
+  "synthetic": false,
+  "deciding_metric": "WAPE of predicted demand against true demand, per fold and series",
+  "unit_of_comparison": [
+    "fold",
+    "series"
+  ],
+  "folds_scored": [
+    "2024-05-28",
+    "2024-06-11"
+  ],
+  "share_rows_censored": 0.45914814814814814,
+  "overall": {
+    "sales_as_demand": {
+      "mean": 0.46482002186275045,
+      "sd_across_units": 0.33040961753683445,
+      "wape_pooled": 0.3724913402278195,
+      "bias_pct": -0.04529339627797475
+    },
+    "drop_soldout": {
+      "mean": 0.45989905698203437,
+      "sd_across_units": 0.34000045913256827,
+      "wape_pooled": 0.36432221765676526,
+      "bias_pct": 0.011926539063123461
+    },
+    "em": {
+      "mean": 0.7759025056154809,
+      "sd_across_units": 0.64444955650179,
+      "wape_pooled": 0.5010758014596046,
+      "bias_pct": 0.33213268144078917
+    },
+    "tobit": {
+      "mean": 0.7764514850743738,
+      "sd_across_units": 0.6437579364558607,
+      "wape_pooled": 0.5012541185484961,
+      "bias_pct": 0.33245690358734326
+    },
+    "censored_quantile": {
+      "mean": 0.4975581400953094,
+      "sd_across_units": 0.3895349615229942,
+      "wape_pooled": 0.38567408910771767,
+      "bias_pct": 0.11006509554740865
+    }
+  },
+  "by_segment": {
+    "censoring": {
+      "sales_as_demand": {
+        "below_cap": 0.3724913402278195
+      },
+      "drop_soldout": {
+        "below_cap": 0.36432221765676526
+      },
+      "em": {
+        "below_cap": 0.5010758014596046
+      },
+      "tobit": {
+        "below_cap": 0.5012541185484961
+      },
+      "censored_quantile": {
+        "below_cap": 0.38567408910771767
+      }
+    }
+  },
+  "seconds": {
+    "sales_as_demand": 0.1502460420015268,
+    "drop_soldout": 0.08241695800097659,
+    "em": 29.418520084000193,
+    "tobit": 1.1553598340033204,
+    "censored_quantile": 66.57903787500254
+  },
+  "decision": {
+    "best": "drop_soldout",
+    "chosen": "sales_as_demand",
+    "units_scored": 597,
+    "vs_best": {
+      "sales_as_demand": {
+        "gap_vs_best_pct": 0.010700097784520128,
+        "diff_vs_best_ci95": [
+          -0.004394116537604397,
+          0.013166498212268582
+        ],
+        "significantly_worse": false,
+        "eligible": true
+      },
+      "drop_soldout": {
+        "gap_vs_best_pct": 0.0,
+        "diff_vs_best_ci95": [
+          0.0,
+          0.0
+        ],
+        "significantly_worse": false,
+        "eligible": true
+      },
+      "em": {
+        "gap_vs_best_pct": 0.6871148001631829,
+        "diff_vs_best_ci95": [
+          0.2833426607040442,
+          0.35244225112328303
+        ],
+        "significantly_worse": true,
+        "eligible": true
+      },
+      "tobit": {
+        "gap_vs_best_pct": 0.6883084957156275,
+        "diff_vs_best_ci95": [
+          0.28275157551787794,
+          0.35114712180972874
+        ],
+        "significantly_worse": true,
+        "eligible": true
+      },
+      "censored_quantile": {
+        "gap_vs_best_pct": 0.08188554105851659,
+        "diff_vs_best_ci95": [
+          0.025148277306520753,
+          0.05062390224841382
+        ],
+        "significantly_worse": true,
+        "eligible": true
+      }
+    },
+    "best_ignoring_guard": "drop_soldout",
+    "coverage_guard": "not applied",
+    "champion": "sales_as_demand",
+    "promotion": "no previous champion: rule choice becomes champion",
+    "leaderboard_key": "unconstrain@retail_real_stockouts"
+  }
+}

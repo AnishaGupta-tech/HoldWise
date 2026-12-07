@@ -14,11 +14,21 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import brier_score_loss, log_loss, roc_auc_score
 
-from ml import bench
+from ml import bench, pipeline
 from ml.data import hotel
 
 ORIGINS = pd.date_range("2016-01-01", "2017-01-01", freq="QS")
-ORDER = ["logistic", "lightgbm", "catboost"]
+BASES = ["logistic", "lightgbm", "catboost"]
+ORDER = [
+    "logistic",
+    "lightgbm",
+    "lightgbm_platt",
+    "lightgbm_isotonic",
+    "catboost",
+    "catboost_platt",
+    "catboost_isotonic",
+]
+CAL_DAYS = 90  # most recent finished stays before the origin, held out to fit the calibration
 CATEGORICAL = [
     "hotel",
     "arrival_date_month",
@@ -120,6 +130,30 @@ def _predict(model, params, train, test, target, suspect=False):
     return np.clip(p, 1e-6, 1 - 1e-6)
 
 
+def calibrated(base, params, train, test, target, origin) -> dict[str, np.ndarray]:
+    """Platt scaling and isotonic regression on top of `base`. The base model is fitted on stays
+    that ended more than CAL_DAYS before the origin; the calibration map is fitted on the stays
+    that ended in the last CAL_DAYS (outcomes known at the origin) and applied to the test."""
+    from sklearn.isotonic import IsotonicRegression
+    from sklearn.linear_model import LogisticRegression
+
+    cut = origin - pd.Timedelta(days=CAL_DAYS)
+    proper, cal = train[train["arrival_date"] < cut], train[train["arrival_date"] >= cut]
+    p_cal = _predict(base, params, proper, cal, target)
+    p_test = _predict(base, params, proper, test, target)
+    y_cal = target[cal.index].to_numpy()
+
+    def logit(p):
+        return np.log(p / (1 - p)).reshape(-1, 1)
+
+    platt = LogisticRegression().fit(logit(p_cal), y_cal)
+    iso = IsotonicRegression(out_of_bounds="clip", y_min=1e-6, y_max=1 - 1e-6).fit(p_cal, y_cal)
+    return {
+        f"{base}_platt": np.clip(platt.predict_proba(logit(p_test))[:, 1], 1e-6, 1 - 1e-6),
+        f"{base}_isotonic": np.clip(iso.predict(p_test), 1e-6, 1 - 1e-6),
+    }
+
+
 def run() -> dict:
     frame = hotel.load()
     target = (frame["reservation_status"] == "Canceled").astype(int)  # no-shows held the room
@@ -128,7 +162,7 @@ def run() -> dict:
         train, test = split(frame, origin)
         y_test = target[test.index].to_numpy()
         if i == 0:
-            for model in ORDER:
+            for model in BASES:
                 losses = [
                     log_loss(y_test, _predict(model, p, train, test, target)) for p in GRIDS[model]
                 ]
@@ -138,9 +172,15 @@ def run() -> dict:
                 }
             continue
         lead = pd.cut(test["lead_time"], [-1, 30, 90, 180, 10_000]).astype(str).to_numpy()
-        for model in ORDER:
+        preds = {}
+        for model in BASES:
             with bench.timer(seconds, model):
-                p = _predict(model, tuned[model]["chosen"], train, test, target)
+                preds[model] = _predict(model, tuned[model]["chosen"], train, test, target)
+        for base in ("lightgbm", "catboost"):
+            with bench.timer(seconds, f"{base}_calibration"):
+                preds.update(calibrated(base, tuned[base]["chosen"], train, test, target, origin))
+        for model in ORDER:
+            p = preds[model]
             for name in test["hotel"].unique():
                 m = (test["hotel"] == name).to_numpy()
                 rows.append(
@@ -171,9 +211,19 @@ def run() -> dict:
     by_hotel = scores[scores["series"] != "all"]
     leads = scores[scores["series"] == "all"]
     unit = ["fold", "series"]
-    decision = bench.choose(by_hotel, "log_loss", unit, ORDER)
+    decision = pipeline.select(
+        "cancel",
+        "hotel",
+        by_hotel,
+        "log_loss",
+        unit,
+        ORDER,
+        pipeline.fingerprint(frame.drop(columns=["arrival_date", "booking_date"])),
+        False,
+        "log loss of cancellation probability (per fold and hotel)",
+    )
 
-    chosen = decision["chosen"]
+    chosen = decision["chosen"].split("_")[0]  # ablation on the underlying model
     ablation = []
     for origin in ORIGINS[1:]:
         train, test = split(frame, origin)
@@ -229,6 +279,11 @@ LIMITS = [
     ),
     "Equal tuning effort: a 3-point grid per model on the tuning fold.",
     (
+        "Calibration maps (Platt, isotonic) are fitted on stays that ended in the 90 days "
+        "before each origin; the base model for them is fitted without those stays. A seasonal "
+        "shift between that window and the test quarter can move calibration."
+    ),
+    (
         "`country` and `deposit_type` stay out of the chosen model until it is shown how they were "
         "recorded; the ablation measures what they would add."
     ),
@@ -240,11 +295,17 @@ def main() -> None:
     d = report["decision"]
     abl = pd.DataFrame(report["ablation_suspect_columns"])
     change = abl["with_country_and_deposit_type"].mean() / abl["without"].mean() - 1
+    o = report["overall"]
     reason = (
         f"`{d['best']}` had the lowest log loss; `{d['chosen']}` is chosen by the rule. "
-        f"Its calibration error (ECE) is {report['overall'][d['chosen']]['ece']:.3f}. "
-        f"Adding `country` and `deposit_type` changes its log loss by {change:+.1%} on average; "
-        "they remain excluded until their recording time is confirmed."
+        f"Calibration error (ECE) before and after calibration: LightGBM "
+        f"{o['lightgbm']['ece']:.3f} -> Platt {o['lightgbm_platt']['ece']:.3f}, isotonic "
+        f"{o['lightgbm_isotonic']['ece']:.3f}; CatBoost {o['catboost']['ece']:.3f} -> Platt "
+        f"{o['catboost_platt']['ece']:.3f}, isotonic {o['catboost_isotonic']['ece']:.3f} "
+        f"(target under 0.03). Brier: CatBoost {o['catboost']['brier']:.4f} -> "
+        f"{o['catboost_platt']['brier']:.4f} / {o['catboost_isotonic']['brier']:.4f}. "
+        f"Adding `country` and `deposit_type` changes the chosen model's log loss by "
+        f"{change:+.1%} on average; they remain excluded until their recording time is confirmed."
     )
     text = bench.note(
         "cancel_hotel",

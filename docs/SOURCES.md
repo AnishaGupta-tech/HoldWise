@@ -52,6 +52,11 @@ Checked 5 Dec 2026. Page numbers are PDF page numbers.
 | M2 | Chronos-2 authors (Amazon) report the highest GIFT-Eval win rate (79.8% on WQL); their pretraining data partly overlaps some training portions | [arXiv 2510.15821](https://arxiv.org/abs/2510.15821) | B |
 | M3 | In controlled tests of simple covariate relationships, TabPFN-TS captured them better than Chronos-2 | [arXiv 2605.12200](https://arxiv.org/abs/2605.12200), workshop paper | B |
 | M4 | Unconstraining methods overview | [Guo et al. 2012](https://onlinelibrary.wiley.com/doi/10.1155/2012/270910) | B, not yet read in full |
+| M6 | Conformalized quantile regression: Romano, Patterson, Candès (2019) | [arXiv 1905.03222](https://arxiv.org/abs/1905.03222) | A for title, authors, year; venue not checked |
+| M7 | Double/debiased machine learning: Chernozhukov, Chetverikov, Demirer, Duflo, Hansen, Newey, Robins (2016) | [arXiv 1608.00060](https://arxiv.org/abs/1608.00060) | A for title, authors, year |
+| M8 | CVaR optimisation by linear programming: Rockafellar and Uryasev, "Optimization of conditional value-at-risk", Journal of Risk 2(3), 2000, pp. 21-41 | [DOI 10.21314/JOR.2000.038](https://doi.org/10.21314/JOR.2000.038) | A |
+| M9 | `scipy.optimize.milp` "is a wrapper of the HiGHS linear optimization software" | [SciPy docs](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.milp.html) | A |
+| M10 | Platt scaling (Platt 1999); Powell's censored least absolute deviations and Buchinsky's iterated linear programming for censored quantile regression | Named in code comments only | **Unverified: citations not checked; methods are implemented and tested in our code** |
 | M5 | Allotment and release practice | [Glossary](https://www.reservationhub.net/glossary/allotment) | C. Confirm with TBO |
 
 ## Corrections made in this audit

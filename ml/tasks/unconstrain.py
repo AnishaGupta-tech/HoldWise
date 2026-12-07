@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 from scipy import optimize, stats
 
-from ml import bench
+from ml import bench, pipeline
 
 ORDER = ["sales_as_demand", "drop_soldout", "em", "tobit", "censored_quantile"]
 
@@ -166,6 +166,33 @@ def retail_setting(series: int = 300):
     return frame, ["series", "dow", "discount", "holiday", "activity"], origins, False
 
 
+def retail_real_setting(series: int = 300):
+    """FreshRetailNet with its REAL stock-outs: a day with any stock-out hour (6:00-22:00) is
+    censored at its observed sales (true demand was at least that). Scored only on later days
+    with no stock-out hour, where sales are the true demand."""
+    from ml.data import retail
+
+    daily = retail.load_daily("train", series=series)
+    censored = (daily["stockout_hours"] > 0).to_numpy()
+    sales = daily["sale_amount"].astype(float).to_numpy()
+    frame = pd.DataFrame(
+        {
+            "series": daily["store_id"].astype(str) + "-" + daily["product_id"].astype(str),
+            "date": daily["date"],
+            "truth": np.where(censored, np.nan, sales),
+            "sales": sales,
+            "cap": np.where(censored, sales, np.inf),
+            "censored": censored,
+            "dow": daily["date"].dt.day_of_week,
+            "discount": (daily["discount"] * 10).round().astype(int),
+            "holiday": daily["holiday_flag"],
+            "activity": daily["activity_flag"],
+        }
+    )
+    origins = pd.to_datetime(["2024-05-28", "2024-06-11"])
+    return frame, ["series", "dow", "discount", "holiday", "activity"], origins, False
+
+
 def run_setting(name, frame, columns, origins) -> tuple[pd.DataFrame, dict]:
     x_all = pd.get_dummies(frame[columns].astype(str), drop_first=True, dtype=float)
     x_all.insert(0, "const", 1.0)
@@ -174,7 +201,10 @@ def run_setting(name, frame, columns, origins) -> tuple[pd.DataFrame, dict]:
     bounds = [*origins, frame["date"].max() + pd.Timedelta(days=1)]
     for origin, end in itertools.pairwise(bounds):
         train = (frame["date"] < origin).to_numpy()
-        test = ((frame["date"] >= origin) & (frame["date"] < end)).to_numpy()
+        # Score only rows whose true demand is known (real stock-out days are not).
+        test = (
+            (frame["date"] >= origin) & (frame["date"] < end) & frame["truth"].notna()
+        ).to_numpy()
         preds = predict_all(
             x_all[train],
             frame["sales"].to_numpy()[train],
@@ -203,7 +233,7 @@ def run_setting(name, frame, columns, origins) -> tuple[pd.DataFrame, dict]:
     return pd.concat(rows, ignore_index=True), seconds
 
 
-def report_for(name, scores, seconds, synthetic, share_censored) -> dict:
+def report_for(name, scores, seconds, synthetic, share_censored, data_fingerprint) -> dict:
     unit = ["fold", "series"]
     per_unit = scores.groupby(["model", *unit])[["abs_error", "actual"]].sum().reset_index()
     per_unit = per_unit[per_unit["actual"] > 0]
@@ -232,7 +262,17 @@ def report_for(name, scores, seconds, synthetic, share_censored) -> dict:
         "overall": overall,
         "by_segment": {"censoring": by_censoring},
         "seconds": seconds,
-        "decision": bench.choose(per_unit, "wape", unit, ORDER),
+        "decision": pipeline.select(
+            "unconstrain",
+            name,
+            per_unit,
+            "wape",
+            unit,
+            ORDER,
+            data_fingerprint,
+            synthetic,
+            "WAPE of predicted demand against true demand, per fold and series",
+        ),
     }
 
 
@@ -244,6 +284,10 @@ DATA = {
     "retail": "FreshRetailNet-50K, 300 store-product series, fully observed days only (no "
     "stock-out hour), capped artificially at each series' 75th percentile. Features: series, "
     "weekday, discount, holiday, promotion. Two 2-week test windows.",
+    "retail_real_stockouts": "FreshRetailNet-50K, 300 store-product series, REAL stock-outs: "
+    "days with any stock-out hour are treated as censored at their observed sales (demand was "
+    "at least that); scored only on later days with no stock-out hour, where sales equal "
+    "demand. Same features and test windows as the capped setting.",
 }
 LIMITS = [
     (
@@ -259,12 +303,24 @@ LIMITS = [
 
 
 def main() -> None:
-    settings = {"synthetic": synthetic_setting, "hotel": hotel_setting, "retail": retail_setting}
+    settings = {
+        "synthetic": synthetic_setting,
+        "hotel": hotel_setting,
+        "retail": retail_setting,
+        "retail_real_stockouts": retail_real_setting,
+    }
     summary = {}
     for name, build in settings.items():
         frame, columns, origins, synthetic = build()
         scores, seconds = run_setting(name, frame, columns, origins)
-        report = report_for(name, scores, seconds, synthetic, float(frame["censored"].mean()))
+        report = report_for(
+            name,
+            scores,
+            seconds,
+            synthetic,
+            float(frame["censored"].mean()),
+            pipeline.fingerprint(frame[["series", "date", "truth", "sales", "cap"]]),
+        )
         d, o = report["decision"], report["overall"]
         reason = (
             f"`{d['best']}` had the lowest WAPE against true demand. Treating sales as demand "

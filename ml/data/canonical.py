@@ -85,3 +85,43 @@ def as_of(table: str, frame: pd.DataFrame, origin: pd.Timestamp) -> pd.DataFrame
     """Rows known strictly before `origin`, with outcome columns removed. Use for model inputs."""
     known = frame[frame[known_at(table)] < origin]
     return known.drop(columns=list(columns_with_role(table, "outcome")), errors="ignore")
+
+
+def readiness(table: str, frame: pd.DataFrame) -> dict:
+    """Data readiness report for an uploaded table (the Data hub's "cannot recommend" check).
+
+    Returns {"table", "rows", "verdict": "ready" | "cannot recommend", "reasons": [...],
+    "missing_required": [...], "missing_optional": [...], "switched_off": [...],
+    "unexpected_columns": [...], "errors": [...]} where `switched_off` lists optional columns
+    whose features are turned off because they are absent, and `errors` lists validation
+    failures (type, allowed values, nulls in required columns).
+    """
+    fields = tables()[table]
+    present = set(frame.columns)
+    missing_required = [f.name for f in fields if f.required and f.name not in present]
+    missing_optional = [f.name for f in fields if not f.required and f.name not in present]
+    known = {f.name for f in fields}
+    unexpected = sorted(present - known)
+    errors: list[str] = []
+    if not missing_required:
+        try:
+            schema(table).validate(frame[[c for c in frame.columns if c in known]], lazy=True)
+        except pa.errors.SchemaErrors as exc:
+            cases = exc.failure_cases
+            for (column, check), part in cases.groupby(["column", "check"], dropna=False):
+                errors.append(f"{column}: {check} ({len(part)} rows)")
+    reasons = [f"required column missing: {c}" for c in missing_required]
+    reasons += [f"invalid values: {e}" for e in errors]
+    if len(frame) == 0:
+        reasons.append("no rows")
+    return {
+        "table": table,
+        "rows": len(frame),
+        "verdict": "cannot recommend" if reasons else "ready",
+        "reasons": reasons,
+        "missing_required": missing_required,
+        "missing_optional": missing_optional,
+        "switched_off": missing_optional,
+        "unexpected_columns": unexpected,
+        "errors": errors,
+    }

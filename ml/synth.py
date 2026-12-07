@@ -94,6 +94,52 @@ ASSUMED = {
 }
 
 
+# Harsher world for stress tests (item: risk limit must be able to bind). Overrides ASSUMED.
+STRESS = {
+    "disruptions_per_destination_year": 3.0,
+    "disruption_multiplier_range": [0.2, 0.6],
+    "disruption_days_range": [14, 45],
+    "disruption_notice_days_range": [0, 3],
+    "global_week_shock_sd": 0.30,
+    "free_sale_cost_share_of_price": 0.80,
+    "demand_shortfall_from_and_multiplier": ["2026-03-01", 0.8],
+    "terms": {
+        "releasable_allotment": {
+            "cost_share": 0.86,
+            "release_days_before": 45,
+            "refund_after_release": 0.0,
+            "pay_share_upfront": 0.4,
+        },
+        "guaranteed_block": {
+            "cost_share": 0.82,
+            "release_days_before": None,
+            "refund_after_release": 0.0,
+            "pay_share_upfront": 1.0,
+        },
+        "air_series": {
+            "cost_share": 0.85,
+            "release_days_before": 45,
+            "refund_after_release": 0.25,
+            "pay_share_upfront": 0.5,
+        },
+    },
+}
+# Destinations and routes never used in development, for the unseen-data proof.
+UNSEEN = {
+    "destinations_and_peak_month": {"MLE": 2, "KUL": 8, "CMB": 1, "BCN": 7},
+    "air_routes": ["DEL-MLE", "BOM-KUL", "DEL-CMB", "BOM-BCN", "BLR-KUL"],
+    "ref_price_inr": {
+        "hotel": {"MLE": 16000, "KUL": 6500, "CMB": 6000, "BCN": 11000},
+        "air": {"MLE": 15000, "KUL": 14000, "CMB": 11000, "BCN": 32000},
+    },
+}
+PROFILES = {"base": {}, "stress": STRESS, "unseen": UNSEEN}
+
+
+def world_name(seed: int, profile: str = "base") -> str:
+    return f"seed{seed}" if profile == "base" else f"{profile}{seed}"
+
+
 def _mean_of(city: dict, resort: dict) -> dict:
     return {k: (city[k] + resort[k]) / 2 for k in city}
 
@@ -236,7 +282,22 @@ def _season(fit: dict, product, dates: pd.DatetimeIndex, holiday_mult: np.ndarra
     return season * holiday_mult
 
 
-def generate(seed: int = 0) -> dict[str, pd.DataFrame]:
+def generate(seed: int = 0, profile: str = "base") -> dict[str, pd.DataFrame]:
+    """Generate one world. `profile` overrides ASSUMED (see PROFILES) for this call only."""
+    global ASSUMED
+    saved = ASSUMED
+    ASSUMED = {**saved, **PROFILES[profile]}
+    try:
+        return _generate(seed)
+    finally:
+        ASSUMED = saved
+
+
+def effective(profile: str = "base") -> dict:
+    return {**ASSUMED, **PROFILES[profile]}
+
+
+def _generate(seed: int) -> dict[str, pd.DataFrame]:
     rng = np.random.default_rng(seed)
     fit = fitted(json.loads(EDA.read_text()))
     prods = products(rng)
@@ -256,6 +317,14 @@ def generate(seed: int = 0) -> dict[str, pd.DataFrame]:
     }
     years = ((dates - START).days / 365.25).to_numpy()
     shape_k = ASSUMED["demand_gamma_shape"]
+    global_sd = ASSUMED.get("global_week_shock_sd", 0.0)
+    if global_sd > 0:  # drawn only when used, so base worlds keep their random sequence
+        global_shock = np.exp(rng.normal(0, global_sd, weeks.max() + 1))
+        shocks = {d: v * global_shock for d, v in shocks.items()}
+    shortfall = np.ones(len(dates))
+    if "demand_shortfall_from_and_multiplier" in ASSUMED:
+        start, multiplier = ASSUMED["demand_shortfall_from_and_multiplier"]
+        shortfall[dates >= pd.Timestamp(start)] = multiplier
 
     cells = []
     for p in prods.itertuples():
@@ -270,6 +339,7 @@ def generate(seed: int = 0) -> dict[str, pd.DataFrame]:
             p.base
             * season
             * event_mult
+            * shortfall
             * (1 + growth) ** years
             * (price / p.ref_price) ** p.elasticity
         )
@@ -513,19 +583,57 @@ def assumptions_markdown(fit: dict, seed: int, tables: dict) -> str:
     )
 
 
-def main(seed: int = 0) -> None:
-    tables = generate(seed)
-    folder = OUT / f"seed{seed}"
+def main(seed: int = 0, profile: str = "base") -> None:
+    tables = generate(seed, profile)
+    folder = OUT / world_name(seed, profile)
     folder.mkdir(parents=True, exist_ok=True)
     for name, frame in tables.items():
         frame.to_parquet(folder / f"{name}.parquet", index=False)
     fit = fitted(json.loads(EDA.read_text()))
-    (REPORTS / "synthetic_assumptions.md").write_text(assumptions_markdown(fit, seed, tables))
+    params = {"seed": seed, "profile": profile, "assumed": effective(profile), "fitted": fit}
+    (folder / "params.json").write_text(json.dumps(params, indent=2, default=str) + "\n")
+    if seed == 0:
+        name = "synthetic_assumptions.md" if profile == "base" else f"synthetic_{profile}.md"
+        global ASSUMED
+        saved, ASSUMED = ASSUMED, effective(profile)
+        try:
+            (REPORTS / name).write_text(assumptions_markdown(fit, seed, tables))
+        finally:
+            ASSUMED = saved
 
 
-def load(seed: int = 0, name: str = "truth") -> pd.DataFrame:
-    return pd.read_parquet(OUT / f"seed{seed}" / f"{name}.parquet")
+def _folder(world) -> Path:
+    return OUT / (f"seed{world}" if isinstance(world, int) else str(world))
+
+
+def load(world: int | str = 0, name: str = "truth") -> pd.DataFrame:
+    """Read one table of a world: an int seed (base profile) or a world name like 'stress3'."""
+    return pd.read_parquet(_folder(world) / f"{name}.parquet")
+
+
+OVERRIDES: dict = {}  # set temporarily by sensitivity tests; merged into params()
+
+
+def params(world: int | str = 0) -> dict:
+    """Effective assumptions of a world (falls back to the base profile if not saved), with any
+    temporary OVERRIDES applied (contract terms are merged per contract)."""
+    path = _folder(world) / "params.json"
+    out = json.loads(path.read_text())["assumed"] if path.exists() else effective("base")
+    for key, value in OVERRIDES.items():
+        if key == "terms":
+            out["terms"] = {k: {**v, **value.get(k, {})} for k, v in out["terms"].items()}
+        else:
+            out[key] = value
+    return out
+
+
+def rng_seed(world: int | str) -> int:
+    """Integer seed for a world, distinct per profile."""
+    if isinstance(world, int):
+        return world
+    digits = "".join(ch for ch in world if ch.isdigit())
+    return 10_000 + int(digits or 0)
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else 0)
+    main(int(sys.argv[1]) if len(sys.argv) > 1 else 0, sys.argv[2] if len(sys.argv) > 2 else "base")

@@ -599,6 +599,163 @@
       "previous_champion": null,
       "promotion": "no previous champion: rule choice becomes champion"
     },
+    "demand@unseen42": {
+      "task": "demand",
+      "dataset": "unseen42",
+      "synthetic": true,
+      "data_fingerprint": "fdd4fd79d0b355a3",
+      "deciding_metric": "mean pinball loss over p10, p50, p90 (units per night)",
+      "higher_is_better": false,
+      "unit_of_comparison": [
+        "fold",
+        "series"
+      ],
+      "units_scored": 221,
+      "coverage_target": [
+        0.75,
+        0.85
+      ],
+      "coverage_guard": "applied: only models with p10-p90 coverage in range could win",
+      "seed": 0,
+      "libraries": {
+        "python": "3.12.13",
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scikit-learn": "1.9.1",
+        "lightgbm": "4.7.0",
+        "catboost": "1.2.10",
+        "statsforecast": "2.0.1",
+        "scipy": "1.18.1"
+      },
+      "models": [
+        {
+          "name": "seasonal_naive",
+          "mean": 4.7474646095695,
+          "sd_across_units": 2.762201454397911,
+          "gap_vs_best_pct": 2.1150437632223817,
+          "diff_vs_best_ci95": [
+            2.931145022087269,
+            3.5054888712397045
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": 0.802758545494194
+        },
+        {
+          "name": "pickup",
+          "mean": 1.9942061458503697,
+          "sd_across_units": 1.0912174255272438,
+          "gap_vs_best_pct": 0.30849620336069133,
+          "diff_vs_best_ci95": [
+            0.40194945925512526,
+            0.5369842897424355
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": 0.7733195224336259
+        },
+        {
+          "name": "ets",
+          "mean": 4.178530852343621,
+          "sd_across_units": 2.90585007813638,
+          "gap_vs_best_pct": 1.7417384944351628,
+          "diff_vs_best_ci95": [
+            2.354925633084572,
+            2.974234172346889
+          ],
+          "significantly_worse": true,
+          "eligible": false,
+          "coverage_p10_p90": 0.8554216867469879
+        },
+        {
+          "name": "lightgbm",
+          "mean": 1.527773878916491,
+          "sd_across_units": 0.6139247387814937,
+          "gap_vs_best_pct": 0.0024471764444464143,
+          "diff_vs_best_ci95": [
+            9.577689443092325e-05,
+            0.0073948388813575225
+          ],
+          "significantly_worse": true,
+          "eligible": false,
+          "coverage_p10_p90": 0.7437169492449436
+        },
+        {
+          "name": "lightgbm_cqr",
+          "mean": 1.524067370338219,
+          "sd_across_units": 0.610726164035707,
+          "gap_vs_best_pct": 1.5154854058358617e-05,
+          "diff_vs_best_ci95": [
+            -0.00029611562471855115,
+            0.00034764461196356856
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": 0.8040124298097366
+        },
+        {
+          "name": "lightgbm_cqr_horizon",
+          "mean": 1.524044273669673,
+          "sd_across_units": 0.6105357245989316,
+          "gap_vs_best_pct": 0.0,
+          "diff_vs_best_ci95": [
+            0.0,
+            0.0
+          ],
+          "significantly_worse": false,
+          "eligible": true,
+          "coverage_p10_p90": 0.8035762961347653
+        },
+        {
+          "name": "catboost",
+          "mean": 1.558729161706421,
+          "sd_across_units": 0.654862649080168,
+          "gap_vs_best_pct": 0.022758451730035226,
+          "diff_vs_best_ci95": [
+            0.019562438220079397,
+            0.050243412099772254
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": 0.7803521779425394
+        },
+        {
+          "name": "catboost_cqr",
+          "mean": 1.5650911286146874,
+          "sd_across_units": 0.6607800601711616,
+          "gap_vs_best_pct": 0.02693284942843524,
+          "diff_vs_best_ci95": [
+            0.025522743358449437,
+            0.05809300990638021
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": 0.801341111050537
+        },
+        {
+          "name": "chronos2",
+          "mean": 3.5277551230244977,
+          "sd_across_units": 2.216835842659824,
+          "gap_vs_best_pct": 1.314732704273863,
+          "diff_vs_best_ci95": [
+            1.7896178350728758,
+            2.22415279735948
+          ],
+          "significantly_worse": true,
+          "eligible": true,
+          "coverage_p10_p90": 0.7944174889603663
+        }
+      ],
+      "rule_choice": "lightgbm_cqr",
+      "best": "lightgbm_cqr_horizon",
+      "champion": {
+        "model": "lightgbm_cqr",
+        "mean": 1.524067370338219,
+        "since_fingerprint": "fdd4fd79d0b355a3"
+      },
+      "previous_champion": null,
+      "promotion": "no previous champion: rule choice becomes champion"
+    },
     "demand@upload_resort_hotel": {
       "task": "demand",
       "dataset": "upload_resort_hotel",

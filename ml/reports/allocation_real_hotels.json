@@ -1,0 +1,614 @@
+{
+  "task": "allocation_real_hotels",
+  "synthetic": false,
+  "deciding_metric": "realised incremental profit over free sale (EUR) per planning date and hotel, on rooms actually sold (contract terms ASSUMED)",
+  "unit_of_comparison": [
+    "origin",
+    "series"
+  ],
+  "origins": [
+    "2016-08-01",
+    "2016-11-07",
+    "2017-02-06",
+    "2017-04-03"
+  ],
+  "assumed_terms": {
+    "contracts": {
+      "releasable_allotment": {
+        "cost_share": 0.84,
+        "release_days_before": 21,
+        "refund_after_release": 0.0,
+        "pay_share_upfront": 0.2
+      },
+      "guaranteed_block": {
+        "cost_share": 0.78,
+        "release_days_before": null,
+        "refund_after_release": 0.0,
+        "pay_share_upfront": 1.0
+      }
+    },
+    "free_sale_cost_share_of_price": 0.88,
+    "block_comes_out_of_hotel_capacity": true,
+    "capacity": "observed maximum rooms sold per night"
+  },
+  "planning_forecast_coverage_p10_p90": 0.7898351648351648,
+  "overall": {
+    "last_year_growth": {
+      "mean": 5924.136899999996,
+      "sd_across_units": 5509.671231646928,
+      "realised_profit_per_plan_eur": 11848.273799999992,
+      "plans_losing_money": 0,
+      "unsold_share_of_rooms_held": 0.0027982590885816693,
+      "capital_per_plan_eur": 115056.94200000001
+    },
+    "mean_forecast": {
+      "mean": 4756.094149999999,
+      "sd_across_units": 6251.007702032789,
+      "realised_profit_per_plan_eur": 9512.188299999998,
+      "plans_losing_money": 1,
+      "unsold_share_of_rooms_held": 0.021899747139266415,
+      "capital_per_plan_eur": 126946.8564
+    },
+    "greedy": {
+      "mean": 18339.58425000001,
+      "sd_across_units": 7247.504133311431,
+      "realised_profit_per_plan_eur": 36679.16850000003,
+      "plans_losing_money": 0,
+      "unsold_share_of_rooms_held": 0.00017404622667780562,
+      "capital_per_plan_eur": 133020.4302
+    },
+    "newsvendor": {
+      "mean": 13232.447499999998,
+      "sd_across_units": 8865.502637550891,
+      "realised_profit_per_plan_eur": 26464.894999999997,
+      "plans_losing_money": 0,
+      "unsold_share_of_rooms_held": 0.011412662148794559,
+      "capital_per_plan_eur": 131372.3628
+    },
+    "milp_cvar": {
+      "mean": 27383.79857500001,
+      "sd_across_units": 12022.778368485999,
+      "realised_profit_per_plan_eur": 54767.59715000002,
+      "plans_losing_money": 0,
+      "unsold_share_of_rooms_held": 0.004164374936045771,
+      "capital_per_plan_eur": 135708.66393
+    }
+  },
+  "by_unit": [
+    {
+      "model": "last_year_growth",
+      "origin": "2016-08-01",
+      "series": "City Hotel",
+      "realised_profit": 8753.514999999992,
+      "unsold_share": 0.0,
+      "capital_hotel": 89307.85500000001,
+      "budget_plan": 120288.846384,
+      "planned_expected_profit_plan": 8859.484679999994,
+      "planned_cvar95_loss_plan": 533.7902000000065,
+      "forecast_coverage_p10_p90": 0.32967032967032966
+    },
+    {
+      "model": "last_year_growth",
+      "origin": "2016-08-01",
+      "series": "Resort Hotel",
+      "realised_profit": 6232.08,
+      "unsold_share": 0.0,
+      "capital_hotel": 26535.600000000002,
+      "budget_plan": 120288.846384,
+      "planned_expected_profit_plan": 8859.484679999994,
+      "planned_cvar95_loss_plan": 533.7902000000065,
+      "forecast_coverage_p10_p90": 0.7692307692307693
+    },
+    {
+      "model": "mean_forecast",
+      "origin": "2016-08-01",
+      "series": "City Hotel",
+      "realised_profit": 14502.263999999992,
+      "unsold_share": 0.0,
+      "capital_hotel": 104569.92000000001,
+      "budget_plan": 120288.846384,
+      "planned_expected_profit_plan": 10078.97858399999,
+      "planned_cvar95_loss_plan": 1116.0811600000109,
+      "forecast_coverage_p10_p90": 0.32967032967032966
+    },
+    {
+      "model": "mean_forecast",
+      "origin": "2016-08-01",
+      "series": "Resort Hotel",
+      "realised_profit": 0.0,
+      "unsold_share": 0.0,
+      "capital_hotel": 0.0,
+      "budget_plan": 120288.846384,
+      "planned_expected_profit_plan": 10078.97858399999,
+      "planned_cvar95_loss_plan": 1116.0811600000109,
+      "forecast_coverage_p10_p90": 0.7692307692307693
+    },
+    {
+      "model": "greedy",
+      "origin": "2016-08-01",
+      "series": "City Hotel",
+      "realised_profit": 16107.659400000004,
+      "unsold_share": 0.0,
+      "capital_hotel": 63284.038440000004,
+      "budget_plan": 120288.846384,
+      "planned_expected_profit_plan": 29231.64138500002,
+      "planned_cvar95_loss_plan": -29193.082300000016,
+      "forecast_coverage_p10_p90": 0.32967032967032966
+    },
+    {
+      "model": "greedy",
+      "origin": "2016-08-01",
+      "series": "Resort Hotel",
+      "realised_profit": 13125.423200000005,
+      "unsold_share": 0.0,
+      "capital_hotel": 56181.28319999999,
+      "budget_plan": 120288.846384,
+      "planned_expected_profit_plan": 29231.64138500002,
+      "planned_cvar95_loss_plan": -29193.082300000016,
+      "forecast_coverage_p10_p90": 0.7692307692307693
+    },
+    {
+      "model": "newsvendor",
+      "origin": "2016-08-01",
+      "series": "City Hotel",
+      "realised_profit": 7655.029999999995,
+      "unsold_share": 0.0,
+      "capital_hotel": 45948.630000000005,
+      "budget_plan": 120288.846384,
+      "planned_expected_profit_plan": 18145.358652,
+      "planned_cvar95_loss_plan": -12010.933519999999,
+      "forecast_coverage_p10_p90": 0.32967032967032966
+    },
+    {
+      "model": "newsvendor",
+      "origin": "2016-08-01",
+      "series": "Resort Hotel",
+      "realised_profit": 12502.3064,
+      "unsold_share": 0.0,
+      "capital_hotel": 70484.778,
+      "budget_plan": 120288.846384,
+      "planned_expected_profit_plan": 18145.358652,
+      "planned_cvar95_loss_plan": -12010.933519999999,
+      "forecast_coverage_p10_p90": 0.7692307692307693
+    },
+    {
+      "model": "milp_cvar",
+      "origin": "2016-08-01",
+      "series": "City Hotel",
+      "realised_profit": 27972.923399999992,
+      "unsold_share": 0.0016806722689075631,
+      "capital_hotel": 82884.21540000002,
+      "budget_plan": 120288.846384,
+      "planned_expected_profit_plan": 42838.33260600002,
+      "planned_cvar95_loss_plan": -40049.780140000024,
+      "forecast_coverage_p10_p90": 0.32967032967032966
+    },
+    {
+      "model": "milp_cvar",
+      "origin": "2016-08-01",
+      "series": "Resort Hotel",
+      "realised_profit": 16878.546400000014,
+      "unsold_share": 0.0,
+      "capital_hotel": 37360.344,
+      "budget_plan": 120288.846384,
+      "planned_expected_profit_plan": 42838.33260600002,
+      "planned_cvar95_loss_plan": -40049.780140000024,
+      "forecast_coverage_p10_p90": 0.7692307692307693
+    },
+    {
+      "model": "last_year_growth",
+      "origin": "2016-11-07",
+      "series": "City Hotel",
+      "realised_profit": 7910.905000000001,
+      "unsold_share": 0.004608294930875576,
+      "capital_hotel": 77123.319,
+      "budget_plan": 77499.02916,
+      "planned_expected_profit_plan": 7906.561363999999,
+      "planned_cvar95_loss_plan": -3973.2922,
+      "forecast_coverage_p10_p90": 0.5934065934065934
+    },
+    {
+      "model": "last_year_growth",
+      "origin": "2016-11-07",
+      "series": "Resort Hotel",
+      "realised_profit": 0.0,
+      "unsold_share": 0.0,
+      "capital_hotel": 0.0,
+      "budget_plan": 77499.02916,
+      "planned_expected_profit_plan": 7906.561363999999,
+      "planned_cvar95_loss_plan": -3973.2922,
+      "forecast_coverage_p10_p90": 0.7802197802197802
+    },
+    {
+      "model": "mean_forecast",
+      "origin": "2016-11-07",
+      "series": "City Hotel",
+      "realised_profit": -2331.5599999999995,
+      "unsold_share": 0.12824675324675325,
+      "capital_hotel": 76035.96,
+      "budget_plan": 77499.02916,
+      "planned_expected_profit_plan": -551.0664500000024,
+      "planned_cvar95_loss_plan": 14699.784000000003,
+      "forecast_coverage_p10_p90": 0.5934065934065934
+    },
+    {
+      "model": "mean_forecast",
+      "origin": "2016-11-07",
+      "series": "Resort Hotel",
+      "realised_profit": 0.0,
+      "unsold_share": 0.0,
+      "capital_hotel": 0.0,
+      "budget_plan": 77499.02916,
+      "planned_expected_profit_plan": -551.0664500000024,
+      "planned_cvar95_loss_plan": 14699.784000000003,
+      "forecast_coverage_p10_p90": 0.7802197802197802
+    },
+    {
+      "model": "greedy",
+      "origin": "2016-11-07",
+      "series": "City Hotel",
+      "realised_profit": 8275.797200000005,
+      "unsold_share": 0.001392369813422445,
+      "capital_hotel": 49645.7808,
+      "budget_plan": 77499.02916,
+      "planned_expected_profit_plan": 20796.26912900001,
+      "planned_cvar95_loss_plan": -20265.490240000014,
+      "forecast_coverage_p10_p90": 0.5934065934065934
+    },
+    {
+      "model": "greedy",
+      "origin": "2016-11-07",
+      "series": "Resort Hotel",
+      "realised_profit": 12050.982800000003,
+      "unsold_share": 0.0,
+      "capital_hotel": 19674.080159999998,
+      "budget_plan": 77499.02916,
+      "planned_expected_profit_plan": 20796.26912900001,
+      "planned_cvar95_loss_plan": -20265.490240000014,
+      "forecast_coverage_p10_p90": 0.7802197802197802
+    },
+    {
+      "model": "newsvendor",
+      "origin": "2016-11-07",
+      "series": "City Hotel",
+      "realised_profit": 152.19000000000142,
+      "unsold_share": 0.0718954248366013,
+      "capital_hotel": 14717.052000000003,
+      "budget_plan": 77499.02916,
+      "planned_expected_profit_plan": 22836.84003,
+      "planned_cvar95_loss_plan": -16858.122479999998,
+      "forecast_coverage_p10_p90": 0.5934065934065934
+    },
+    {
+      "model": "newsvendor",
+      "origin": "2016-11-07",
+      "series": "Resort Hotel",
+      "realised_profit": 16897.6928,
+      "unsold_share": 0.01027077497665733,
+      "capital_hotel": 60697.719600000004,
+      "budget_plan": 77499.02916,
+      "planned_expected_profit_plan": 22836.84003,
+      "planned_cvar95_loss_plan": -16858.122479999998,
+      "forecast_coverage_p10_p90": 0.7802197802197802
+    },
+    {
+      "model": "milp_cvar",
+      "origin": "2016-11-07",
+      "series": "City Hotel",
+      "realised_profit": 3581.9356000000007,
+      "unsold_share": 0.0,
+      "capital_hotel": 12494.9412,
+      "budget_plan": 77499.02916,
+      "planned_expected_profit_plan": 42056.56192600002,
+      "planned_cvar95_loss_plan": -37205.50708000001,
+      "forecast_coverage_p10_p90": 0.5934065934065934
+    },
+    {
+      "model": "milp_cvar",
+      "origin": "2016-11-07",
+      "series": "Resort Hotel",
+      "realised_profit": 26508.509600000005,
+      "unsold_share": 0.02,
+      "capital_hotel": 64860.668880000005,
+      "budget_plan": 77499.02916,
+      "planned_expected_profit_plan": 42056.56192600002,
+      "planned_cvar95_loss_plan": -37205.50708000001,
+      "forecast_coverage_p10_p90": 0.7802197802197802
+    },
+    {
+      "model": "last_year_growth",
+      "origin": "2017-02-06",
+      "series": "City Hotel",
+      "realised_profit": 9494.058000000008,
+      "unsold_share": 0.0,
+      "capital_hotel": 127949.094,
+      "budget_plan": 146425.240584,
+      "planned_expected_profit_plan": 348.0253240000077,
+      "planned_cvar95_loss_plan": 26330.042399999995,
+      "forecast_coverage_p10_p90": 1.0
+    },
+    {
+      "model": "last_year_growth",
+      "origin": "2017-02-06",
+      "series": "Resort Hotel",
+      "realised_profit": 0.0,
+      "unsold_share": 0.0,
+      "capital_hotel": 0.0,
+      "budget_plan": 146425.240584,
+      "planned_expected_profit_plan": 348.0253240000077,
+      "planned_cvar95_loss_plan": 26330.042399999995,
+      "forecast_coverage_p10_p90": 0.9010989010989011
+    },
+    {
+      "model": "mean_forecast",
+      "origin": "2017-02-06",
+      "series": "City Hotel",
+      "realised_profit": 9494.058000000008,
+      "unsold_share": 0.0,
+      "capital_hotel": 127949.094,
+      "budget_plan": 146425.240584,
+      "planned_expected_profit_plan": 348.0253240000077,
+      "planned_cvar95_loss_plan": 26330.042399999995,
+      "forecast_coverage_p10_p90": 1.0
+    },
+    {
+      "model": "mean_forecast",
+      "origin": "2017-02-06",
+      "series": "Resort Hotel",
+      "realised_profit": 0.0,
+      "unsold_share": 0.0,
+      "capital_hotel": 0.0,
+      "budget_plan": 146425.240584,
+      "planned_expected_profit_plan": 348.0253240000077,
+      "planned_cvar95_loss_plan": 26330.042399999995,
+      "forecast_coverage_p10_p90": 0.9010989010989011
+    },
+    {
+      "model": "greedy",
+      "origin": "2017-02-06",
+      "series": "City Hotel",
+      "realised_profit": 27649.651400000024,
+      "unsold_share": 0.0,
+      "capital_hotel": 86578.05492000001,
+      "budget_plan": 146425.240584,
+      "planned_expected_profit_plan": 46834.45891400002,
+      "planned_cvar95_loss_plan": -46830.261,
+      "forecast_coverage_p10_p90": 1.0
+    },
+    {
+      "model": "greedy",
+      "origin": "2017-02-06",
+      "series": "Resort Hotel",
+      "realised_profit": 19183.809600000015,
+      "unsold_share": 0.0,
+      "capital_hotel": 59683.058399999994,
+      "budget_plan": 146425.240584,
+      "planned_expected_profit_plan": 46834.45891400002,
+      "planned_cvar95_loss_plan": -46830.261,
+      "forecast_coverage_p10_p90": 0.9010989010989011
+    },
+    {
+      "model": "newsvendor",
+      "origin": "2017-02-06",
+      "series": "City Hotel",
+      "realised_profit": 21183.502399999998,
+      "unsold_share": 0.0,
+      "capital_hotel": 95757.48,
+      "budget_plan": 146425.240584,
+      "planned_expected_profit_plan": 28842.983976000007,
+      "planned_cvar95_loss_plan": -25973.51808,
+      "forecast_coverage_p10_p90": 1.0
+    },
+    {
+      "model": "newsvendor",
+      "origin": "2017-02-06",
+      "series": "Resort Hotel",
+      "realised_profit": 7955.52,
+      "unsold_share": 0.0,
+      "capital_hotel": 38001.6,
+      "budget_plan": 146425.240584,
+      "planned_expected_profit_plan": 28842.983976000007,
+      "planned_cvar95_loss_plan": -25973.51808,
+      "forecast_coverage_p10_p90": 0.9010989010989011
+    },
+    {
+      "model": "milp_cvar",
+      "origin": "2017-02-06",
+      "series": "City Hotel",
+      "realised_profit": 40195.65280000004,
+      "unsold_share": 0.0,
+      "capital_hotel": 70038.738,
+      "budget_plan": 146425.240584,
+      "planned_expected_profit_plan": 69673.92896000003,
+      "planned_cvar95_loss_plan": -63878.73692000003,
+      "forecast_coverage_p10_p90": 1.0
+    },
+    {
+      "model": "milp_cvar",
+      "origin": "2017-02-06",
+      "series": "Resort Hotel",
+      "realised_profit": 32025.201999999997,
+      "unsold_share": 0.008857142857142857,
+      "capital_hotel": 76022.39064,
+      "budget_plan": 146425.240584,
+      "planned_expected_profit_plan": 69673.92896000003,
+      "planned_cvar95_loss_plan": -63878.73692000003,
+      "forecast_coverage_p10_p90": 0.9010989010989011
+    },
+    {
+      "model": "last_year_growth",
+      "origin": "2017-04-03",
+      "series": "City Hotel",
+      "realised_profit": 15002.53719999997,
+      "unsold_share": 0.017777777777777778,
+      "capital_hotel": 139311.90000000002,
+      "budget_plan": 200372.08086000002,
+      "planned_expected_profit_plan": 13305.96861199997,
+      "planned_cvar95_loss_plan": 152.12408000003052,
+      "forecast_coverage_p10_p90": 0.978021978021978
+    },
+    {
+      "model": "last_year_growth",
+      "origin": "2017-04-03",
+      "series": "Resort Hotel",
+      "realised_profit": 0.0,
+      "unsold_share": 0.0,
+      "capital_hotel": 0.0,
+      "budget_plan": 200372.08086000002,
+      "planned_expected_profit_plan": 13305.96861199997,
+      "planned_cvar95_loss_plan": 152.12408000003052,
+      "forecast_coverage_p10_p90": 0.967032967032967
+    },
+    {
+      "model": "mean_forecast",
+      "origin": "2017-04-03",
+      "series": "City Hotel",
+      "realised_profit": 5510.337599999999,
+      "unsold_share": 0.0461441213653603,
+      "capital_hotel": 134501.64,
+      "budget_plan": 200372.08086000002,
+      "planned_expected_profit_plan": 17547.095185999995,
+      "planned_cvar95_loss_plan": -5286.224079999991,
+      "forecast_coverage_p10_p90": 0.978021978021978
+    },
+    {
+      "model": "mean_forecast",
+      "origin": "2017-04-03",
+      "series": "Resort Hotel",
+      "realised_profit": 10873.653599999994,
+      "unsold_share": 0.0008071025020177562,
+      "capital_hotel": 64730.81160000001,
+      "budget_plan": 200372.08086000002,
+      "planned_expected_profit_plan": 17547.095185999995,
+      "planned_cvar95_loss_plan": -5286.224079999991,
+      "forecast_coverage_p10_p90": 0.967032967032967
+    },
+    {
+      "model": "greedy",
+      "origin": "2017-04-03",
+      "series": "City Hotel",
+      "realised_profit": 22495.496800000008,
+      "unsold_share": 0.0,
+      "capital_hotel": 85053.2004,
+      "budget_plan": 200372.08086000002,
+      "planned_expected_profit_plan": 50323.716860000066,
+      "planned_cvar95_loss_plan": -50323.35040000002,
+      "forecast_coverage_p10_p90": 0.978021978021978
+    },
+    {
+      "model": "greedy",
+      "origin": "2017-04-03",
+      "series": "Resort Hotel",
+      "realised_profit": 27827.853600000028,
+      "unsold_share": 0.0,
+      "capital_hotel": 111982.22448,
+      "budget_plan": 200372.08086000002,
+      "planned_expected_profit_plan": 50323.716860000066,
+      "planned_cvar95_loss_plan": -50323.35040000002,
+      "forecast_coverage_p10_p90": 0.967032967032967
+    },
+    {
+      "model": "newsvendor",
+      "origin": "2017-04-03",
+      "series": "City Hotel",
+      "realised_profit": 28639.684800000003,
+      "unsold_share": 0.008327994875080076,
+      "capital_hotel": 135151.38,
+      "budget_plan": 200372.08086000002,
+      "planned_expected_profit_plan": 32811.55440999999,
+      "planned_cvar95_loss_plan": -15117.37031999999,
+      "forecast_coverage_p10_p90": 0.978021978021978
+    },
+    {
+      "model": "newsvendor",
+      "origin": "2017-04-03",
+      "series": "Resort Hotel",
+      "realised_profit": 10873.653599999994,
+      "unsold_share": 0.0008071025020177562,
+      "capital_hotel": 64730.81160000001,
+      "budget_plan": 200372.08086000002,
+      "planned_expected_profit_plan": 32811.55440999999,
+      "planned_cvar95_loss_plan": -15117.37031999999,
+      "forecast_coverage_p10_p90": 0.967032967032967
+    },
+    {
+      "model": "milp_cvar",
+      "origin": "2017-04-03",
+      "series": "City Hotel",
+      "realised_profit": 35162.67440000002,
+      "unsold_share": 0.0027771843623157445,
+      "capital_hotel": 84830.5248,
+      "budget_plan": 200372.08086000002,
+      "planned_expected_profit_plan": 71547.72610000004,
+      "planned_cvar95_loss_plan": -66788.19104000003,
+      "forecast_coverage_p10_p90": 0.978021978021978
+    },
+    {
+      "model": "milp_cvar",
+      "origin": "2017-04-03",
+      "series": "Resort Hotel",
+      "realised_profit": 36744.94440000004,
+      "unsold_share": 0.0,
+      "capital_hotel": 114342.8328,
+      "budget_plan": 200372.08086000002,
+      "planned_expected_profit_plan": 71547.72610000004,
+      "planned_cvar95_loss_plan": -66788.19104000003,
+      "forecast_coverage_p10_p90": 0.967032967032967
+    }
+  ],
+  "seconds": {},
+  "decision": {
+    "best": "milp_cvar",
+    "chosen": "milp_cvar",
+    "units_scored": 8,
+    "vs_best": {
+      "last_year_growth": {
+        "gap_vs_best_pct": 0.7836627053849123,
+        "diff_vs_best_ci95": [
+          12342.092576875017,
+          29653.857683750015
+        ],
+        "significantly_worse": true,
+        "eligible": true
+      },
+      "mean_forecast": {
+        "gap_vs_best_pct": 0.8263172241435464,
+        "diff_vs_best_ci95": [
+          16217.818551875014,
+          28560.98112250001
+        ],
+        "significantly_worse": true,
+        "eligible": true
+      },
+      "greedy": {
+        "gap_vs_best_pct": 0.3302761046912206,
+        "diff_vs_best_ci95": [
+          4682.177675000002,
+          12639.137453125002
+        ],
+        "significantly_worse": true,
+        "eligible": true
+      },
+      "newsvendor": {
+        "gap_vs_best_pct": 0.5167782342629216,
+        "diff_vs_best_ci95": [
+          8393.043800625006,
+          20065.089063125008
+        ],
+        "significantly_worse": true,
+        "eligible": true
+      },
+      "milp_cvar": {
+        "gap_vs_best_pct": 0.0,
+        "diff_vs_best_ci95": [
+          0.0,
+          0.0
+        ],
+        "significantly_worse": false,
+        "eligible": true
+      }
+    },
+    "best_ignoring_guard": "milp_cvar",
+    "coverage_guard": "not applied"
+  }
+}

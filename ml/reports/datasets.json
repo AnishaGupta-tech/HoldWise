@@ -1,0 +1,58 @@
+[
+  {
+    "dataset": "Hotel bookings (Portugal), REAL",
+    "rows_available": 119390,
+    "rows_used": "all bookings",
+    "models": "demand_hotel, cancel_hotel, unconstrain_hotel, allocation_real_hotels, unseen proof",
+    "score_change": "lightgbm_cqr vs seasonal_naive: -55.5% on the deciding metric"
+  },
+  {
+    "dataset": "Expedia flight prices, REAL",
+    "rows_available": 82138753,
+    "rows_used": "29,179,172 scored; training sample up to 2,000,000 per fold; 46,947,090 rows with a target",
+    "models": "fares_expedia",
+    "score_change": "lightgbm vs last_price: -13.6% on the deciding metric"
+  },
+  {
+    "dataset": "US airfares 2026, REAL (research use only)",
+    "rows_available": 38584829,
+    "rows_used": "858,392 scored (cheapest fare per route, departure and search day)",
+    "models": "fares_us",
+    "score_change": "lightgbm_cqr vs last_price: -12.6% on the deciding metric"
+  },
+  {
+    "dataset": "DGCA domestic city pairs, REAL",
+    "rows_available": 68394,
+    "rows_used": "40 busiest directed routes, all months",
+    "models": "demand_air; synthetic market seasonality",
+    "score_change": "chronos2 vs seasonal_naive: -59.0% on the deciding metric"
+  },
+  {
+    "dataset": "DGCA international city pairs, REAL",
+    "rows_available": 16142,
+    "rows_used": "all (yearly totals)",
+    "models": "synthetic growth rate only",
+    "score_change": "not a model input"
+  },
+  {
+    "dataset": "FreshRetailNet-50K, REAL",
+    "rows_available": 4500000,
+    "rows_used": "300 series x 90 days",
+    "models": "unconstrain_retail, unconstrain_retail_real_stockouts",
+    "score_change": "sales_as_demand vs sales_as_demand: +0.0% on the deciding metric"
+  },
+  {
+    "dataset": "EaseMyTrip India fares, REAL",
+    "rows_available": 300153,
+    "rows_used": "all, exploration only",
+    "models": "none (one snapshot per flight, no search date)",
+    "score_change": "not a model input"
+  },
+  {
+    "dataset": "Inside Airbnb calendars, REAL",
+    "rows_available": 22397164,
+    "rows_used": "all, exploration only",
+    "models": "none (no demand data overlaps its places and dates)",
+    "score_change": "not testable"
+  }
+]

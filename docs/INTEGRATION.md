@@ -56,3 +56,50 @@ Client configuration:
   }
 }
 ```
+
+## Model engine (Track A)
+
+`engine/service.py`, class `ModelEngine`. Every method returns a JSON-serialisable dict (or a
+list of dicts) with ISO date strings and a `source` field: `"synthetic"` (simulated world),
+`"uploaded"` (after `rebuild`) or `"reports"` (leaderboards). Money is INR in the synthetic
+world and the uploaded currency after `rebuild`. Rebuild the inputs with:
+
+```bash
+for s in 0 1 2; do uv run python -m ml.synth $s; done
+uv run python -m engine.backtest          # writes data/processed/engine/plan_seed0.parquet
+```
+
+| Method | Input | Output (main fields) |
+|---|---|---|
+| `portfolio()` | none | `source, as_of, budget, capital, incremental_profit, downside, positions[]` (Position as in contracts/api.yaml) |
+| `position(position_id)` | lot id | `source, position, pace[]`; each pace point `days_before, booked` (units on the books, filled up to the as-of date) `, forecast {p10,p50,p90}` (from the as-of date on) |
+| `opportunities(product)` | `"hotel"` or `"air"` | `source, product, cells[] {destination, week_start, pressure, sellout_risk}` |
+| `allocate(budget, time_limit=8)` | budget | `source, method, budget, capital, incremental_profit, selected[], left_out[], risk_limit, downside, binding[], lines[] {position_id, instrument, units, price_multiplier, capital, incremental_profit}, frontier[], solver {status, cut_short, mip_gap, time_limit_seconds, seconds}` |
+| `replay()` | none | `source, seed, planning_date, note, weeks[] {week_start, events[] {destination, kind, announced_at}, policies {<policy>: {cumulative_profit, units_held, units_released, units_unsold, capital_committed, releases_due_next_2_weeks}}}` |
+| `models()` | none | `source: "reports", rule, tasks[] {key, source ("real data" or "synthetic"), task, dataset, deciding_metric, higher_is_better, units_scored, coverage_target, coverage_guard, rule_choice, best, champion {model, mean, since_fingerprint}, previous_champion, promotion, models[] {name, mean, sd_across_units, gap_vs_best_pct, diff_vs_best_ci95, significantly_worse, eligible, coverage_p10_p90}, data_fingerprint, seed, reason, limits[]}` |
+| `stress(destination, starts_on, ends_on, demand_shock, kind="disruption")` | `demand_shock` is a multiplier: 0.6 = 40% less demand on the nights in the window | `source, event, as_of, lots_hit[], exposed_capital, positions[] {id, product, destination, week_start, units, affected, expected_profit_before/after, profit_p50_before/after, prob_loss_before/after, release_by, recommended_action ("release" / "hold" / "resell"), release_units, reason}, portfolio_before/after {expected_profit, profit_p50, prob_loss, cvar95_loss}, cvar95_change, seconds` |
+| `term_value(position_id)` | lot id | `source, position_id, week_start, qty_per_night, price_multiplier, chosen {instrument, release_days_before}, options[] {instrument, modelled, unit_cost, release_days_before, release_by, cancellation_terms, pay_share_upfront, current_terms, expected_profit, profit_p50, prob_loss, cvar95_loss, value_vs_chosen}, assumptions` (direct contract listed as not modelled) |
+| `negotiation(position_id)` | lot id | `source, position_id, instrument, current_price, target_price, walk_away_price, evidence {target_price, walk_away_price}, ask[] {ask, value, evidence}, risks[], assumptions` (plain text, no markdown) |
+| `pricing(position_id)` | lot id | `source, position_id, synthetic, instrument, qty_per_night, list_price, elasticity {estimate, ci95, method, nights}, recommended, grid[] {price_multiplier, price, expected_units, expected_profit, profit_p10, profit_p90}, caution` |
+| `monitor()` | none | `source, as_of, positions[] {id, destination, week_start, instrument, units, booked_to_date, expected_to_date {p10,p50,p90}, status ("behind" / "on_track" / "ahead"), release_by, days_to_release, release_decision_due}, counts, release_decisions_due` |
+| `ingest(path, kind, dataset_id=None)` | CSV or Parquet path; `kind` is a canonical table name | `source, accepted, dataset_id, kind, file, rows, verdict, reasons[], errors[], row_errors[] {row, column, check, value}, missing_optional[], coverage`. Rejects files over 50 MB, other file types and unknown columns; nothing in a file is executed |
+| `datasets()` | none | list of `{source, dataset_id, tables {kind: {file, rows, coverage}}, active}` |
+| `rebuild(dataset_id)` | id from `ingest` | `source: "uploaded", dataset_id, switched, as_of, verdict, reasons[], lots, positions, seconds`; afterwards every method above answers from the uploaded data |
+
+Synthetic contract terms are assumptions: `ml/reports/synthetic_assumptions.md`. Elasticity
+(used by `pricing`) has only been validated on synthetic data.
+
+### Timings (measured on the build laptop, idle, 8 Dec 2026)
+
+| Call | Time |
+|---|---|
+| First call after start (builds the planning inputs; `warm_up` does this) | 9.9 s |
+| `allocate` at 30m and 91m INR budgets (warm) | 2.6 s each, solved to optimality |
+| `allocate` at the default 61m INR budget (warm) | 10.4 s: the 8 s solver limit is reached and the best plan found is returned with `solver.cut_short: true` (gap 2.5%) |
+| `negotiation` (cold, includes the first build) | 10.1 s |
+| `monitor` | 3.1 s |
+| `stress`, `term_value`, `pricing`, `position` (warm) | under 0.3 s each |
+
+The HiGHS interface used (`scipy.optimize.milp`) has no warm start; speed comes from caching the
+planning inputs and solving only over candidates that add expected profit. Pass a larger
+`time_limit` to `allocate` for a tighter plan; a cut-short solve is never silent.

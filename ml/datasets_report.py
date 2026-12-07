@@ -19,7 +19,7 @@ RAW = Path(__file__).resolve().parents[1] / "data" / "raw"
 def _count(path: Path) -> int | None:
     if not path.exists():
         return None
-    return int(duckdb.sql(f"select count(*) from '{path}'").fetchone()[0])
+    return int(duckdb.sql(f"select count(*) from '{path}'").fetchall()[0][0])
 
 
 def _report(name: str) -> dict | None:

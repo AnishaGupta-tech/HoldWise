@@ -1,0 +1,170 @@
+import json
+
+import pandas as pd
+import pytest
+
+from engine import service
+
+pytestmark = pytest.mark.skipif(
+    not service.PLAN.exists() or not service.REPORT.exists(),
+    reason="run `uv run python -m engine.backtest` first",
+)
+
+
+@pytest.fixture(scope="module")
+def engine():
+    return service.ModelEngine()
+
+
+@pytest.fixture(scope="module")
+def lot(engine):
+    return engine.portfolio()["positions"][0]["id"]
+
+
+def strip(value):
+    """Drop timing fields, which vary between runs."""
+    if isinstance(value, dict):
+        return {k: strip(v) for k, v in value.items() if k not in ("seconds",)}
+    if isinstance(value, list):
+        return [strip(v) for v in value]
+    return value
+
+
+def first_destination(engine):
+    position = engine.portfolio()["positions"][0]
+    return position["destination"], position["travel_start"], position["travel_end"]
+
+
+def test_allocate_respects_budget_and_reports_solver_status(engine):
+    budget = engine.portfolio()["budget"] * 0.5
+    result = engine.allocate(budget)
+    assert result["capital"] <= budget + 1e-6
+    assert {"status", "cut_short", "seconds"} <= set(result["solver"])
+    json.dumps(result)
+
+
+def test_stress_zero_shock_never_raises_expected_profit(engine):
+    destination, start, end = first_destination(engine)
+    result = engine.stress(destination, start, end, 0.0)
+    before, after = result["portfolio_before"], result["portfolio_after"]
+    assert after["expected_profit"] <= before["expected_profit"] + 1e-6
+    for p in result["positions"]:
+        assert p["expected_profit_after"] <= p["expected_profit_before"] + 1e-6
+        assert p["recommended_action"] in ("release", "hold", "resell")
+    json.dumps(result)
+
+
+def test_stress_unit_shock_changes_nothing(engine):
+    destination, start, end = first_destination(engine)
+    result = engine.stress(destination, start, end, 1.0)
+    assert result["portfolio_after"] == result["portfolio_before"]
+    assert result["cvar95_change"] == 0
+    assert all(p["recommended_action"] == "hold" for p in result["positions"])
+
+
+def test_stress_is_deterministic(engine):
+    destination, start, end = first_destination(engine)
+    first = engine.stress(destination, start, end, 0.6)
+    assert strip(first) == strip(engine.stress(destination, start, end, 0.6))
+
+
+def test_term_value_lists_options_and_values_them_against_the_choice(engine, lot):
+    result = engine.term_value(lot)
+    modelled = [o for o in result["options"] if o["modelled"]]
+    assert any(o["instrument"] == "free_sale" for o in modelled)
+    assert any(not o["modelled"] for o in result["options"])  # direct contract listed
+    current = [o for o in modelled if o["current_terms"]]
+    assert len(current) == 1 and current[0]["value_vs_chosen"] == 0
+    assert result["assumptions"].endswith("synthetic_assumptions.md")
+    assert strip(result) == strip(engine.term_value(lot))
+
+
+def test_negotiation_prices_are_ordered_and_text_is_plain(engine, lot):
+    brief = engine.negotiation(lot)
+    assert brief["target_price"] <= brief["walk_away_price"]
+    assert brief["current_price"] <= brief["walk_away_price"]  # held positions earn money
+    text = json.dumps(brief)
+    assert "**" not in text and "`" not in text
+    assert brief["ask"] and brief["risks"]
+
+
+def test_pricing_grid_and_synthetic_flag(engine, lot):
+    result = engine.pricing(lot)
+    assert result["synthetic"] is True
+    low, high = result["elasticity"]["ci95"]
+    assert low <= result["elasticity"]["estimate"] <= high
+    for row in result["grid"]:
+        assert row["profit_p10"] <= row["profit_p90"]
+    assert result["recommended"] in result["grid"]
+
+
+def test_monitor_status_follows_the_band(engine):
+    result = engine.monitor()
+    for p in result["positions"]:
+        band = p["expected_to_date"]
+        if p["status"] == "behind":
+            assert p["booked_to_date"] < band["p10"]
+        elif p["status"] == "ahead":
+            assert p["booked_to_date"] > band["p90"]
+        if p["release_decision_due"]:
+            assert 0 <= p["days_to_release"] <= service.RELEASE_DUE_DAYS
+    assert sum(result["counts"].values()) == len(result["positions"])
+
+
+def test_pace_has_booked_values_up_to_planning_date(engine, lot):
+    pace = engine.position(lot)["pace"]
+    booked = [p for p in pace if p["booked"] is not None]
+    forecast = [p for p in pace if p["forecast"] is not None]
+    assert booked and forecast
+    assert min(p["days_before"] for p in booked) == max(p["days_before"] for p in forecast)
+
+
+def test_replay_and_models_shapes(engine):
+    replay = engine.replay()
+    assert replay["source"] == "synthetic" and replay["weeks"]
+    assert "milp_cvar" in replay["weeks"][0]["policies"]
+    models = engine.models()
+    assert models["tasks"] and {"champion", "models", "source"} <= set(models["tasks"][0])
+
+
+def test_ingest_rejects_unknown_columns_large_files_and_other_types(engine, tmp_path, monkeypatch):
+    monkeypatch.setattr(service, "UPLOADS", tmp_path / "uploads")
+    bad = tmp_path / "bad.csv"
+    pd.DataFrame({"booking_id": ["1"], "surprise": [1]}).to_csv(bad, index=False)
+    result = engine.ingest(str(bad), "bookings")
+    assert not result["accepted"] and "unknown columns" in result["errors"][0]
+    script = tmp_path / "evil.py"
+    script.write_text("raise SystemExit")
+    assert not engine.ingest(str(script), "bookings")["accepted"]
+    monkeypatch.setattr(service, "MAX_UPLOAD_BYTES", 10)
+    assert "larger than 50 MB" in engine.ingest(str(bad), "bookings")["errors"][0]
+
+
+def test_ingest_reports_row_errors(engine, tmp_path, monkeypatch):
+    from ml.data import hotel
+
+    monkeypatch.setattr(service, "UPLOADS", tmp_path / "uploads")
+    bookings = hotel.to_bookings(hotel.load().head(50))
+    bookings.loc[bookings.index[3], "product_type"] = "car"
+    path = tmp_path / "bookings.parquet"
+    bookings.to_parquet(path)
+    result = engine.ingest(str(path), "bookings")
+    assert not result["accepted"]
+    assert any(e["row"] == 4 and e["column"] == "product_type" for e in result["row_errors"])
+
+
+def test_rebuild_switches_to_uploaded_data(tmp_path, monkeypatch):
+    from ml.data import hotel
+
+    monkeypatch.setattr(service, "UPLOADS", tmp_path / "uploads")
+    engine = service.ModelEngine()
+    frame = hotel.load()
+    bookings = hotel.to_bookings(frame[frame["hotel"] == "Resort Hotel"])
+    path = tmp_path / "bookings.parquet"
+    bookings.to_parquet(path)
+    ingested = engine.ingest(str(path), "bookings", dataset_id="resort")
+    assert ingested["accepted"]
+    assert engine.datasets()[0]["dataset_id"] == "resort"
+    result = engine.rebuild("resort")
+    assert result["switched"] and engine.portfolio()["source"] == "uploaded"
+    assert result["verdict"] == "cannot recommend"  # no supplier terms uploaded

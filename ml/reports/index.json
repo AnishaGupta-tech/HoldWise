@@ -1,9 +1,39 @@
 {
   "rule": "Shared benchmark rules for every model comparison: metrics, bootstrap, choice rule, reports.\n\nThe choice rule is fixed here before any results are produced:\n  1. The deciding metric is set per task (lower is better) before running it.\n  2. The best model is the one with the lowest mean over scored units (folds or fold-segments).\n  3. A simpler model (earlier in the task's complexity order) is chosen instead when its mean is\n     within MARGIN of the best and the 95% paired-bootstrap interval of (simpler - best) includes\n     zero, i.e. the gap is not significant.\n  4. For range forecasts, a model whose p10-p90 coverage is outside COVERAGE (75-85%) cannot win\n     unless every candidate is outside; then the result is flagged as not calibrated.\nThe first rolling origin of every task is used only for tuning and is never scored.",
   "tasks": {
+    "allocation_real_hotels": {
+      "synthetic": false,
+      "deciding_metric": "realised incremental profit over free sale (EUR) per planning date and hotel, on rooms actually sold (contract terms ASSUMED)",
+      "chosen": "milp_cvar",
+      "best": "milp_cvar",
+      "means": {
+        "last_year_growth": 5924.136899999996,
+        "mean_forecast": 4756.094149999999,
+        "greedy": 18339.58425000001,
+        "newsvendor": 13232.447499999998,
+        "milp_cvar": 27383.79857500001
+      },
+      "report": "allocation_real_hotels.json",
+      "note": "allocation_real_hotels.md"
+    },
+    "allocation_stress": {
+      "synthetic": true,
+      "deciding_metric": "expected incremental profit over free sale (INR) under the true demand process, per world and planning date; CVaR95 loss reported against the limit",
+      "chosen": "milp_cvar",
+      "best": "milp_cvar",
+      "means": {
+        "last_year_growth": -3501185.385227769,
+        "mean_forecast": -3974463.9594944357,
+        "greedy": 27657890.29169726,
+        "newsvendor": 24256347.45636114,
+        "milp_cvar": 30787590.005586155
+      },
+      "report": "allocation_stress.json",
+      "note": "allocation_stress.md"
+    },
     "allocation_synthetic": {
       "synthetic": true,
-      "deciding_metric": "expected incremental profit over free sale (INR) under the true demand process, per seed and planning date; CVaR95 loss reported against the limit",
+      "deciding_metric": "expected incremental profit over free sale (INR) under the true demand process, per world and planning date; CVaR95 loss reported against the limit",
       "chosen": "milp_cvar",
       "best": "milp_cvar",
       "means": {
@@ -24,10 +54,31 @@
       "means": {
         "logistic": 0.5512596609810992,
         "lightgbm": 0.547683676626197,
-        "catboost": 0.5347221075842581
+        "lightgbm_platt": 0.5514471719439507,
+        "lightgbm_isotonic": 0.5592548278343472,
+        "catboost": 0.5347221075842581,
+        "catboost_platt": 0.5485420308973674,
+        "catboost_isotonic": 0.5584441085114062
       },
       "report": "cancel_hotel.json",
       "note": "cancel_hotel.md"
+    },
+    "demand_air": {
+      "synthetic": false,
+      "deciding_metric": "mean pinball loss over p10, p50, p90, scaled by each route's mean monthly passengers (so every route counts equally)",
+      "chosen": "chronos2",
+      "best": "chronos2",
+      "means": {
+        "seasonal_naive": 0.061562179401700834,
+        "ets": 0.03243834925372596,
+        "lightgbm": 0.029710171101640696,
+        "lightgbm_cqr": 0.030215069768321463,
+        "catboost": 0.03518577110732795,
+        "catboost_cqr": 0.036069848993321094,
+        "chronos2": 0.025215589366778514
+      },
+      "report": "demand_air.json",
+      "note": "demand_air.md"
     },
     "demand_hotel": {
       "synthetic": false,
@@ -86,8 +137,9 @@
       "chosen": "lightgbm",
       "best": "lightgbm",
       "means": {
-        "last_price": 12.988144905257709,
-        "lightgbm": 11.025339138021753
+        "last_price": 13.778210567812353,
+        "lightgbm": 11.901345760309951,
+        "lightgbm_cqr": 12.12616684504122
       },
       "report": "fares_expedia.json",
       "note": "fares_expedia.md"
@@ -95,11 +147,12 @@
     "fares_us": {
       "synthetic": false,
       "deciding_metric": "mean pinball loss over p10, p50, p90 of the fare 7 days later (USD)",
-      "chosen": "lightgbm",
-      "best": "lightgbm",
+      "chosen": "lightgbm_cqr",
+      "best": "lightgbm_cqr",
       "means": {
         "last_price": 6.368692610621066,
-        "lightgbm": 5.530546856861708
+        "lightgbm": 5.530546856861708,
+        "lightgbm_cqr": 5.56623135989053
       },
       "report": "fares_us.json",
       "note": "fares_us.md"
@@ -125,14 +178,29 @@
       "chosen": "sales_as_demand",
       "best": "sales_as_demand",
       "means": {
-        "sales_as_demand": 0.40360137768089854,
-        "drop_soldout": 0.40628649633016994,
-        "em": 0.4704588462118165,
-        "tobit": 0.4704519762275458,
-        "censored_quantile": 0.4650374914881815
+        "sales_as_demand": 0.4036013776809018,
+        "drop_soldout": 0.4062864963301722,
+        "em": 0.4704588462118221,
+        "tobit": 0.47045279511610677,
+        "censored_quantile": 0.47173405405496865
       },
       "report": "unconstrain_retail.json",
       "note": "unconstrain_retail.md"
+    },
+    "unconstrain_retail_real_stockouts": {
+      "synthetic": false,
+      "deciding_metric": "WAPE of predicted demand against true demand, per fold and series",
+      "chosen": "sales_as_demand",
+      "best": "drop_soldout",
+      "means": {
+        "sales_as_demand": 0.46482002186275045,
+        "drop_soldout": 0.45989905698203437,
+        "em": 0.7759025056154809,
+        "tobit": 0.7764514850743738,
+        "censored_quantile": 0.4975581400953094
+      },
+      "report": "unconstrain_retail_real_stockouts.json",
+      "note": "unconstrain_retail_real_stockouts.md"
     },
     "unconstrain_synthetic": {
       "synthetic": true,

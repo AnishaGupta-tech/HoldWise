@@ -181,7 +181,7 @@ def release_shares(seed: int, origin: pd.Timestamp) -> dict:
     past = bookings[(bookings["travel_date"] < origin) & (bookings["status"] != "cancelled")]
     lead = (past["travel_date"] - past["booked_at"].dt.tz_localize(None)).dt.days
     out = {}
-    for option, terms in synth.ASSUMED["terms"].items():
+    for option, terms in synth.params(seed)["terms"].items():
         if terms["release_days_before"] is None:
             continue
         kind = "air" if option == "air_series" else "hotel"
@@ -189,6 +189,18 @@ def release_shares(seed: int, origin: pd.Timestamp) -> dict:
             (lead[past["product_type"] == kind] > terms["release_days_before"]).mean()
         )
     return out
+
+
+def release_share(seed, origin: pd.Timestamp, product_type: str, days: int) -> float:
+    """Share of eventual net bookings already made `days` before travel (any release date)."""
+    bookings = synth.load(seed, "bookings")
+    past = bookings[
+        (bookings["travel_date"] < origin)
+        & (bookings["status"] != "cancelled")
+        & (bookings["product_type"] == product_type)
+    ]
+    lead = (past["travel_date"] - past["booked_at"].dt.tz_localize(None)).dt.days
+    return float((lead > days).mean())
 
 
 def lot_weeks(origin: pd.Timestamp) -> list[pd.Timestamp]:
@@ -265,7 +277,7 @@ def scenarios(lots: Lots, n: int = SCENARIOS, seed: int = 0, risk: dict | None =
     """Net demand scenarios (n x lots x 7) from the forecast quantiles, with a shared factor per
     destination and week so one shock hits every lot there together, plus disruption draws
     (from `disruption_risk`) that cut a whole destination-week."""
-    rng = np.random.default_rng(seed)
+    rng = np.random.default_rng(synth.rng_seed(seed))
     w = ASSUMED["destination_week_factor_weight"]
     groups = lots.table["destination"] + "|" + lots.table["week"].astype(str)
     codes, uniques = pd.factorize(groups)
@@ -295,6 +307,8 @@ def lot_profit(
     unit_cost: float,
     release_share: float | None,
     rng: np.random.Generator,
+    terms: dict | None = None,
+    fs_share: float | None = None,
 ) -> dict[str, np.ndarray]:
     """Incremental profit over free sale per scenario (n x 7 net demand at the base price).
 
@@ -302,8 +316,11 @@ def lot_profit(
     `qty` guaranteed units per night at `unit_cost`. Releasable contracts return units at the
     release date when bookings so far, grossed up by the usual share booked by then, point to
     less need; unsold units kept past the release date get `refund_after_release`.
+    `terms` (this contract's terms) and `fs_share` come from the world being planned
+    (synth.params); without them the base assumptions are used.
     """
-    fs_cost = ASSUMED["free_sale_cost_share_of_price"] * price
+    share = ASSUMED["free_sale_cost_share_of_price"] if fs_share is None else fs_share
+    fs_cost = share * price
     baseline = ((price - fs_cost) * np.minimum(demand_nights, capacity)).sum(axis=1)
     d = np.round(demand_nights * multiplier**elasticity)
     if option == "free_sale" or qty == 0:
@@ -317,7 +334,7 @@ def lot_profit(
             "missed": (d - sold_fs).sum(axis=1),
             "demand": d.sum(axis=1),
         }
-    terms = synth.ASSUMED["terms"][option]
+    terms = terms or synth.ASSUMED["terms"][option]
     if terms["release_days_before"] is None:
         keep = np.full(d.shape, float(qty))
     else:
@@ -337,17 +354,21 @@ def lot_profit(
     }
 
 
-def release_date(option: str, week: pd.Timestamp) -> pd.Timestamp | None:
+def release_date(
+    option: str, week: pd.Timestamp, all_terms: dict | None = None
+) -> pd.Timestamp | None:
     """Date by which unsold units of a releasable contract must be returned (None if none)."""
-    terms = synth.ASSUMED["terms"].get(option)
+    terms = (all_terms or synth.ASSUMED["terms"]).get(option)
     if not terms or terms["release_days_before"] is None:
         return None
     return week - pd.Timedelta(days=terms["release_days_before"])
 
 
-def contract_possible(option: str, week: pd.Timestamp, origin: pd.Timestamp) -> bool:
+def contract_possible(
+    option: str, week: pd.Timestamp, origin: pd.Timestamp, all_terms: dict | None = None
+) -> bool:
     """A releasable contract can only be signed while its release date is still ahead."""
-    release = release_date(option, week)
+    release = release_date(option, week, all_terms)
     return release is None or release > origin
 
 
@@ -372,13 +393,15 @@ def candidates(
     `cost_factor` scales contract unit costs, for sensitivity tests."""
     costs = {key: value * cost_factor for key, value in unit_costs(seed, lots).items()}
     release = release_shares(seed, origin)
+    world = synth.params(seed)
+    all_terms, fs_share = world["terms"], world["free_sale_cost_share_of_price"]
     rows, profits = [], []
     for i, lot in enumerate(lots.table.itertuples()):
         mean_need = max(1.0, float(lots.p50[i].mean()))
         for option in OPTIONS[lot.product_type]:
-            if not contract_possible(option, lot.week, origin):
+            if not contract_possible(option, lot.week, origin, all_terms):
                 continue
-            upfront = synth.ASSUMED["terms"][option]["pay_share_upfront"]
+            upfront = all_terms[option]["pay_share_upfront"]
             cost = costs[(lot.lot_id, option)]
             for level in QTY_LEVELS:
                 qty = max(1, round(level * mean_need))
@@ -395,6 +418,8 @@ def candidates(
                         cost,
                         release.get(option),
                         rng,
+                        all_terms[option],
+                        fs_share,
                     )
                     rows.append(
                         {
@@ -425,10 +450,15 @@ def optimise(
     budget: float,
     risk_limit: float | None,
     time_limit: float = 120,
-) -> list[int]:
+    return_info: bool = False,
+):
     """Mixed-integer optimiser (HiGHS via scipy.optimize.milp): maximise expected incremental
     profit with at most one candidate per lot, capital within budget and, when `risk_limit` is
-    set, CVaR95 of portfolio loss within it (Rockafellar-Uryasev linearisation)."""
+    set, CVaR95 of portfolio loss within it (Rockafellar-Uryasev linearisation).
+
+    With `return_info`, also returns the solver status: when the time limit is reached the best
+    plan found so far is returned and `cut_short` is True, never silently.
+    """
     k, s = profits.shape
     n_lots = int(cands["lot"].max()) + 1
     width = k + 1 + s  # x (binary), eta (free), u (>= 0)
@@ -466,9 +496,18 @@ def optimise(
         ),
         options={"time_limit": time_limit, "mip_rel_gap": 0.005},
     )
-    if result.x is None:
-        return []
-    return [int(i) for i in np.flatnonzero(result.x[:k] > 0.5)]
+    picks = [] if result.x is None else [int(i) for i in np.flatnonzero(result.x[:k] > 0.5)]
+    if not return_info:
+        return picks
+    info = {
+        "status": {0: "optimal", 1: "time limit reached: best plan found so far"}.get(
+            result.status, str(result.message)
+        ),
+        "cut_short": result.status == 1,
+        "mip_gap": None if getattr(result, "mip_gap", None) is None else float(result.mip_gap),
+        "time_limit_seconds": time_limit,
+    }
+    return picks, info
 
 
 def _fill(order, cands: pd.DataFrame, budget: float) -> list[int]:

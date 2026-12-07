@@ -10,16 +10,16 @@
       "policies": {
         "last_year_growth": {
           "cumulative_profit": 0.0,
-          "units_held": 14433.0,
-          "units_released": 29.0,
+          "units_held": 14427.0,
+          "units_released": 35.0,
           "units_unsold": 0.0,
           "capital_committed": 60567430.0,
           "releases_due_next_2_weeks": 0
         },
         "mean_forecast": {
           "cumulative_profit": 0.0,
-          "units_held": 14132.0,
-          "units_released": 29.0,
+          "units_held": 14126.0,
+          "units_released": 35.0,
           "units_unsold": 0.0,
           "capital_committed": 60654580.0,
           "releases_due_next_2_weeks": 2
@@ -56,16 +56,16 @@
       "policies": {
         "last_year_growth": {
           "cumulative_profit": 0.0,
-          "units_held": 14433.0,
-          "units_released": 29.0,
+          "units_held": 14427.0,
+          "units_released": 35.0,
           "units_unsold": 0.0,
           "capital_committed": 60567430.0,
           "releases_due_next_2_weeks": 2
         },
         "mean_forecast": {
           "cumulative_profit": 0.0,
-          "units_held": 14068.0,
-          "units_released": 93.0,
+          "units_held": 14057.0,
+          "units_released": 104.0,
           "units_unsold": 0.0,
           "capital_committed": 60654580.0,
           "releases_due_next_2_weeks": 2
@@ -88,8 +88,8 @@
         },
         "milp_cvar": {
           "cumulative_profit": 0.0,
-          "units_held": 21576.0,
-          "units_released": 5.0,
+          "units_held": 21573.0,
+          "units_released": 8.0,
           "units_unsold": 0.0,
           "capital_committed": 60672206.0,
           "releases_due_next_2_weeks": 16
@@ -102,16 +102,16 @@
       "policies": {
         "last_year_growth": {
           "cumulative_profit": 0.0,
-          "units_held": 14433.0,
-          "units_released": 29.0,
+          "units_held": 14427.0,
+          "units_released": 35.0,
           "units_unsold": 0.0,
           "capital_committed": 60567430.0,
           "releases_due_next_2_weeks": 3
         },
         "mean_forecast": {
           "cumulative_profit": 0.0,
-          "units_held": 13988.0,
-          "units_released": 173.0,
+          "units_held": 14007.0,
+          "units_released": 154.0,
           "units_unsold": 0.0,
           "capital_committed": 60654580.0,
           "releases_due_next_2_weeks": 1
@@ -126,16 +126,16 @@
         },
         "newsvendor": {
           "cumulative_profit": 0.0,
-          "units_held": 14370.0,
-          "units_released": 568.0,
+          "units_held": 14427.0,
+          "units_released": 511.0,
           "units_unsold": 0.0,
           "capital_committed": 60660110.0,
           "releases_due_next_2_weeks": 3
         },
         "milp_cvar": {
           "cumulative_profit": 0.0,
-          "units_held": 21576.0,
-          "units_released": 5.0,
+          "units_held": 21573.0,
+          "units_released": 8.0,
           "units_unsold": 0.0,
           "capital_committed": 60672206.0,
           "releases_due_next_2_weeks": 17
@@ -148,16 +148,16 @@
       "policies": {
         "last_year_growth": {
           "cumulative_profit": 0.0,
-          "units_held": 14228.0,
-          "units_released": 234.0,
+          "units_held": 14189.0,
+          "units_released": 273.0,
           "units_unsold": 0.0,
           "capital_committed": 60567430.0,
           "releases_due_next_2_weeks": 2
         },
         "mean_forecast": {
           "cumulative_profit": 0.0,
-          "units_held": 13908.0,
-          "units_released": 253.0,
+          "units_held": 13926.0,
+          "units_released": 235.0,
           "units_unsold": 0.0,
           "capital_committed": 60654580.0,
           "releases_due_next_2_weeks": 0
@@ -172,16 +172,16 @@
         },
         "newsvendor": {
           "cumulative_profit": 0.0,
-          "units_held": 13832.0,
-          "units_released": 1106.0,
+          "units_held": 13915.0,
+          "units_released": 1023.0,
           "units_unsold": 0.0,
           "capital_committed": 60660110.0,
           "releases_due_next_2_weeks": 3
         },
         "milp_cvar": {
           "cumulative_profit": 0.0,
-          "units_held": 21576.0,
-          "units_released": 5.0,
+          "units_held": 21573.0,
+          "units_released": 8.0,
           "units_unsold": 0.0,
           "capital_committed": 60672206.0,
           "releases_due_next_2_weeks": 19
@@ -194,22 +194,22 @@
       "policies": {
         "last_year_growth": {
           "cumulative_profit": 0.0,
-          "units_held": 14013.0,
-          "units_released": 449.0,
+          "units_held": 13982.0,
+          "units_released": 480.0,
           "units_unsold": 0.0,
           "capital_committed": 60567430.0,
           "releases_due_next_2_weeks": 2
         },
         "mean_forecast": {
           "cumulative_profit": 0.0,
-          "units_held": 13908.0,
-          "units_released": 253.0,
+          "units_held": 13926.0,
+          "units_released": 235.0,
           "units_unsold": 0.0,
           "capital_committed": 60654580.0,
           "releases_due_next_2_weeks": 2
         },
         "greedy": {
-          "cumulative_profit": 962667.3600000008,
+          "cumulative_profit": 954497.9100000007,
           "units_held": 16457.0,
           "units_released": 0.0,
           "units_unsold": 0.0,
@@ -218,16 +218,16 @@
         },
         "newsvendor": {
           "cumulative_profit": 0.0,
-          "units_held": 13832.0,
-          "units_released": 1106.0,
+          "units_held": 13915.0,
+          "units_released": 1023.0,
           "units_unsold": 0.0,
           "capital_committed": 60660110.0,
           "releases_due_next_2_weeks": 3
         },
         "milp_cvar": {
-          "cumulative_profit": 1007261.7000000007,
-          "units_held": 21029.0,
-          "units_released": 46.0,
+          "cumulative_profit": 999982.3600000006,
+          "units_held": 21035.0,
+          "units_released": 43.0,
           "units_unsold": 0.0,
           "capital_committed": 60672206.0,
           "releases_due_next_2_weeks": 20
@@ -239,23 +239,23 @@
       "events": [],
       "policies": {
         "last_year_growth": {
-          "cumulative_profit": 2251851.4399999995,
-          "units_held": 12848.0,
-          "units_released": 649.0,
-          "units_unsold": 13.0,
+          "cumulative_profit": 2243455.3599999994,
+          "units_held": 12816.0,
+          "units_released": 687.0,
+          "units_unsold": 12.0,
           "capital_committed": 60567430.0,
           "releases_due_next_2_weeks": 2
         },
         "mean_forecast": {
-          "cumulative_profit": 2251851.4399999995,
-          "units_held": 12943.0,
-          "units_released": 253.0,
-          "units_unsold": 13.0,
+          "cumulative_profit": 2243455.3599999994,
+          "units_held": 12967.0,
+          "units_released": 235.0,
+          "units_unsold": 12.0,
           "capital_committed": 60654580.0,
           "releases_due_next_2_weeks": 3
         },
         "greedy": {
-          "cumulative_profit": 4462687.100000004,
+          "cumulative_profit": 4485713.770000003,
           "units_held": 15106.0,
           "units_released": 0.0,
           "units_unsold": 0.0,
@@ -264,17 +264,17 @@
         },
         "newsvendor": {
           "cumulative_profit": 0.0,
-          "units_held": 13619.0,
-          "units_released": 1319.0,
+          "units_held": 13686.0,
+          "units_released": 1252.0,
           "units_unsold": 0.0,
           "capital_committed": 60660110.0,
           "releases_due_next_2_weeks": 2
         },
         "milp_cvar": {
-          "cumulative_profit": 5436324.190000003,
-          "units_held": 19664.0,
-          "units_released": 46.0,
-          "units_unsold": 1.0,
+          "cumulative_profit": 5459512.770000001,
+          "units_held": 19670.0,
+          "units_released": 43.0,
+          "units_unsold": 0.0,
           "capital_committed": 60672206.0,
           "releases_due_next_2_weeks": 21
         }
@@ -285,42 +285,42 @@
       "events": [],
       "policies": {
         "last_year_growth": {
-          "cumulative_profit": 2251851.4399999995,
-          "units_held": 12737.0,
-          "units_released": 760.0,
-          "units_unsold": 13.0,
+          "cumulative_profit": 2243455.3599999994,
+          "units_held": 12698.0,
+          "units_released": 805.0,
+          "units_unsold": 12.0,
           "capital_committed": 60567430.0,
           "releases_due_next_2_weeks": 3
         },
         "mean_forecast": {
-          "cumulative_profit": 3458025.999999999,
-          "units_held": 11846.0,
-          "units_released": 441.0,
-          "units_unsold": 19.0,
+          "cumulative_profit": 3258939.1999999997,
+          "units_held": 11875.0,
+          "units_released": 423.0,
+          "units_unsold": 30.0,
           "capital_committed": 60654580.0,
           "releases_due_next_2_weeks": 2
         },
         "greedy": {
-          "cumulative_profit": 6972556.520000005,
+          "cumulative_profit": 6980953.560000006,
           "units_held": 14231.0,
           "units_released": 0.0,
-          "units_unsold": 1.0,
+          "units_unsold": 0.0,
           "capital_committed": 49432152.0,
           "releases_due_next_2_weeks": 28
         },
         "newsvendor": {
           "cumulative_profit": 0.0,
-          "units_held": 13346.0,
-          "units_released": 1592.0,
+          "units_held": 13363.0,
+          "units_released": 1575.0,
           "units_unsold": 0.0,
           "capital_committed": 60660110.0,
           "releases_due_next_2_weeks": 3
         },
         "milp_cvar": {
-          "cumulative_profit": 7969100.950000005,
-          "units_held": 18878.0,
-          "units_released": 48.0,
-          "units_unsold": 1.0,
+          "cumulative_profit": 7975274.040000004,
+          "units_held": 18886.0,
+          "units_released": 43.0,
+          "units_unsold": 0.0,
           "capital_committed": 60672206.0,
           "releases_due_next_2_weeks": 24
         }
@@ -331,42 +331,42 @@
       "events": [],
       "policies": {
         "last_year_growth": {
-          "cumulative_profit": 2167157.5999999996,
-          "units_held": 12441.0,
-          "units_released": 986.0,
+          "cumulative_profit": 2155178.159999999,
+          "units_held": 12394.0,
+          "units_released": 1039.0,
           "units_unsold": 26.0,
           "capital_committed": 60567430.0,
           "releases_due_next_2_weeks": 4
         },
         "mean_forecast": {
-          "cumulative_profit": 6628278.319999999,
-          "units_held": 10587.0,
-          "units_released": 576.0,
-          "units_unsold": 30.0,
+          "cumulative_profit": 6753439.199999999,
+          "units_held": 10565.0,
+          "units_released": 579.0,
+          "units_unsold": 37.0,
           "capital_committed": 60654580.0,
           "releases_due_next_2_weeks": 2
         },
         "greedy": {
-          "cumulative_profit": 11550421.830000008,
+          "cumulative_profit": 11594814.600000007,
           "units_held": 12866.0,
           "units_released": 0.0,
-          "units_unsold": 1.0,
+          "units_unsold": 0.0,
           "capital_committed": 49432152.0,
           "releases_due_next_2_weeks": 28
         },
         "newsvendor": {
-          "cumulative_profit": 6034032.49,
-          "units_held": 11396.0,
-          "units_released": 1758.0,
-          "units_unsold": 53.0,
+          "cumulative_profit": 6275093.610000001,
+          "units_held": 11336.0,
+          "units_released": 1761.0,
+          "units_unsold": 61.0,
           "capital_committed": 60660110.0,
           "releases_due_next_2_weeks": 4
         },
         "milp_cvar": {
-          "cumulative_profit": 15651018.770000007,
-          "units_held": 16384.0,
-          "units_released": 70.0,
-          "units_unsold": 7.0,
+          "cumulative_profit": 15772443.270000005,
+          "units_held": 16396.0,
+          "units_released": 55.0,
+          "units_unsold": 5.0,
           "capital_committed": 60672206.0,
           "releases_due_next_2_weeks": 27
         }
@@ -377,42 +377,42 @@
       "events": [],
       "policies": {
         "last_year_growth": {
-          "cumulative_profit": 3738965.92,
-          "units_held": 10484.0,
-          "units_released": 1293.0,
-          "units_unsold": 70.0,
+          "cumulative_profit": 3834449.7600000002,
+          "units_held": 10473.0,
+          "units_released": 1343.0,
+          "units_unsold": 64.0,
           "capital_committed": 60567430.0,
           "releases_due_next_2_weeks": 3
         },
         "mean_forecast": {
-          "cumulative_profit": 9575883.68,
-          "units_held": 9352.0,
-          "units_released": 638.0,
-          "units_unsold": 40.0,
+          "cumulative_profit": 9801562.959999999,
+          "units_held": 9340.0,
+          "units_released": 632.0,
+          "units_unsold": 43.0,
           "capital_committed": 60654580.0,
           "releases_due_next_2_weeks": 4
         },
         "greedy": {
-          "cumulative_profit": 15860843.780000014,
+          "cumulative_profit": 15935767.23000001,
           "units_held": 11584.0,
           "units_released": 1.0,
-          "units_unsold": 1.0,
+          "units_unsold": 0.0,
           "capital_committed": 49432152.0,
           "releases_due_next_2_weeks": 31
         },
         "newsvendor": {
-          "cumulative_profit": 11447509.500000004,
-          "units_held": 9729.0,
-          "units_released": 1758.0,
-          "units_unsold": 92.0,
+          "cumulative_profit": 11972759.970000004,
+          "units_held": 9643.0,
+          "units_released": 1761.0,
+          "units_unsold": 97.0,
           "capital_committed": 60660110.0,
           "releases_due_next_2_weeks": 5
         },
         "milp_cvar": {
-          "cumulative_profit": 21037464.810000006,
-          "units_held": 14801.0,
-          "units_released": 71.0,
-          "units_unsold": 7.0,
+          "cumulative_profit": 21217852.53000001,
+          "units_held": 14813.0,
+          "units_released": 56.0,
+          "units_unsold": 5.0,
           "capital_committed": 60672206.0,
           "releases_due_next_2_weeks": 31
         }
@@ -429,42 +429,42 @@
       ],
       "policies": {
         "last_year_growth": {
-          "cumulative_profit": 5853871.040000001,
-          "units_held": 9095.0,
-          "units_released": 1805.0,
-          "units_unsold": 77.0,
+          "cumulative_profit": 5939440.08,
+          "units_held": 9087.0,
+          "units_released": 1844.0,
+          "units_unsold": 70.0,
           "capital_committed": 60567430.0,
           "releases_due_next_2_weeks": 3
         },
         "mean_forecast": {
-          "cumulative_profit": 9575883.68,
-          "units_held": 9319.0,
-          "units_released": 671.0,
-          "units_unsold": 40.0,
+          "cumulative_profit": 9801562.959999999,
+          "units_held": 9302.0,
+          "units_released": 670.0,
+          "units_unsold": 43.0,
           "capital_committed": 60654580.0,
           "releases_due_next_2_weeks": 5
         },
         "greedy": {
-          "cumulative_profit": 19441518.090000015,
+          "cumulative_profit": 19552172.23000001,
           "units_held": 10464.0,
           "units_released": 1.0,
-          "units_unsold": 1.0,
+          "units_unsold": 0.0,
           "capital_committed": 49432152.0,
           "releases_due_next_2_weeks": 34
         },
         "newsvendor": {
-          "cumulative_profit": 11857976.610000005,
-          "units_held": 9221.0,
-          "units_released": 2056.0,
-          "units_unsold": 92.0,
+          "cumulative_profit": 12399195.260000004,
+          "units_held": 9152.0,
+          "units_released": 2042.0,
+          "units_unsold": 97.0,
           "capital_committed": 60660110.0,
           "releases_due_next_2_weeks": 7
         },
         "milp_cvar": {
-          "cumulative_profit": 25246270.78000001,
-          "units_held": 13310.0,
-          "units_released": 101.0,
-          "units_unsold": 7.0,
+          "cumulative_profit": 25465710.250000015,
+          "units_held": 13324.0,
+          "units_released": 82.0,
+          "units_unsold": 5.0,
           "capital_committed": 60672206.0,
           "releases_due_next_2_weeks": 34
         }
@@ -481,42 +481,42 @@
       ],
       "policies": {
         "last_year_growth": {
-          "cumulative_profit": 7729167.200000001,
-          "units_held": 8272.0,
-          "units_released": 1890.0,
-          "units_unsold": 100.0,
+          "cumulative_profit": 7719206.720000001,
+          "units_held": 8271.0,
+          "units_released": 1929.0,
+          "units_unsold": 99.0,
           "capital_committed": 60567430.0,
           "releases_due_next_2_weeks": 2
         },
         "mean_forecast": {
-          "cumulative_profit": 9575883.68,
-          "units_held": 9056.0,
-          "units_released": 934.0,
-          "units_unsold": 40.0,
+          "cumulative_profit": 9801562.959999999,
+          "units_held": 9022.0,
+          "units_released": 950.0,
+          "units_unsold": 43.0,
           "capital_committed": 60654580.0,
           "releases_due_next_2_weeks": 2
         },
         "greedy": {
-          "cumulative_profit": 22742734.200000018,
+          "cumulative_profit": 22818791.48000002,
           "units_held": 9400.0,
           "units_released": 1.0,
-          "units_unsold": 1.0,
+          "units_unsold": 0.0,
           "capital_committed": 49432152.0,
           "releases_due_next_2_weeks": 29
         },
         "newsvendor": {
-          "cumulative_profit": 14887583.740000006,
-          "units_held": 8012.0,
-          "units_released": 2344.0,
-          "units_unsold": 119.0,
+          "cumulative_profit": 15323707.610000007,
+          "units_held": 7936.0,
+          "units_released": 2353.0,
+          "units_unsold": 126.0,
           "capital_committed": 60660110.0,
           "releases_due_next_2_weeks": 4
         },
         "milp_cvar": {
-          "cumulative_profit": 29266670.22000001,
-          "units_held": 11873.0,
-          "units_released": 111.0,
-          "units_unsold": 13.0,
+          "cumulative_profit": 29473231.920000017,
+          "units_held": 11877.0,
+          "units_released": 92.0,
+          "units_unsold": 9.0,
           "capital_committed": 60672206.0,
           "releases_due_next_2_weeks": 29
         }
@@ -533,42 +533,42 @@
       ],
       "policies": {
         "last_year_growth": {
-          "cumulative_profit": 10141462.8,
-          "units_held": 7028.0,
-          "units_released": 2251.0,
-          "units_unsold": 125.0,
+          "cumulative_profit": 10081185.200000003,
+          "units_held": 7037.0,
+          "units_released": 2287.0,
+          "units_unsold": 122.0,
           "capital_committed": 60567430.0,
           "releases_due_next_2_weeks": 0
         },
         "mean_forecast": {
-          "cumulative_profit": 10706796.64,
-          "units_held": 7126.0,
-          "units_released": 1043.0,
+          "cumulative_profit": 10839358.879999999,
+          "units_held": 7103.0,
+          "units_released": 1048.0,
           "units_unsold": 80.0,
           "capital_committed": 60654580.0,
           "releases_due_next_2_weeks": 0
         },
         "greedy": {
-          "cumulative_profit": 26468078.78000002,
+          "cumulative_profit": 26492850.820000023,
           "units_held": 8197.0,
           "units_released": 1.0,
-          "units_unsold": 1.0,
+          "units_unsold": 0.0,
           "capital_committed": 49432152.0,
           "releases_due_next_2_weeks": 24
         },
         "newsvendor": {
-          "cumulative_profit": 18277822.330000006,
-          "units_held": 6349.0,
-          "units_released": 3034.0,
-          "units_unsold": 173.0,
+          "cumulative_profit": 18936831.900000006,
+          "units_held": 6319.0,
+          "units_released": 3047.0,
+          "units_unsold": 147.0,
           "capital_committed": 60660110.0,
           "releases_due_next_2_weeks": 0
         },
         "milp_cvar": {
-          "cumulative_profit": 33771446.35000001,
-          "units_held": 10530.0,
-          "units_released": 146.0,
-          "units_unsold": 14.0,
+          "cumulative_profit": 33930690.31000002,
+          "units_held": 10541.0,
+          "units_released": 120.0,
+          "units_unsold": 9.0,
           "capital_committed": 60672206.0,
           "releases_due_next_2_weeks": 24
         }
@@ -579,42 +579,42 @@
       "events": [],
       "policies": {
         "last_year_growth": {
-          "cumulative_profit": 8275230.440000001,
-          "units_held": 6099.0,
-          "units_released": 2251.0,
-          "units_unsold": 160.0,
+          "cumulative_profit": 8236522.760000002,
+          "units_held": 6116.0,
+          "units_released": 2287.0,
+          "units_unsold": 154.0,
           "capital_committed": 60567430.0,
           "releases_due_next_2_weeks": 0
         },
         "mean_forecast": {
-          "cumulative_profit": 12857493.920000002,
-          "units_held": 6281.0,
-          "units_released": 1043.0,
-          "units_unsold": 92.0,
+          "cumulative_profit": 12878233.839999998,
+          "units_held": 6279.0,
+          "units_released": 1048.0,
+          "units_unsold": 88.0,
           "capital_committed": 60654580.0,
           "releases_due_next_2_weeks": 0
         },
         "greedy": {
-          "cumulative_profit": 30512483.39000003,
+          "cumulative_profit": 30546779.470000025,
           "units_held": 6573.0,
           "units_released": 1.0,
-          "units_unsold": 1.0,
+          "units_unsold": 0.0,
           "capital_committed": 49432152.0,
           "releases_due_next_2_weeks": 12
         },
         "newsvendor": {
-          "cumulative_profit": 21434760.040000003,
-          "units_held": 5535.0,
-          "units_released": 3034.0,
-          "units_unsold": 183.0,
+          "cumulative_profit": 21915800.31000001,
+          "units_held": 5525.0,
+          "units_released": 3047.0,
+          "units_unsold": 157.0,
           "capital_committed": 60660110.0,
           "releases_due_next_2_weeks": 0
         },
         "milp_cvar": {
-          "cumulative_profit": 38734394.40000002,
-          "units_held": 8897.0,
-          "units_released": 148.0,
-          "units_unsold": 16.0,
+          "cumulative_profit": 38911137.73000002,
+          "units_held": 8910.0,
+          "units_released": 122.0,
+          "units_unsold": 10.0,
           "capital_committed": 60672206.0,
           "releases_due_next_2_weeks": 12
         }
@@ -625,42 +625,42 @@
       "events": [],
       "policies": {
         "last_year_growth": {
-          "cumulative_profit": 9370771.88,
-          "units_held": 4432.0,
-          "units_released": 2251.0,
-          "units_unsold": 190.0,
+          "cumulative_profit": 9230683.160000004,
+          "units_held": 4446.0,
+          "units_released": 2287.0,
+          "units_unsold": 193.0,
           "capital_committed": 60567430.0,
           "releases_due_next_2_weeks": 0
         },
         "mean_forecast": {
-          "cumulative_profit": 13163443.04,
-          "units_held": 5391.0,
-          "units_released": 1043.0,
-          "units_unsold": 108.0,
+          "cumulative_profit": 13098343.919999998,
+          "units_held": 5380.0,
+          "units_released": 1048.0,
+          "units_unsold": 112.0,
           "capital_committed": 60654580.0,
           "releases_due_next_2_weeks": 0
         },
         "greedy": {
-          "cumulative_profit": 34445410.48000003,
+          "cumulative_profit": 34460672.44000003,
           "units_held": 5033.0,
           "units_released": 1.0,
-          "units_unsold": 1.0,
+          "units_unsold": 0.0,
           "capital_committed": 49432152.0,
           "releases_due_next_2_weeks": 0
         },
         "newsvendor": {
-          "cumulative_profit": 22057220.320000004,
-          "units_held": 5220.0,
-          "units_released": 3034.0,
-          "units_unsold": 183.0,
+          "cumulative_profit": 22537012.750000015,
+          "units_held": 5210.0,
+          "units_released": 3047.0,
+          "units_unsold": 157.0,
           "capital_committed": 60660110.0,
           "releases_due_next_2_weeks": 0
         },
         "milp_cvar": {
-          "cumulative_profit": 42697869.810000025,
-          "units_held": 7283.0,
-          "units_released": 155.0,
-          "units_unsold": 16.0,
+          "cumulative_profit": 42855579.02000002,
+          "units_held": 7285.0,
+          "units_released": 140.0,
+          "units_unsold": 10.0,
           "capital_committed": 60672206.0,
           "releases_due_next_2_weeks": 0
         }
@@ -671,42 +671,42 @@
       "events": [],
       "policies": {
         "last_year_growth": {
-          "cumulative_profit": 10412382.360000001,
-          "units_held": 2802.0,
-          "units_released": 2251.0,
-          "units_unsold": 210.0,
+          "cumulative_profit": 10289003.160000004,
+          "units_held": 2805.0,
+          "units_released": 2287.0,
+          "units_unsold": 214.0,
           "capital_committed": 60567430.0,
           "releases_due_next_2_weeks": 0
         },
         "mean_forecast": {
-          "cumulative_profit": 13267527.2,
-          "units_held": 4941.0,
-          "units_released": 1043.0,
+          "cumulative_profit": 13220735.04,
+          "units_held": 4935.0,
+          "units_released": 1048.0,
           "units_unsold": 119.0,
           "capital_committed": 60654580.0,
           "releases_due_next_2_weeks": 0
         },
         "greedy": {
-          "cumulative_profit": 39193906.42000003,
+          "cumulative_profit": 39195676.98000004,
           "units_held": 3479.0,
           "units_released": 1.0,
-          "units_unsold": 1.0,
+          "units_unsold": 0.0,
           "capital_committed": 49432152.0,
           "releases_due_next_2_weeks": 0
         },
         "newsvendor": {
-          "cumulative_profit": 24292692.120000005,
-          "units_held": 4167.0,
-          "units_released": 3034.0,
-          "units_unsold": 196.0,
+          "cumulative_profit": 24812646.470000014,
+          "units_held": 4140.0,
+          "units_released": 3047.0,
+          "units_unsold": 169.0,
           "capital_committed": 60660110.0,
           "releases_due_next_2_weeks": 0
         },
         "milp_cvar": {
-          "cumulative_profit": 48481381.19000003,
-          "units_held": 4905.0,
-          "units_released": 155.0,
-          "units_unsold": 16.0,
+          "cumulative_profit": 48638233.32000002,
+          "units_held": 4894.0,
+          "units_released": 140.0,
+          "units_unsold": 12.0,
           "capital_committed": 60672206.0,
           "releases_due_next_2_weeks": 0
         }
@@ -723,42 +723,42 @@
       ],
       "policies": {
         "last_year_growth": {
-          "cumulative_profit": 11706974.120000003,
-          "units_held": 1851.0,
-          "units_released": 2251.0,
-          "units_unsold": 227.0,
+          "cumulative_profit": 11562160.280000005,
+          "units_held": 1854.0,
+          "units_released": 2287.0,
+          "units_unsold": 233.0,
           "capital_committed": 60567430.0,
           "releases_due_next_2_weeks": 0
         },
         "mean_forecast": {
-          "cumulative_profit": 15402663.64,
-          "units_held": 2033.0,
-          "units_released": 1043.0,
-          "units_unsold": 156.0,
+          "cumulative_profit": 15341944.8,
+          "units_held": 2044.0,
+          "units_released": 1048.0,
+          "units_unsold": 155.0,
           "capital_committed": 60654580.0,
           "releases_due_next_2_weeks": 0
         },
         "greedy": {
-          "cumulative_profit": 44557616.19000004,
+          "cumulative_profit": 44453014.21000004,
           "units_held": 1673.0,
           "units_released": 1.0,
-          "units_unsold": 1.0,
+          "units_unsold": 0.0,
           "capital_committed": 49432152.0,
           "releases_due_next_2_weeks": 0
         },
         "newsvendor": {
-          "cumulative_profit": 27250457.03000001,
-          "units_held": 2635.0,
-          "units_released": 3034.0,
-          "units_unsold": 220.0,
+          "cumulative_profit": 27834856.350000013,
+          "units_held": 2631.0,
+          "units_released": 3047.0,
+          "units_unsold": 174.0,
           "capital_committed": 60660110.0,
           "releases_due_next_2_weeks": 0
         },
         "milp_cvar": {
-          "cumulative_profit": 54221375.60000003,
-          "units_held": 2821.0,
-          "units_released": 155.0,
-          "units_unsold": 16.0,
+          "cumulative_profit": 54266879.67000004,
+          "units_held": 2810.0,
+          "units_released": 140.0,
+          "units_unsold": 13.0,
           "capital_committed": 60672206.0,
           "releases_due_next_2_weeks": 0
         }
@@ -769,42 +769,42 @@
       "events": [],
       "policies": {
         "last_year_growth": {
-          "cumulative_profit": 14991270.76,
+          "cumulative_profit": 14919869.320000006,
           "units_held": 0.0,
-          "units_released": 2251.0,
-          "units_unsold": 255.0,
+          "units_released": 2287.0,
+          "units_unsold": 259.0,
           "capital_committed": 60567430.0,
           "releases_due_next_2_weeks": 0
         },
         "mean_forecast": {
-          "cumulative_profit": 17203297.72,
+          "cumulative_profit": 17148014.56,
           "units_held": 0.0,
-          "units_released": 1043.0,
+          "units_released": 1048.0,
           "units_unsold": 162.0,
           "capital_committed": 60654580.0,
           "releases_due_next_2_weeks": 0
         },
         "greedy": {
-          "cumulative_profit": 50452182.32000005,
+          "cumulative_profit": 50358207.47000004,
           "units_held": 0.0,
           "units_released": 1.0,
-          "units_unsold": 1.0,
+          "units_unsold": 0.0,
           "capital_committed": 49432152.0,
           "releases_due_next_2_weeks": 0
         },
         "newsvendor": {
-          "cumulative_profit": 33486555.42000001,
+          "cumulative_profit": 34323190.83000003,
           "units_held": 0.0,
-          "units_released": 3034.0,
-          "units_unsold": 307.0,
+          "units_released": 3047.0,
+          "units_unsold": 238.0,
           "capital_committed": 60660110.0,
           "releases_due_next_2_weeks": 0
         },
         "milp_cvar": {
-          "cumulative_profit": 61683078.45000003,
+          "cumulative_profit": 61740795.890000045,
           "units_held": 0.0,
-          "units_released": 155.0,
-          "units_unsold": 17.0,
+          "units_released": 140.0,
+          "units_unsold": 14.0,
           "capital_committed": 60672206.0,
           "releases_due_next_2_weeks": 0
         }
@@ -815,42 +815,42 @@
       "events": [],
       "policies": {
         "last_year_growth": {
-          "cumulative_profit": 14991270.76,
+          "cumulative_profit": 14919869.320000006,
           "units_held": 0.0,
-          "units_released": 2251.0,
-          "units_unsold": 255.0,
+          "units_released": 2287.0,
+          "units_unsold": 259.0,
           "capital_committed": 60567430.0,
           "releases_due_next_2_weeks": 0
         },
         "mean_forecast": {
-          "cumulative_profit": 17203297.72,
+          "cumulative_profit": 17148014.56,
           "units_held": 0.0,
-          "units_released": 1043.0,
+          "units_released": 1048.0,
           "units_unsold": 162.0,
           "capital_committed": 60654580.0,
           "releases_due_next_2_weeks": 0
         },
         "greedy": {
-          "cumulative_profit": 50452182.32000005,
+          "cumulative_profit": 50358207.47000004,
           "units_held": 0.0,
           "units_released": 1.0,
-          "units_unsold": 1.0,
+          "units_unsold": 0.0,
           "capital_committed": 49432152.0,
           "releases_due_next_2_weeks": 0
         },
         "newsvendor": {
-          "cumulative_profit": 33486555.42000001,
+          "cumulative_profit": 34323190.83000003,
           "units_held": 0.0,
-          "units_released": 3034.0,
-          "units_unsold": 307.0,
+          "units_released": 3047.0,
+          "units_unsold": 238.0,
           "capital_committed": 60660110.0,
           "releases_due_next_2_weeks": 0
         },
         "milp_cvar": {
-          "cumulative_profit": 61683078.45000003,
+          "cumulative_profit": 61740795.890000045,
           "units_held": 0.0,
-          "units_released": 155.0,
-          "units_unsold": 17.0,
+          "units_released": 140.0,
+          "units_unsold": 14.0,
           "capital_committed": 60672206.0,
           "releases_due_next_2_weeks": 0
         }

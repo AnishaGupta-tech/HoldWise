@@ -1,0 +1,252 @@
+{
+  "upload_broken_readiness": {
+    "table": "bookings",
+    "rows": 40060,
+    "verdict": "cannot recommend",
+    "reasons": [
+      "required column missing: travel_date"
+    ],
+    "missing_required": [
+      "travel_date"
+    ],
+    "missing_optional": [
+      "origin",
+      "cost_price",
+      "cancel_deadline",
+      "lot_id"
+    ],
+    "switched_off": [
+      "origin",
+      "cost_price",
+      "cancel_deadline",
+      "lot_id"
+    ],
+    "unexpected_columns": [],
+    "errors": []
+  },
+  "upload_resort_hotel": {
+    "readiness": {
+      "table": "bookings",
+      "rows": 40060,
+      "verdict": "ready",
+      "reasons": [],
+      "missing_required": [],
+      "missing_optional": [
+        "origin",
+        "cost_price",
+        "cancel_deadline",
+        "lot_id"
+      ],
+      "switched_off": [
+        "origin",
+        "cost_price",
+        "cancel_deadline",
+        "lot_id"
+      ],
+      "unexpected_columns": [],
+      "errors": []
+    },
+    "selection": {
+      "chosen": "lightgbm",
+      "champion": "lightgbm",
+      "best_eligible": "lightgbm",
+      "best_ignoring_coverage_guard": "lightgbm",
+      "coverage_guard": "applied: only models with p10-p90 coverage in range could win",
+      "scores": {
+        "seasonal_naive": {
+          "pinball": 1.3427601314348305,
+          "wape": 0.2581617490978561,
+          "coverage_p10_p90": 0.8362541073384447
+        },
+        "pickup": {
+          "pinball": 0.8849591091639283,
+          "wape": 0.1825408618127786,
+          "coverage_p10_p90": 0.8863088718510406
+        },
+        "ets": {
+          "pinball": 2.017586976433116,
+          "wape": 0.33523675291172444,
+          "coverage_p10_p90": 0.9869660460021906
+        },
+        "lightgbm": {
+          "pinball": 0.7020444990672456,
+          "wape": 0.1369350527681638,
+          "coverage_p10_p90": 0.7892661555312158
+        },
+        "lightgbm_cqr": {
+          "pinball": 0.7173212015728286,
+          "wape": 0.13650341622388046,
+          "coverage_p10_p90": 0.80065717415115
+        },
+        "lightgbm_cqr_horizon": {
+          "pinball": 0.717125080509242,
+          "wape": 0.1365201162174492,
+          "coverage_p10_p90": 0.8001095290251917
+        },
+        "catboost": {
+          "pinball": 0.7584526443092445,
+          "wape": 0.1496893193566528,
+          "coverage_p10_p90": 0.6798466593647317
+        },
+        "catboost_cqr": {
+          "pinball": 0.7585747080791908,
+          "wape": 0.14980987866027534,
+          "coverage_p10_p90": 0.7916757940854326
+        },
+        "chronos2": {
+          "pinball": 1.0521449024578116,
+          "wape": 0.21636829416544365,
+          "coverage_p10_p90": 0.8610076670317635
+        }
+      },
+      "folds_scored": [
+        "2016-08-01",
+        "2016-09-01",
+        "2016-10-01",
+        "2016-11-01",
+        "2016-12-01",
+        "2017-01-01",
+        "2017-02-01",
+        "2017-03-01",
+        "2017-04-01",
+        "2017-05-01",
+        "2017-06-01"
+      ]
+    }
+  },
+  "holdout_hotel_city_to_resort": {
+    "chosen": "chronos2",
+    "champion": "chronos2",
+    "best_eligible": "chronos2",
+    "best_ignoring_coverage_guard": "chronos2",
+    "coverage_guard": "applied: only models with p10-p90 coverage in range could win",
+    "scores": {
+      "seasonal_naive": {
+        "pinball": 8.364497991967871,
+        "wape": 0.15064529426686962,
+        "coverage_p10_p90": 0.6831325301204819
+      },
+      "pickup": {
+        "pinball": 6.51179518072289,
+        "wape": 0.13770373541349568,
+        "coverage_p10_p90": 0.8228915662650602
+      },
+      "ets": {
+        "pinball": 14.193256488587243,
+        "wape": 0.23162996327435528,
+        "coverage_p10_p90": 0.980722891566265
+      },
+      "lightgbm": {
+        "pinball": 12.353037950688893,
+        "wape": 0.21653349271672478,
+        "coverage_p10_p90": 0.24096385542168675
+      },
+      "lightgbm_cqr": {
+        "pinball": 11.838016010383724,
+        "wape": 0.21575693418355238,
+        "coverage_p10_p90": 0.3337349397590361
+      },
+      "lightgbm_cqr_horizon": {
+        "pinball": 11.686717163910888,
+        "wape": 0.2158258499631351,
+        "coverage_p10_p90": 0.3421686746987952
+      },
+      "catboost": {
+        "pinball": 12.48359467714293,
+        "wape": 0.21654596005073723,
+        "coverage_p10_p90": 0.2433734939759036
+      },
+      "catboost_cqr": {
+        "pinball": 9.968576287044945,
+        "wape": 0.2187444463457746,
+        "coverage_p10_p90": 0.5337349397590362
+      },
+      "chronos2": {
+        "pinball": 5.010536736178111,
+        "wape": 0.10683964908818555,
+        "coverage_p10_p90": 0.8
+      }
+    },
+    "folds_scored": [
+      "2016-09-01",
+      "2016-10-01",
+      "2016-11-01",
+      "2016-12-01",
+      "2017-01-01",
+      "2017-02-01",
+      "2017-03-01",
+      "2017-04-01",
+      "2017-05-01",
+      "2017-06-01"
+    ]
+  },
+  "synthetic_unseen42": {
+    "chosen": "lightgbm_cqr",
+    "champion": "lightgbm_cqr",
+    "best_eligible": "lightgbm_cqr_horizon",
+    "best_ignoring_coverage_guard": "lightgbm_cqr_horizon",
+    "coverage_guard": "applied: only models with p10-p90 coverage in range could win",
+    "scores": {
+      "seasonal_naive": {
+        "pinball": 4.7474646095695,
+        "wape": 0.2772644854480878,
+        "coverage_p10_p90": 0.802758545494194
+      },
+      "pickup": {
+        "pinball": 1.9942061458503697,
+        "wape": 0.1156222088796088,
+        "coverage_p10_p90": 0.7733195224336259
+      },
+      "ets": {
+        "pinball": 4.178530852343622,
+        "wape": 0.241495027397881,
+        "coverage_p10_p90": 0.8554216867469879
+      },
+      "lightgbm": {
+        "pinball": 1.5277738789164919,
+        "wape": 0.08826344828255264,
+        "coverage_p10_p90": 0.7437169492449436
+      },
+      "lightgbm_cqr": {
+        "pinball": 1.524067370338219,
+        "wape": 0.088243739421296,
+        "coverage_p10_p90": 0.8040124298097366
+      },
+      "lightgbm_cqr_horizon": {
+        "pinball": 1.5240442736696729,
+        "wape": 0.08824376402794333,
+        "coverage_p10_p90": 0.8035762961347653
+      },
+      "catboost": {
+        "pinball": 1.5587291617064207,
+        "wape": 0.09059857513083457,
+        "coverage_p10_p90": 0.7803521779425394
+      },
+      "catboost_cqr": {
+        "pinball": 1.5650911286146867,
+        "wape": 0.09061580139624276,
+        "coverage_p10_p90": 0.801341111050537
+      },
+      "chronos2": {
+        "pinball": 3.5277551230244977,
+        "wape": 0.2134527070787142,
+        "coverage_p10_p90": 0.7944174889603663
+      }
+    },
+    "folds_scored": [
+      "2025-09-01",
+      "2025-10-01",
+      "2025-11-01",
+      "2025-12-01",
+      "2026-01-01",
+      "2026-02-01",
+      "2026-03-01",
+      "2026-04-01",
+      "2026-05-01",
+      "2026-06-01",
+      "2026-07-01",
+      "2026-08-01",
+      "2026-09-01"
+    ]
+  }
+}

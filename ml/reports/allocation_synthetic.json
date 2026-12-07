@@ -1,16 +1,16 @@
 {
   "task": "allocation_synthetic",
   "synthetic": true,
-  "deciding_metric": "expected incremental profit over free sale (INR) under the true demand process, per seed and planning date; CVaR95 loss reported against the limit",
+  "deciding_metric": "expected incremental profit over free sale (INR) under the true demand process, per world and planning date; CVaR95 loss reported against the limit",
   "unit_of_comparison": [
     "seed",
     "origin"
   ],
   "settings": {
-    "seeds": [
-      0,
-      1,
-      2
+    "worlds": [
+      "0",
+      "1",
+      "2"
     ],
     "origins": [
       "2025-10-06",
@@ -22,10 +22,124 @@
     "planning_scenarios": 200,
     "weeks": 13,
     "lead_min_days": 28,
-    "assumed": {
+    "planner_assumed": {
       "destination_week_factor_weight": 0.5,
       "lot_units_are_on_top_of_free_sale_capacity": true,
       "free_sale_cost_share_of_price": 0.88
+    },
+    "world_assumed": {
+      "destinations_and_peak_month": {
+        "DXB": 1,
+        "BKK": 12,
+        "SIN": 7,
+        "IST": 7
+      },
+      "hotels_per_destination": 3,
+      "hotel_base_rooms_per_night_range": [
+        15,
+        60
+      ],
+      "air_routes": [
+        "DEL-DXB",
+        "BOM-DXB",
+        "DEL-BKK",
+        "BOM-SIN",
+        "DEL-IST"
+      ],
+      "air_base_seats_per_day_range": [
+        60,
+        150
+      ],
+      "ref_price_inr": {
+        "hotel": {
+          "DXB": 9500,
+          "BKK": 5500,
+          "SIN": 12000,
+          "IST": 7000
+        },
+        "air": {
+          "DXB": 14000,
+          "BKK": 13000,
+          "SIN": 15000,
+          "IST": 26000
+        }
+      },
+      "capacity_over_base": 1.5,
+      "elasticity_range": {
+        "hotel": [
+          -1.8,
+          -0.8
+        ],
+        "air": [
+          -1.4,
+          -0.6
+        ]
+      },
+      "price_season_power": 0.5,
+      "price_noise_sd": 0.08,
+      "demand_gamma_shape": 25.0,
+      "destination_week_shock_sd": 0.1,
+      "india_holiday_uplift_within_2_days": 1.15,
+      "disruptions_per_destination_year": 1.0,
+      "disruption_multiplier_range": [
+        0.4,
+        0.8
+      ],
+      "disruption_days_range": [
+        7,
+        28
+      ],
+      "disruption_notice_days_range": [
+        0,
+        7
+      ],
+      "festivals_per_destination_year": 1.0,
+      "festival_multiplier_range": [
+        1.3,
+        1.6
+      ],
+      "festival_days": 7,
+      "festival_notice_days_range": [
+        120,
+        300
+      ],
+      "air_lead_time_scale_vs_hotel": 0.6,
+      "air_cancel_rate_scale_vs_hotel": 0.5,
+      "air_dow_flat": true,
+      "share_refundable": 0.85,
+      "nonrefundable_cancel_scale": 0.1,
+      "lead_time_tail_days_p99_p100": [
+        365,
+        540
+      ],
+      "agencies": 300,
+      "agency_zipf_a": 1.3,
+      "free_sale_cost_share_of_price": 0.88,
+      "terms": {
+        "releasable_allotment": {
+          "cost_share": 0.84,
+          "release_days_before": 21,
+          "refund_after_release": 0.0,
+          "pay_share_upfront": 0.2
+        },
+        "guaranteed_block": {
+          "cost_share": 0.78,
+          "release_days_before": null,
+          "refund_after_release": 0.0,
+          "pay_share_upfront": 1.0
+        },
+        "air_series": {
+          "cost_share": 0.82,
+          "release_days_before": 30,
+          "refund_after_release": 0.5,
+          "pay_share_upfront": 0.25
+        }
+      },
+      "cancellations_free_capacity": false,
+      "snapshot_weekday_and_horizon_days": [
+        "Monday",
+        180
+      ]
     }
   },
   "overall": {
@@ -37,8 +151,13 @@
       "unsold_share": 0.01725229779879445,
       "missed_share": 0.006368568326881981,
       "capital": 56939545.833333336,
+      "full_commitment": 227335033.33333334,
+      "return_on_upfront_capital": 0.3971748290182914,
+      "return_on_full_commitment": 0.09947852756848885,
       "actual_path_profit": 22378857.793333333,
-      "risk_limit_breaches": 0
+      "risk_limit_breaches": 0,
+      "risk_limit_binding_in_plan": 0,
+      "units": 6
     },
     "mean_forecast": {
       "mean": 17476120.274822224,
@@ -48,8 +167,13 @@
       "unsold_share": 0.01571039356754957,
       "missed_share": 0.0062716969943658295,
       "capital": 56924939.166666664,
+      "full_commitment": 227317556.66666666,
+      "return_on_upfront_capital": 0.3070028801199958,
+      "return_on_full_commitment": 0.07687976472687857,
       "actual_path_profit": 18126787.333333332,
-      "risk_limit_breaches": 0
+      "risk_limit_breaches": 0,
+      "risk_limit_binding_in_plan": 0,
+      "units": 6
     },
     "greedy": {
       "mean": 52569082.449588925,
@@ -59,8 +183,13 @@
       "unsold_share": 7.162445343507728e-05,
       "missed_share": 0.002432445175372639,
       "capital": 48828621.333333336,
+      "full_commitment": 187683778.33333334,
+      "return_on_upfront_capital": 1.0766038649897767,
+      "return_on_full_commitment": 0.28009390537856865,
       "actual_path_profit": 51729296.43000004,
-      "risk_limit_breaches": 0
+      "risk_limit_breaches": 0,
+      "risk_limit_binding_in_plan": 0,
+      "units": 6
     },
     "newsvendor": {
       "mean": 43353793.71230002,
@@ -70,8 +199,13 @@
       "unsold_share": 0.02485083193030979,
       "missed_share": 0.005976234969690203,
       "capital": 56987943.833333336,
+      "full_commitment": 228584848.33333334,
+      "return_on_upfront_capital": 0.7607537804678883,
+      "return_on_full_commitment": 0.18966171217560074,
       "actual_path_profit": 42645734.628333345,
-      "risk_limit_breaches": 0
+      "risk_limit_breaches": 0,
+      "risk_limit_binding_in_plan": 0,
+      "units": 6
     },
     "milp_cvar": {
       "mean": 68583790.91363892,
@@ -81,38 +215,43 @@
       "unsold_share": 0.003751722969896929,
       "missed_share": 0.0021691765917486,
       "capital": 56989520.0,
+      "full_commitment": 240571660.0,
+      "return_on_upfront_capital": 1.203445667091755,
+      "return_on_full_commitment": 0.2850867426098274,
       "actual_path_profit": 68042425.73500003,
-      "risk_limit_breaches": 0
+      "risk_limit_breaches": 0,
+      "risk_limit_binding_in_plan": 0,
+      "units": 6
     }
   },
   "planning_forecast_coverage": [
     {
-      "seed": 0,
+      "world": "0",
       "origin": "2025-10-06",
       "share_lot_nights_inside_p10_p90": 0.7692307692307693
     },
     {
-      "seed": 0,
+      "world": "0",
       "origin": "2026-05-04",
       "share_lot_nights_inside_p10_p90": 0.7750484809308339
     },
     {
-      "seed": 1,
+      "world": "1",
       "origin": "2025-10-06",
       "share_lot_nights_inside_p10_p90": 0.7601809954751131
     },
     {
-      "seed": 1,
+      "world": "1",
       "origin": "2026-05-04",
       "share_lot_nights_inside_p10_p90": 0.7582417582417582
     },
     {
-      "seed": 2,
+      "world": "2",
       "origin": "2025-10-06",
       "share_lot_nights_inside_p10_p90": 0.773109243697479
     },
     {
-      "seed": 2,
+      "world": "2",
       "origin": "2026-05-04",
       "share_lot_nights_inside_p10_p90": 0.7769877181641888
     }
@@ -120,13 +259,15 @@
   "by_unit": [
     {
       "model": "last_year_growth",
-      "seed": 0,
+      "seed": "0",
       "origin": "2025-10-06",
       "budget": 57420186.6,
       "risk_limit_cvar95": 2871009.33,
       "lots_bought": 20,
+      "full_commitment": 228734800.0,
       "planned_expected_profit": 30905629.6874,
       "planned_cvar95_loss": -27834640.212,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 34251568.37373333,
       "true_cvar95_loss": -32239495.880000003,
       "true_probability_of_loss": 0.0,
@@ -138,13 +279,15 @@
     },
     {
       "model": "mean_forecast",
-      "seed": 0,
+      "seed": "0",
       "origin": "2025-10-06",
       "budget": 57420186.6,
       "risk_limit_cvar95": 2871009.33,
       "lots_bought": 18,
+      "full_commitment": 229645920.0,
       "planned_expected_profit": 22128924.7274,
       "planned_cvar95_loss": -19460331.880000003,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 24157774.66146667,
       "true_cvar95_loss": -22393952.74666667,
       "true_probability_of_loss": 0.0,
@@ -156,13 +299,15 @@
     },
     {
       "model": "greedy",
-      "seed": 0,
+      "seed": "0",
       "origin": "2025-10-06",
       "budget": 57420186.6,
       "risk_limit_cvar95": 2871009.33,
       "lots_bought": 216,
+      "full_commitment": 202572580.0,
       "planned_expected_profit": 55249025.08760004,
       "planned_cvar95_loss": -52427796.33900005,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 56204855.02846672,
       "true_cvar95_loss": -54481602.06600005,
       "true_probability_of_loss": 0.0,
@@ -174,13 +319,15 @@
     },
     {
       "model": "newsvendor",
-      "seed": 0,
+      "seed": "0",
       "origin": "2025-10-06",
       "budget": 57420186.6,
       "risk_limit_cvar95": 2871009.33,
       "lots_bought": 24,
+      "full_commitment": 229664820.0,
       "planned_expected_profit": 49116695.02095001,
       "planned_cvar95_loss": -43277362.791000016,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 54640645.93910001,
       "true_cvar95_loss": -51250416.30266667,
       "true_probability_of_loss": 0.0,
@@ -192,13 +339,15 @@
     },
     {
       "model": "milp_cvar",
-      "seed": 0,
+      "seed": "0",
       "origin": "2025-10-06",
       "budget": 57420186.6,
       "risk_limit_cvar95": 2871009.33,
       "lots_bought": 132,
+      "full_commitment": 241034640.0,
       "planned_expected_profit": 74754923.39995003,
       "planned_cvar95_loss": -70078972.68800001,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 77657325.8751667,
       "true_cvar95_loss": -75409064.64400004,
       "true_probability_of_loss": 0.0,
@@ -206,17 +355,25 @@
       "true_missed_share_of_demand": 0.0021835662307867895,
       "true_capital": 57280146.0,
       "actual_path_profit": 75290000.63,
-      "breaches_risk_limit": false
+      "breaches_risk_limit": false,
+      "solver": {
+        "status": "optimal",
+        "cut_short": false,
+        "mip_gap": 0.0012615866095906797,
+        "time_limit_seconds": 120
+      }
     },
     {
       "model": "last_year_growth",
-      "seed": 0,
+      "seed": "0",
       "origin": "2026-05-04",
       "budget": 60673048.8,
       "risk_limit_cvar95": 3033652.44,
       "lots_bought": 15,
+      "full_commitment": 241368820.0,
       "planned_expected_profit": 14754456.1936,
       "planned_cvar95_loss": -11913757.696000002,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 16480797.549733333,
       "true_cvar95_loss": -14526922.032,
       "true_probability_of_loss": 0.0,
@@ -228,13 +385,15 @@
     },
     {
       "model": "mean_forecast",
-      "seed": 0,
+      "seed": "0",
       "origin": "2026-05-04",
       "budget": 60673048.8,
       "risk_limit_cvar95": 3033652.44,
       "lots_bought": 14,
+      "full_commitment": 242618320.0,
       "planned_expected_profit": 16903717.4648,
       "planned_cvar95_loss": -13911059.48,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 16725489.865733335,
       "true_cvar95_loss": -14473639.904000003,
       "true_probability_of_loss": 0.0,
@@ -246,13 +405,15 @@
     },
     {
       "model": "greedy",
-      "seed": 0,
+      "seed": "0",
       "origin": "2026-05-04",
       "budget": 60673048.8,
       "risk_limit_cvar95": 3033652.44,
       "lots_bought": 191,
+      "full_commitment": 188114850.0,
       "planned_expected_profit": 51499336.81470004,
       "planned_cvar95_loss": -48333312.55700003,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 51406166.54906671,
       "true_cvar95_loss": -49648846.29600005,
       "true_probability_of_loss": 0.0,
@@ -264,13 +425,15 @@
     },
     {
       "model": "newsvendor",
-      "seed": 0,
+      "seed": "0",
       "origin": "2026-05-04",
       "budget": 60673048.8,
       "risk_limit_cvar95": 3033652.44,
       "lots_bought": 21,
+      "full_commitment": 242460260.0,
       "planned_expected_profit": 34441351.76600001,
       "planned_cvar95_loss": -29235319.178000014,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 34614928.38436668,
       "true_cvar95_loss": -31535277.40066668,
       "true_probability_of_loss": 0.0,
@@ -282,13 +445,15 @@
     },
     {
       "model": "milp_cvar",
-      "seed": 0,
+      "seed": "0",
       "origin": "2026-05-04",
       "budget": 60673048.8,
       "risk_limit_cvar95": 3033652.44,
       "lots_bought": 151,
+      "full_commitment": 256881380.0,
       "planned_expected_profit": 62187220.68505005,
       "planned_cvar95_loss": -58403013.92100004,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 62142833.605466716,
       "true_cvar95_loss": -60062648.844000034,
       "true_probability_of_loss": 0.0,
@@ -296,17 +461,25 @@
       "true_missed_share_of_demand": 0.0012862969621110552,
       "true_capital": 60672206.0,
       "actual_path_profit": 61683078.45000004,
-      "breaches_risk_limit": false
+      "breaches_risk_limit": false,
+      "solver": {
+        "status": "optimal",
+        "cut_short": false,
+        "mip_gap": 3.416848226813768e-05,
+        "time_limit_seconds": 120
+      }
     },
     {
       "model": "last_year_growth",
-      "seed": 1,
+      "seed": "1",
       "origin": "2025-10-06",
       "budget": 52614727.199999996,
       "risk_limit_cvar95": 2630736.36,
       "lots_bought": 21,
+      "full_commitment": 210043820.0,
       "planned_expected_profit": 34297715.319000006,
       "planned_cvar95_loss": -30194288.72,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 36455371.35586667,
       "true_cvar95_loss": -34010709.26133334,
       "true_probability_of_loss": 0.0,
@@ -318,13 +491,15 @@
     },
     {
       "model": "mean_forecast",
-      "seed": 1,
+      "seed": "1",
       "origin": "2025-10-06",
       "budget": 52614727.199999996,
       "risk_limit_cvar95": 2630736.36,
       "lots_bought": 19,
+      "full_commitment": 209343540.0,
       "planned_expected_profit": 31753757.7264,
       "planned_cvar95_loss": -28213699.52,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 32901568.14093333,
       "true_cvar95_loss": -30695357.152000003,
       "true_probability_of_loss": 0.0,
@@ -336,13 +511,15 @@
     },
     {
       "model": "greedy",
-      "seed": 1,
+      "seed": "1",
       "origin": "2025-10-06",
       "budget": 52614727.199999996,
       "risk_limit_cvar95": 2630736.36,
       "lots_bought": 216,
+      "full_commitment": 186805500.0,
       "planned_expected_profit": 55621962.87205004,
       "planned_cvar95_loss": -53115368.66700003,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 55342951.56700005,
       "true_cvar95_loss": -53374581.171333365,
       "true_probability_of_loss": 0.0,
@@ -354,13 +531,15 @@
     },
     {
       "model": "newsvendor",
-      "seed": 1,
+      "seed": "1",
       "origin": "2025-10-06",
       "budget": 52614727.199999996,
       "risk_limit_cvar95": 2630736.36,
       "lots_bought": 27,
+      "full_commitment": 211184820.0,
       "planned_expected_profit": 47388846.28460001,
       "planned_cvar95_loss": -41456875.150000006,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 48940067.04810002,
       "true_cvar95_loss": -44733557.004000016,
       "true_probability_of_loss": 0.0,
@@ -372,13 +551,15 @@
     },
     {
       "model": "milp_cvar",
-      "seed": 1,
+      "seed": "1",
       "origin": "2025-10-06",
       "budget": 52614727.199999996,
       "risk_limit_cvar95": 2630736.36,
       "lots_bought": 130,
+      "full_commitment": 223784820.0,
       "planned_expected_profit": 73635697.34070002,
       "planned_cvar95_loss": -69439693.32600002,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 73906647.3237667,
       "true_cvar95_loss": -71248131.5826667,
       "true_probability_of_loss": 0.0,
@@ -386,17 +567,25 @@
       "true_missed_share_of_demand": 0.002931122770365481,
       "true_capital": 52614450.0,
       "actual_path_profit": 73603896.22000003,
-      "breaches_risk_limit": false
+      "breaches_risk_limit": false,
+      "solver": {
+        "status": "optimal",
+        "cut_short": false,
+        "mip_gap": 2.854101923061757e-05,
+        "time_limit_seconds": 120
+      }
     },
     {
       "model": "last_year_growth",
-      "seed": 1,
+      "seed": "1",
       "origin": "2026-05-04",
       "budget": 51319258.199999996,
       "risk_limit_cvar95": 2565962.91,
       "lots_bought": 23,
+      "full_commitment": 204740060.0,
       "planned_expected_profit": 253496.7064000009,
       "planned_cvar95_loss": 1218120.075999999,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": -669998.8111999991,
       "true_cvar95_loss": 1803607.8879999989,
       "true_probability_of_loss": 0.8966666666666666,
@@ -408,13 +597,15 @@
     },
     {
       "model": "mean_forecast",
-      "seed": 1,
+      "seed": "1",
       "origin": "2026-05-04",
       "budget": 51319258.199999996,
       "risk_limit_cvar95": 2565962.91,
       "lots_bought": 22,
+      "full_commitment": 205273880.0,
       "planned_expected_profit": 4449472.3874,
       "planned_cvar95_loss": -2972527.648000001,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 3679664.340800001,
       "true_cvar95_loss": -2501235.0720000016,
       "true_probability_of_loss": 0.0,
@@ -426,13 +617,15 @@
     },
     {
       "model": "greedy",
-      "seed": 1,
+      "seed": "1",
       "origin": "2026-05-04",
       "budget": 51319258.199999996,
       "risk_limit_cvar95": 2565962.91,
       "lots_bought": 190,
+      "full_commitment": 155064280.0,
       "planned_expected_profit": 41865916.54500003,
       "planned_cvar95_loss": -39672759.50400003,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 39630285.47443336,
       "true_cvar95_loss": -38296813.528000034,
       "true_probability_of_loss": 0.0,
@@ -444,13 +637,15 @@
     },
     {
       "model": "newsvendor",
-      "seed": 1,
+      "seed": "1",
       "origin": "2026-05-04",
       "budget": 51319258.199999996,
       "risk_limit_cvar95": 2565962.91,
       "lots_bought": 29,
+      "full_commitment": 204577170.0,
       "planned_expected_profit": 30061986.334150013,
       "planned_cvar95_loss": -27359561.980000008,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 28534760.826900017,
       "true_cvar95_loss": -26308699.397333343,
       "true_probability_of_loss": 0.0,
@@ -462,13 +657,15 @@
     },
     {
       "model": "milp_cvar",
-      "seed": 1,
+      "seed": "1",
       "origin": "2026-05-04",
       "budget": 51319258.199999996,
       "risk_limit_cvar95": 2565962.91,
       "lots_bought": 154,
+      "full_commitment": 219541140.0,
       "planned_expected_profit": 51423281.25615004,
       "planned_cvar95_loss": -48674351.27600004,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 48833387.6008667,
       "true_cvar95_loss": -47098992.514666684,
       "true_probability_of_loss": 0.0,
@@ -476,17 +673,25 @@
       "true_missed_share_of_demand": 0.0007195146068187875,
       "true_capital": 51316272.0,
       "actual_path_profit": 50369073.200000025,
-      "breaches_risk_limit": false
+      "breaches_risk_limit": false,
+      "solver": {
+        "status": "optimal",
+        "cut_short": false,
+        "mip_gap": 2.3215109983145072e-05,
+        "time_limit_seconds": 120
+      }
     },
     {
       "model": "last_year_growth",
-      "seed": 2,
+      "seed": "2",
       "origin": "2025-10-06",
       "budget": 58346660.4,
       "risk_limit_cvar95": 2917333.02,
       "lots_bought": 18,
+      "full_commitment": 232894760.0,
       "planned_expected_profit": 22414490.8134,
       "planned_cvar95_loss": -18074545.476000004,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 23657010.84546667,
       "true_cvar95_loss": -21484099.80533333,
       "true_probability_of_loss": 0.0,
@@ -498,13 +703,15 @@
     },
     {
       "model": "mean_forecast",
-      "seed": 2,
+      "seed": "2",
       "origin": "2025-10-06",
       "budget": 58346660.4,
       "risk_limit_cvar95": 2917333.02,
       "lots_bought": 15,
+      "full_commitment": 230329960.0,
       "planned_expected_profit": 4631621.796000003,
       "planned_cvar95_loss": -1098590.776000002,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 4909698.935733336,
       "true_cvar95_loss": -2968882.522666669,
       "true_probability_of_loss": 0.0,
@@ -516,13 +723,15 @@
     },
     {
       "model": "greedy",
-      "seed": 2,
+      "seed": "2",
       "origin": "2025-10-06",
       "budget": 58346660.4,
       "risk_limit_cvar95": 2917333.02,
       "lots_bought": 216,
+      "full_commitment": 203561960.0,
       "planned_expected_profit": 58370184.73560003,
       "planned_cvar95_loss": -54681474.31300004,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 57959292.237300046,
       "true_cvar95_loss": -56124833.32800005,
       "true_probability_of_loss": 0.0,
@@ -534,13 +743,15 @@
     },
     {
       "model": "newsvendor",
-      "seed": 2,
+      "seed": "2",
       "origin": "2025-10-06",
       "budget": 58346660.4,
       "risk_limit_cvar95": 2917333.02,
       "lots_bought": 30,
+      "full_commitment": 236733140.0,
       "planned_expected_profit": 53005023.7678,
       "planned_cvar95_loss": -45170608.33700001,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 54304503.73496669,
       "true_cvar95_loss": -50580214.66600001,
       "true_probability_of_loss": 0.0,
@@ -552,13 +763,15 @@
     },
     {
       "model": "milp_cvar",
-      "seed": 2,
+      "seed": "2",
       "origin": "2025-10-06",
       "budget": 58346660.4,
       "risk_limit_cvar95": 2917333.02,
       "lots_bought": 127,
+      "full_commitment": 245690200.0,
       "planned_expected_profit": 78931985.80210003,
       "planned_cvar95_loss": -71408561.08900002,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 81288344.38123336,
       "true_cvar95_loss": -78878724.32333335,
       "true_probability_of_loss": 0.0,
@@ -566,17 +779,25 @@
       "true_missed_share_of_demand": 0.0026515920602991133,
       "true_capital": 58316587.0,
       "actual_path_profit": 80344446.79000005,
-      "breaches_risk_limit": false
+      "breaches_risk_limit": false,
+      "solver": {
+        "status": "optimal",
+        "cut_short": false,
+        "mip_gap": 0.0006197989188684545,
+        "time_limit_seconds": 120
+      }
     },
     {
       "model": "last_year_growth",
-      "seed": 2,
+      "seed": "2",
       "origin": "2026-05-04",
       "budget": 61738118.4,
       "risk_limit_cvar95": 3086905.92,
       "lots_bought": 12,
+      "full_commitment": 246227940.0,
       "planned_expected_profit": 23814996.6188,
       "planned_cvar95_loss": -19672405.868,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 25514976.970799997,
       "true_cvar95_loss": -23291192.978666667,
       "true_probability_of_loss": 0.0,
@@ -588,13 +809,15 @@
     },
     {
       "model": "mean_forecast",
-      "seed": 2,
+      "seed": "2",
       "origin": "2026-05-04",
       "budget": 61738118.4,
       "risk_limit_cvar95": 3086905.92,
       "lots_bought": 10,
+      "full_commitment": 246693720.0,
       "planned_expected_profit": 21837784.197200004,
       "planned_cvar95_loss": -17913224.604000006,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 22482525.704266667,
       "true_cvar95_loss": -20330795.810666665,
       "true_probability_of_loss": 0.0,
@@ -606,13 +829,15 @@
     },
     {
       "model": "greedy",
-      "seed": 2,
+      "seed": "2",
       "origin": "2026-05-04",
       "budget": 61738118.4,
       "risk_limit_cvar95": 3086905.92,
       "lots_bought": 198,
+      "full_commitment": 189983500.0,
       "planned_expected_profit": 54482266.120200045,
       "planned_cvar95_loss": -50758852.47300002,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 54870943.841266714,
       "true_cvar95_loss": -52857492.55466671,
       "true_probability_of_loss": 0.0,
@@ -624,13 +849,15 @@
     },
     {
       "model": "newsvendor",
-      "seed": 2,
+      "seed": "2",
       "origin": "2026-05-04",
       "budget": 61738118.4,
       "risk_limit_cvar95": 3086905.92,
       "lots_bought": 21,
+      "full_commitment": 246888880.0,
       "planned_expected_profit": 37985703.687050015,
       "planned_cvar95_loss": -32592995.181000013,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 39087856.340366684,
       "true_cvar95_loss": -35621814.897333354,
       "true_probability_of_loss": 0.0,
@@ -642,13 +869,15 @@
     },
     {
       "model": "milp_cvar",
-      "seed": 2,
+      "seed": "2",
       "origin": "2026-05-04",
       "budget": 61738118.4,
       "risk_limit_cvar95": 3086905.92,
       "lots_bought": 149,
+      "full_commitment": 256497780.0,
       "planned_expected_profit": 66321303.73790004,
       "planned_cvar95_loss": -61278267.486000046,
+      "risk_limit_binding_in_plan": false,
       "true_expected_incremental_profit": 67674206.69533338,
       "true_cvar95_loss": -65222033.75533337,
       "true_probability_of_loss": 0.0,
@@ -656,15 +885,21 @@
       "true_missed_share_of_demand": 0.003242966920110373,
       "true_capital": 61737459.0,
       "actual_path_profit": 66964059.12000005,
-      "breaches_risk_limit": false
+      "breaches_risk_limit": false,
+      "solver": {
+        "status": "optimal",
+        "cut_short": false,
+        "mip_gap": 6.582686847500594e-05,
+        "time_limit_seconds": 120
+      }
     }
   ],
   "seconds": {
-    "last_year_growth": 0.5244755419917055,
-    "mean_forecast": 0.014498541000648402,
-    "greedy": 0.14688670699251816,
-    "newsvendor": 0.017158833994471934,
-    "milp_cvar": 80.02898608300166
+    "last_year_growth": 2.1100614180104458,
+    "mean_forecast": 0.07499974898382789,
+    "greedy": 0.4885945820060442,
+    "newsvendor": 0.038617915990471374,
+    "milp_cvar": 226.67175225099345
   },
   "decision": {
     "best": "milp_cvar",
@@ -722,10 +957,19 @@
   },
   "frontier": [
     {
+      "world": "0",
+      "origin": "2026-05-04",
       "budget": 20224349.6,
       "risk_limit_cvar95": 202243.496,
       "planned_expected_profit": 30818787.532300025,
       "planned_cvar95_loss": -28464701.61000002,
+      "risk_limit_binding_in_plan": false,
+      "solver": {
+        "status": "optimal",
+        "cut_short": false,
+        "mip_gap": 0.0,
+        "time_limit_seconds": 60
+      },
       "expected_incremental_profit": 30126630.318433356,
       "cvar95_loss": -28750126.72666668,
       "probability_of_loss": 0.0,
@@ -734,10 +978,19 @@
       "capital": 20223301.0
     },
     {
+      "world": "0",
+      "origin": "2026-05-04",
       "budget": 20224349.6,
       "risk_limit_cvar95": 505608.74000000005,
       "planned_expected_profit": 30818787.532300025,
       "planned_cvar95_loss": -28464701.61000002,
+      "risk_limit_binding_in_plan": false,
+      "solver": {
+        "status": "optimal",
+        "cut_short": false,
+        "mip_gap": 0.0,
+        "time_limit_seconds": 60
+      },
       "expected_incremental_profit": 30126630.318433356,
       "cvar95_loss": -28750126.72666668,
       "probability_of_loss": 0.0,
@@ -746,10 +999,19 @@
       "capital": 20223301.0
     },
     {
+      "world": "0",
+      "origin": "2026-05-04",
       "budget": 20224349.6,
       "risk_limit_cvar95": 1011217.4800000001,
       "planned_expected_profit": 30818787.532300025,
       "planned_cvar95_loss": -28464701.61000002,
+      "risk_limit_binding_in_plan": false,
+      "solver": {
+        "status": "optimal",
+        "cut_short": false,
+        "mip_gap": 0.0,
+        "time_limit_seconds": 60
+      },
       "expected_incremental_profit": 30126630.318433356,
       "cvar95_loss": -28750126.72666668,
       "probability_of_loss": 0.0,
@@ -758,10 +1020,19 @@
       "capital": 20223301.0
     },
     {
+      "world": "0",
+      "origin": "2026-05-04",
       "budget": 20224349.6,
       "risk_limit_cvar95": 2022434.9600000002,
       "planned_expected_profit": 30818787.532300025,
       "planned_cvar95_loss": -28464701.61000002,
+      "risk_limit_binding_in_plan": false,
+      "solver": {
+        "status": "optimal",
+        "cut_short": false,
+        "mip_gap": 0.0,
+        "time_limit_seconds": 60
+      },
       "expected_incremental_profit": 30126630.318433356,
       "cvar95_loss": -28750126.72666668,
       "probability_of_loss": 0.0,
@@ -770,10 +1041,19 @@
       "capital": 20223301.0
     },
     {
+      "world": "0",
+      "origin": "2026-05-04",
       "budget": 20224349.6,
       "risk_limit_cvar95": null,
       "planned_expected_profit": 30818787.532300025,
       "planned_cvar95_loss": -28464701.61000002,
+      "risk_limit_binding_in_plan": false,
+      "solver": {
+        "status": "optimal",
+        "cut_short": false,
+        "mip_gap": 0.0,
+        "time_limit_seconds": 60
+      },
       "expected_incremental_profit": 30126630.318433356,
       "cvar95_loss": -28750126.72666668,
       "probability_of_loss": 0.0,
@@ -782,10 +1062,19 @@
       "capital": 20223301.0
     },
     {
+      "world": "0",
+      "origin": "2026-05-04",
       "budget": 40448699.2,
       "risk_limit_cvar95": 404486.992,
       "planned_expected_profit": 51611569.49745004,
       "planned_cvar95_loss": -48440180.94100004,
+      "risk_limit_binding_in_plan": false,
+      "solver": {
+        "status": "optimal",
+        "cut_short": false,
+        "mip_gap": 5.08729293808928e-05,
+        "time_limit_seconds": 60
+      },
       "expected_incremental_profit": 51605239.30346671,
       "cvar95_loss": -49856349.85600005,
       "probability_of_loss": 0.0,
@@ -794,10 +1083,19 @@
       "capital": 40446819.0
     },
     {
+      "world": "0",
+      "origin": "2026-05-04",
       "budget": 40448699.2,
       "risk_limit_cvar95": 1011217.4800000001,
       "planned_expected_profit": 51611569.49745004,
       "planned_cvar95_loss": -48440180.94100004,
+      "risk_limit_binding_in_plan": false,
+      "solver": {
+        "status": "optimal",
+        "cut_short": false,
+        "mip_gap": 5.08729293808928e-05,
+        "time_limit_seconds": 60
+      },
       "expected_incremental_profit": 51605239.30346671,
       "cvar95_loss": -49856349.85600005,
       "probability_of_loss": 0.0,
@@ -806,10 +1104,19 @@
       "capital": 40446819.0
     },
     {
+      "world": "0",
+      "origin": "2026-05-04",
       "budget": 40448699.2,
       "risk_limit_cvar95": 2022434.9600000002,
       "planned_expected_profit": 51611569.49745004,
       "planned_cvar95_loss": -48440180.94100004,
+      "risk_limit_binding_in_plan": false,
+      "solver": {
+        "status": "optimal",
+        "cut_short": false,
+        "mip_gap": 5.08729293808928e-05,
+        "time_limit_seconds": 60
+      },
       "expected_incremental_profit": 51605239.30346671,
       "cvar95_loss": -49856349.85600005,
       "probability_of_loss": 0.0,
@@ -818,10 +1125,19 @@
       "capital": 40446819.0
     },
     {
+      "world": "0",
+      "origin": "2026-05-04",
       "budget": 40448699.2,
       "risk_limit_cvar95": 4044869.9200000004,
       "planned_expected_profit": 51611569.49745004,
       "planned_cvar95_loss": -48440180.94100004,
+      "risk_limit_binding_in_plan": false,
+      "solver": {
+        "status": "optimal",
+        "cut_short": false,
+        "mip_gap": 5.08729293808928e-05,
+        "time_limit_seconds": 60
+      },
       "expected_incremental_profit": 51605239.30346671,
       "cvar95_loss": -49856349.85600005,
       "probability_of_loss": 0.0,
@@ -830,10 +1146,19 @@
       "capital": 40446819.0
     },
     {
+      "world": "0",
+      "origin": "2026-05-04",
       "budget": 40448699.2,
       "risk_limit_cvar95": null,
       "planned_expected_profit": 51611569.49745004,
       "planned_cvar95_loss": -48440180.94100004,
+      "risk_limit_binding_in_plan": false,
+      "solver": {
+        "status": "optimal",
+        "cut_short": false,
+        "mip_gap": 5.573869104500823e-05,
+        "time_limit_seconds": 60
+      },
       "expected_incremental_profit": 51605239.30346671,
       "cvar95_loss": -49856349.85600005,
       "probability_of_loss": 0.0,
@@ -842,10 +1167,19 @@
       "capital": 40446819.0
     },
     {
+      "world": "0",
+      "origin": "2026-05-04",
       "budget": 60673048.8,
       "risk_limit_cvar95": 606730.488,
       "planned_expected_profit": 62187220.68505005,
       "planned_cvar95_loss": -58403013.92100004,
+      "risk_limit_binding_in_plan": false,
+      "solver": {
+        "status": "optimal",
+        "cut_short": false,
+        "mip_gap": 3.416848226813768e-05,
+        "time_limit_seconds": 60
+      },
       "expected_incremental_profit": 62142833.605466716,
       "cvar95_loss": -60062648.844000034,
       "probability_of_loss": 0.0,
@@ -854,10 +1188,19 @@
       "capital": 60672206.0
     },
     {
+      "world": "0",
+      "origin": "2026-05-04",
       "budget": 60673048.8,
       "risk_limit_cvar95": 1516826.22,
       "planned_expected_profit": 62187220.68505005,
       "planned_cvar95_loss": -58403013.92100004,
+      "risk_limit_binding_in_plan": false,
+      "solver": {
+        "status": "optimal",
+        "cut_short": false,
+        "mip_gap": 3.416848226813768e-05,
+        "time_limit_seconds": 60
+      },
       "expected_incremental_profit": 62142833.605466716,
       "cvar95_loss": -60062648.844000034,
       "probability_of_loss": 0.0,
@@ -866,10 +1209,19 @@
       "capital": 60672206.0
     },
     {
+      "world": "0",
+      "origin": "2026-05-04",
       "budget": 60673048.8,
       "risk_limit_cvar95": 3033652.44,
       "planned_expected_profit": 62187220.68505005,
       "planned_cvar95_loss": -58403013.92100004,
+      "risk_limit_binding_in_plan": false,
+      "solver": {
+        "status": "optimal",
+        "cut_short": false,
+        "mip_gap": 3.416848226813768e-05,
+        "time_limit_seconds": 60
+      },
       "expected_incremental_profit": 62142833.605466716,
       "cvar95_loss": -60062648.844000034,
       "probability_of_loss": 0.0,
@@ -878,10 +1230,19 @@
       "capital": 60672206.0
     },
     {
+      "world": "0",
+      "origin": "2026-05-04",
       "budget": 60673048.8,
       "risk_limit_cvar95": 6067304.88,
       "planned_expected_profit": 62187220.68505005,
       "planned_cvar95_loss": -58403013.92100004,
+      "risk_limit_binding_in_plan": false,
+      "solver": {
+        "status": "optimal",
+        "cut_short": false,
+        "mip_gap": 3.416848226813768e-05,
+        "time_limit_seconds": 60
+      },
       "expected_incremental_profit": 62142833.605466716,
       "cvar95_loss": -60062648.844000034,
       "probability_of_loss": 0.0,
@@ -890,10 +1251,19 @@
       "capital": 60672206.0
     },
     {
+      "world": "0",
+      "origin": "2026-05-04",
       "budget": 60673048.8,
       "risk_limit_cvar95": null,
       "planned_expected_profit": 62187220.68505005,
       "planned_cvar95_loss": -58403013.92100004,
+      "risk_limit_binding_in_plan": false,
+      "solver": {
+        "status": "optimal",
+        "cut_short": false,
+        "mip_gap": 3.566888474668829e-05,
+        "time_limit_seconds": 60
+      },
       "expected_incremental_profit": 62142833.605466716,
       "cvar95_loss": -60062648.844000034,
       "probability_of_loss": 0.0,
@@ -902,10 +1272,19 @@
       "capital": 60672206.0
     },
     {
+      "world": "0",
+      "origin": "2026-05-04",
       "budget": 101121748.0,
       "risk_limit_cvar95": 1011217.48,
       "planned_expected_profit": 75016278.12440005,
       "planned_cvar95_loss": -69166489.90200004,
+      "risk_limit_binding_in_plan": false,
+      "solver": {
+        "status": "optimal",
+        "cut_short": false,
+        "mip_gap": 5.3575269873609314e-05,
+        "time_limit_seconds": 60
+      },
       "expected_incremental_profit": 75525277.78426671,
       "cvar95_loss": -72408929.12000003,
       "probability_of_loss": 0.0,
@@ -914,10 +1293,19 @@
       "capital": 101120859.0
     },
     {
+      "world": "0",
+      "origin": "2026-05-04",
       "budget": 101121748.0,
       "risk_limit_cvar95": 2528043.7,
       "planned_expected_profit": 75016278.12440005,
       "planned_cvar95_loss": -69166489.90200004,
+      "risk_limit_binding_in_plan": false,
+      "solver": {
+        "status": "optimal",
+        "cut_short": false,
+        "mip_gap": 5.3575269873609314e-05,
+        "time_limit_seconds": 60
+      },
       "expected_incremental_profit": 75525277.78426671,
       "cvar95_loss": -72408929.12000003,
       "probability_of_loss": 0.0,
@@ -926,10 +1314,19 @@
       "capital": 101120859.0
     },
     {
+      "world": "0",
+      "origin": "2026-05-04",
       "budget": 101121748.0,
       "risk_limit_cvar95": 5056087.4,
       "planned_expected_profit": 75016278.12440005,
       "planned_cvar95_loss": -69166489.90200004,
+      "risk_limit_binding_in_plan": false,
+      "solver": {
+        "status": "optimal",
+        "cut_short": false,
+        "mip_gap": 5.3575269873609314e-05,
+        "time_limit_seconds": 60
+      },
       "expected_incremental_profit": 75525277.78426671,
       "cvar95_loss": -72408929.12000003,
       "probability_of_loss": 0.0,
@@ -938,10 +1335,19 @@
       "capital": 101120859.0
     },
     {
+      "world": "0",
+      "origin": "2026-05-04",
       "budget": 101121748.0,
       "risk_limit_cvar95": 10112174.8,
       "planned_expected_profit": 75016278.12440005,
       "planned_cvar95_loss": -69166489.90200004,
+      "risk_limit_binding_in_plan": false,
+      "solver": {
+        "status": "optimal",
+        "cut_short": false,
+        "mip_gap": 5.3575269873609314e-05,
+        "time_limit_seconds": 60
+      },
       "expected_incremental_profit": 75525277.78426671,
       "cvar95_loss": -72408929.12000003,
       "probability_of_loss": 0.0,
@@ -950,10 +1356,19 @@
       "capital": 101120859.0
     },
     {
+      "world": "0",
+      "origin": "2026-05-04",
       "budget": 101121748.0,
       "risk_limit_cvar95": null,
       "planned_expected_profit": 74917315.31045003,
       "planned_cvar95_loss": -69089041.53200004,
+      "risk_limit_binding_in_plan": false,
+      "solver": {
+        "status": "optimal",
+        "cut_short": false,
+        "mip_gap": 0.0013862704741240156,
+        "time_limit_seconds": 60
+      },
       "expected_incremental_profit": 75484875.94483337,
       "cvar95_loss": -72326897.89133337,
       "probability_of_loss": 0.0,
@@ -962,8 +1377,40 @@
       "capital": 100802079.0
     }
   ],
-  "terms_sensitivity": {
-    "contract_costs_x1.0": {
+  "risk_return_frontier": [
+    {
+      "risk_limit_cvar95": -58403013.92100004,
+      "feasible": true,
+      "planned_expected_profit": 62187220.68505005,
+      "planned_cvar95_loss": -58403013.92100004,
+      "binding": true,
+      "solver": {
+        "status": "optimal",
+        "cut_short": false,
+        "mip_gap": 4.865424686471847e-05,
+        "time_limit_seconds": 120
+      },
+      "expected_incremental_profit": 62142833.605466716,
+      "cvar95_loss": -60062648.844000034,
+      "probability_of_loss": 0.0,
+      "unsold_share_of_units_held": 0.0019522485497002662,
+      "missed_share_of_demand": 0.0012862969621110552,
+      "capital": 60672206.0
+    },
+    {
+      "risk_limit_cvar95": -58713950.02442529,
+      "feasible": false,
+      "solver": {
+        "status": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+        "cut_short": false,
+        "mip_gap": null,
+        "time_limit_seconds": 120
+      }
+    }
+  ],
+  "term_sensitivity": [
+    {
+      "assumption": "baseline",
       "greedy": {
         "expected_incremental_profit": 51406166.54906671,
         "cvar95_loss": -49648846.29600005,
@@ -971,14 +1418,6 @@
         "unsold_share_of_units_held": 4.423581077907837e-05,
         "missed_share_of_demand": 0.0011896555317964933,
         "capital": 49432152.0
-      },
-      "newsvendor": {
-        "expected_incremental_profit": 34614928.38436668,
-        "cvar95_loss": -31535277.40066668,
-        "probability_of_loss": 0.0,
-        "unsold_share_of_units_held": 0.021576535015504612,
-        "missed_share_of_demand": 0.004152849929049031,
-        "capital": 60660110.0
       },
       "milp_cvar": {
         "expected_incremental_profit": 62142833.605466716,
@@ -989,7 +1428,8 @@
         "capital": 60672206.0
       }
     },
-    "contract_costs_x1.05": {
+    {
+      "assumption": "contract unit costs +5%",
       "greedy": {
         "expected_incremental_profit": 42524688.346066706,
         "cvar95_loss": -40795513.25000003,
@@ -997,14 +1437,6 @@
         "unsold_share_of_units_held": 3.3636627158984055e-05,
         "missed_share_of_demand": 0.001250662051959128,
         "capital": 45258808.349999994
-      },
-      "newsvendor": {
-        "expected_incremental_profit": 30969218.10886669,
-        "cvar95_loss": -28423955.117333353,
-        "probability_of_loss": 0.0,
-        "unsold_share_of_units_held": 0.013160286157457976,
-        "missed_share_of_demand": 0.003573741865538571,
-        "capital": 63704177.25
       },
       "milp_cvar": {
         "expected_incremental_profit": 49572060.098600045,
@@ -1014,8 +1446,160 @@
         "missed_share_of_demand": 0.0013052762270107535,
         "capital": 63578830.35
       }
+    },
+    {
+      "assumption": "contract unit costs -5%",
+      "greedy": {
+        "expected_incremental_profit": 61044790.17303339,
+        "cvar95_loss": -59189140.798000045,
+        "probability_of_loss": 0.0,
+        "unsold_share_of_units_held": 4.1209020040735555e-05,
+        "missed_share_of_demand": 0.0011509364509541718,
+        "capital": 51749049.8
+      },
+      "milp_cvar": {
+        "expected_incremental_profit": 74773624.50313337,
+        "cvar95_loss": -72567826.19933337,
+        "probability_of_loss": 0.0,
+        "unsold_share_of_units_held": 0.0023823407841629656,
+        "missed_share_of_demand": 0.001277890637095382,
+        "capital": 57605492.0
+      }
+    },
+    {
+      "assumption": "free-sale cost share 0.85 (was 0.88)",
+      "greedy": {
+        "expected_incremental_profit": 43851323.4171667,
+        "cvar95_loss": -42051180.523333356,
+        "probability_of_loss": 0.0,
+        "unsold_share_of_units_held": 3.5356236964987344e-05,
+        "missed_share_of_demand": 0.001233291287900666,
+        "capital": 44796381.0
+      },
+      "milp_cvar": {
+        "expected_incremental_profit": 51761031.54100004,
+        "cvar95_loss": -49667203.35333335,
+        "probability_of_loss": 0.0,
+        "unsold_share_of_units_held": 0.0020280011756895772,
+        "missed_share_of_demand": 0.0012992798690630556,
+        "capital": 60672983.0
+      }
+    },
+    {
+      "assumption": "free-sale cost share 0.91 (was 0.88)",
+      "greedy": {
+        "expected_incremental_profit": 59435415.70516673,
+        "cvar95_loss": -57655290.563333385,
+        "probability_of_loss": 0.0,
+        "unsold_share_of_units_held": 4.1749402507454467e-05,
+        "missed_share_of_demand": 0.0011558249805953503,
+        "capital": 52151148.0
+      },
+      "milp_cvar": {
+        "expected_incremental_profit": 72481950.53926672,
+        "cvar95_loss": -70369161.78000005,
+        "probability_of_loss": 0.0,
+        "unsold_share_of_units_held": 0.0023068135215888455,
+        "missed_share_of_demand": 0.001297696560788869,
+        "capital": 60519900.0
+      }
+    },
+    {
+      "assumption": "release dates 14 days earlier",
+      "greedy": {
+        "expected_incremental_profit": 47415360.65420004,
+        "cvar95_loss": -45787876.15666671,
+        "probability_of_loss": 0.0,
+        "unsold_share_of_units_held": 5.585228089087918e-05,
+        "missed_share_of_demand": 0.0016945271296427565,
+        "capital": 50018297.0
+      },
+      "milp_cvar": {
+        "expected_incremental_profit": 58285784.5126667,
+        "cvar95_loss": -56283917.03733336,
+        "probability_of_loss": 0.0,
+        "unsold_share_of_units_held": 0.0030860956514637077,
+        "missed_share_of_demand": 0.0017857787944809522,
+        "capital": 61796350.0
+      }
+    },
+    {
+      "assumption": "no refund after release (air series 0.5 -> 0)",
+      "greedy": {
+        "expected_incremental_profit": 51406166.54906671,
+        "cvar95_loss": -49648846.29600005,
+        "probability_of_loss": 0.0,
+        "unsold_share_of_units_held": 4.423581077907837e-05,
+        "missed_share_of_demand": 0.0011896555317964933,
+        "capital": 49432152.0
+      },
+      "milp_cvar": {
+        "expected_incremental_profit": 61885128.8819667,
+        "cvar95_loss": -59632629.970000036,
+        "probability_of_loss": 0.0,
+        "unsold_share_of_units_held": 0.0021301799710110895,
+        "missed_share_of_demand": 0.0012839064586087823,
+        "capital": 60567402.0
+      }
+    },
+    {
+      "assumption": "upfront payment doubled (capped at 100%)",
+      "greedy": {
+        "expected_incremental_profit": 51426956.54906671,
+        "cvar95_loss": -49669636.29600005,
+        "probability_of_loss": 0.0,
+        "unsold_share_of_units_held": 4.423581077907837e-05,
+        "missed_share_of_demand": 0.0011896555317964933,
+        "capital": 92365140.0
+      },
+      "milp_cvar": {
+        "expected_incremental_profit": 62142833.605466716,
+        "cvar95_loss": -60062648.844000034,
+        "probability_of_loss": 0.0,
+        "unsold_share_of_units_held": 0.0019522485497002662,
+        "missed_share_of_demand": 0.0012862969621110552,
+        "capital": 121344412.0
+      }
+    },
+    {
+      "assumption": "planner destination-week factor 0.25 (was 0.5)",
+      "greedy": {
+        "expected_incremental_profit": 51406166.54906671,
+        "cvar95_loss": -49648846.29600005,
+        "probability_of_loss": 0.0,
+        "unsold_share_of_units_held": 4.423581077907837e-05,
+        "missed_share_of_demand": 0.0011896555317964933,
+        "capital": 49432152.0
+      },
+      "milp_cvar": {
+        "expected_incremental_profit": 62005268.50226672,
+        "cvar95_loss": -59912073.767333366,
+        "probability_of_loss": 0.0,
+        "unsold_share_of_units_held": 0.002209369292972403,
+        "missed_share_of_demand": 0.0012921907897114873,
+        "capital": 60228672.0
+      }
+    },
+    {
+      "assumption": "planner destination-week factor 0.75 (was 0.5)",
+      "greedy": {
+        "expected_incremental_profit": 51406166.54906671,
+        "cvar95_loss": -49648846.29600005,
+        "probability_of_loss": 0.0,
+        "unsold_share_of_units_held": 4.423581077907837e-05,
+        "missed_share_of_demand": 0.0011896555317964933,
+        "capital": 49432152.0
+      },
+      "milp_cvar": {
+        "expected_incremental_profit": 62156983.54773338,
+        "cvar95_loss": -60049137.3406667,
+        "probability_of_loss": 0.0,
+        "unsold_share_of_units_held": 0.0022573613659576603,
+        "missed_share_of_demand": 0.0012832057937891504,
+        "capital": 60561207.0
+      }
     }
-  },
+  ],
   "disruption_risk_seed0": {
     "weekly_probability": {
       "DXB": 0.10772833723653397,
@@ -1036,5 +1620,6 @@
       0.8592603627425421,
       0.7116410961278898
     ]
-  }
+  },
+  "frontier_label": "base world 0, planning date 2026-05-04"
 }

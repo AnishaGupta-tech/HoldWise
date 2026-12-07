@@ -1,15 +1,22 @@
-"""Engine for the backend: portfolio, positions, opportunities and allocation from the models.
+"""Engine for the backend: every screen's data, from the models.
 
-Returns plain dicts shaped like the response models in contracts/api.yaml (Portfolio,
-PositionDetail, OpportunityMap, Allocation), so the backend can wrap them with
-`Model.model_validate(...)` without this package importing backend code. Every response is
-marked `source: synthetic`.
+Returns plain JSON-serialisable dicts (ISO date strings; money in INR for the synthetic world and
+in the uploaded currency after `rebuild`) shaped like the response models in contracts/api.yaml,
+so the backend can wrap them with `Model.model_validate(...)` without this package importing
+backend code. Every response carries `source`: "synthetic" (the simulated world), "uploaded"
+(after `rebuild`) or "reports" (model leaderboards, which mix real and synthetic tasks, each
+labelled).
 
-Reads data/processed/engine/plan_seed0.parquet and ml/reports/allocation_synthetic.json, both
-written by `uv run python -m engine.backtest`.
+All functions read one planning context: lots, demand scenarios, contract candidates with their
+scenario profits, contract terms, the release rule, bookings and the current plan. The synthetic
+context comes from `engine.backtest` (data/processed/engine/plan_seed0.parquet and
+ml/reports/allocation_synthetic.json); `rebuild(dataset_id)` replaces it with one built from an
+upload (engine/upload.py). Synthetic contract terms are assumptions
+(ml/reports/synthetic_assumptions.md).
 """
 
 import json
+import time
 from functools import cache
 from pathlib import Path
 
@@ -18,21 +25,36 @@ import pandas as pd
 
 from engine import backtest, plan
 from ml import synth
+from ml.data import canonical
 
+ROOT = Path(__file__).resolve().parents[1]
 PLAN = backtest.OUT / "plan_seed0.parquet"
-REPORT = Path(__file__).resolve().parents[1] / "ml" / "reports" / "allocation_synthetic.json"
+REPORTS = ROOT / "ml" / "reports"
+REPORT = REPORTS / "allocation_synthetic.json"
+UPLOADS = ROOT / "data" / "processed" / "uploads"
 SEED, ORIGIN = 0, backtest.ORIGINS[-1]
+PACE_HISTORY_WEEKS = 8  # booked-to-date history shown before the as-of date
+ALLOCATE_SECONDS = 8.0  # solver time limit for interactive calls
+MAX_UPLOAD_BYTES = 50 * 1024 * 1024
+RELEASE_DUE_DAYS = 14
+ASSUMPTIONS = "ml/reports/synthetic_assumptions.md"
+RELEASE_CHOICES = (7, 14, 21, 30, 45, 60)
+PRICE_GRID = (0.85, 0.9, 0.95, 1.0, 1.05, 1.1, 1.15)
 
 
 def _money(x: float) -> float:
     return round(float(x), 2)
 
 
+def _date(value) -> str | None:
+    return None if value is None or pd.isna(value) else str(pd.Timestamp(value).date())
+
+
 def _reasons(row) -> list[str]:
     if row["option"] == "free_sale":
         return ["No contract earns more than free sale after risk; keep selling on free sale."]
     out = [
-        f"Expected profit over free sale: INR {row['expected_profit']:,.0f}.",
+        f"Expected profit over free sale: {row['expected_profit']:,.0f}.",
         (
             f"Median weekly demand {row['demand_p50']:.0f} units against "
             f"{row['qty_per_night'] * 7} units bought."
@@ -48,21 +70,80 @@ def _reasons(row) -> list[str]:
     return out
 
 
+def _summary(profit: np.ndarray) -> dict:
+    return {
+        "expected_profit": _money(profit.mean()),
+        "profit_p50": _money(np.median(profit)),
+        "prob_loss": round(float((profit < 0).mean()), 4),
+        "cvar95_loss": _money(plan.cvar_loss(profit)),
+    }
+
+
 class ModelEngine:
-    """Implements the backend's Engine interface: portfolio, position, opportunities, allocate."""
+    """Implements the backend's Engine interface and the extra screens' functions."""
 
     def __init__(self, plan_path: Path = PLAN, report_path: Path = REPORT):
+        self.source = "synthetic"
         self.plan = pd.read_parquet(plan_path)
         self.report = json.loads(report_path.read_text())
         self.unit = next(
             r
             for r in self.report["by_unit"]
-            if r["model"] == "milp_cvar" and r["seed"] == SEED and r["origin"] == str(ORIGIN.date())
+            if r["model"] == "milp_cvar"
+            and str(r["seed"]) == str(SEED)
+            and r["origin"] == str(ORIGIN.date())
+        )
+        self.as_of = ORIGIN
+        self._ctx = None  # built on first use (planning inputs take ~20 s cold)
+        self.dataset_id = None
+
+    # ----- context -----------------------------------------------------------------------------
+    def ctx(self) -> dict:
+        if self._ctx is None:
+            self._ctx = _synthetic_context(self.plan)
+        return self._ctx
+
+    def _lot_profit(self, i, option, qty, multiplier, unit_cost, terms=None, scen=None) -> dict:
+        ctx = self.ctx()
+        lot = ctx["lots"].table.iloc[i]
+        terms = terms or ctx["terms_by_lot"][lot["lot_id"]].get(option)
+        share = None
+        if terms and terms["release_days_before"] is not None:
+            share = ctx["release_share"](lot["product_type"], int(terms["release_days_before"]))
+        elasticity = -1.0 if pd.isna(lot["elasticity_est"]) else float(lot["elasticity_est"])
+        return plan.lot_profit(
+            (ctx["scen"] if scen is None else scen)[:, i, :],
+            ctx["lots"].price[i],
+            int(lot["capacity"]),
+            elasticity,
+            option,
+            int(qty),
+            float(multiplier),
+            float(unit_cost),
+            share,
+            np.random.default_rng(i),
+            terms,
+            ctx["fs_share"],
         )
 
+    def _held(self) -> list[int]:
+        return list(self.ctx()["picks"])
+
+    def _lot_index(self, position_id: str) -> int | None:
+        table = self.ctx()["lots"].table
+        match = np.flatnonzero(table["lot_id"].to_numpy() == position_id)
+        return int(match[0]) if len(match) else None
+
+    def _terms(self, lot_id: str, option: str) -> dict | None:
+        if self.source == "synthetic":
+            return synth.params(SEED)["terms"].get(option)
+        return self.ctx()["terms_by_lot"].get(lot_id, {}).get(option)
+
+    # ----- portfolio, positions, radar (shapes unchanged) --------------------------------------
     def _position(self, row) -> dict:
         week = pd.Timestamp(row["week"])
-        release = plan.release_date(row["option"], week)
+        terms = self._terms(row["lot_id"], row["option"])
+        days = None if terms is None else terms["release_days_before"]
         return {
             "id": row["lot_id"],
             "product": row["product_type"],
@@ -83,7 +164,7 @@ class ModelEngine:
                 "p50": round(float(row["demand_p50"]), 1),
                 "p90": round(float(row["demand_p90"]), 1),
             },
-            "release_by": str(release.date()) if release is not None else None,
+            "release_by": _date(week - pd.Timedelta(days=days)) if days is not None else None,
             "reasons": _reasons(row),
             "missing_data": [],
         }
@@ -92,13 +173,22 @@ class ModelEngine:
         bought = self.plan[self.plan["option"] != "free_sale"].sort_values(
             "expected_profit", ascending=False
         )
+        if self.source == "synthetic":
+            budget = self.unit["budget"]
+            expected = self.unit["planned_expected_profit"]
+            downside = self.unit["planned_cvar95_loss"]
+        else:
+            ctx = self.ctx()
+            picks = ctx["picks"]
+            profit = ctx["profits"][picks].sum(axis=0) if picks else np.zeros(1)
+            budget, expected, downside = ctx["budget"], profit.mean(), plan.cvar_loss(profit)
         return {
-            "source": "synthetic",
-            "as_of": str(ORIGIN.date()),
-            "budget": _money(self.unit["budget"]),
+            "source": self.source,
+            "as_of": str(self.as_of.date()),
+            "budget": _money(budget),
             "capital": _money(bought["capital"].sum()),
-            "incremental_profit": _money(self.unit["planned_expected_profit"]),
-            "downside": _money(max(0.0, self.unit["planned_cvar95_loss"])),
+            "incremental_profit": _money(expected),
+            "downside": _money(max(0.0, downside)),
             "positions": [self._position(r) for _, r in bought.iterrows()],
         }
 
@@ -107,23 +197,54 @@ class ModelEngine:
         if match.empty:
             return None
         row = match.iloc[0]
-        return {"source": "synthetic", "position": self._position(row), "pace": self._pace(row)}
+        return {"source": self.source, "position": self._position(row), "pace": self._pace(row)}
 
     def _pace(self, row) -> list[dict]:
-        """Forecast units on the books by days before travel: weekly demand quantiles times the
-        share usually booked by then (from past bookings)."""
-        curve = _booking_curve(row["product_type"])
-        days_out = (pd.Timestamp(row["week"]) - ORIGIN).days
-        return [
-            {
-                "days_before": days,
-                "booked": None,
-                "forecast": {
+        """Booking pace for the lot's week, in units over its 7 nights.
+
+        `booked`: units on the books at that point (bookings made before it, net of
+        cancellations made before it), for every point up to the as-of date. `forecast`:
+        weekly net demand quantiles times the share usually booked by then, from the as-of date
+        on. Both are present at the as-of date, so the lines join.
+        """
+        curve = self._booking_curve(row["product_type"])
+        week = pd.Timestamp(row["week"])
+        days_out = (week - self.as_of).days
+        books = self._week_nights(row["product_key"], week)
+        history = days_out + 7 * PACE_HISTORY_WEEKS
+        points = []
+        for days in sorted(set(range(history // 7 * 7, -1, -7)) | {days_out}, reverse=True):
+            when = week - pd.Timedelta(days=days)
+            point = {"days_before": days, "booked": None, "forecast": None}
+            if when <= self.as_of:
+                point["booked"] = float(_on_books(books, when))
+            if days <= days_out:
+                point["forecast"] = {
                     q: round(float(row[f"demand_{q}"]) * curve(days), 1)
                     for q in ("p10", "p50", "p90")
-                },
-            }
-            for days in range(days_out // 7 * 7, -1, -7)
+                }
+            points.append(point)
+        return points
+
+    def _all_nights(self) -> pd.DataFrame:
+        return _nights() if self.source == "synthetic" else self.ctx()["nights"]
+
+    def _booking_curve(self, product_type: str):
+        nights = self._all_nights()
+        past = nights[(nights["night"] < self.as_of) & nights["cancel_date"].isna()]
+        if "product_type" in past:
+            past = past[past["product_type"] == product_type]
+        lead = np.sort((past["night"] - past["booking_date"]).dt.days.to_numpy())
+        if not len(lead):
+            return lambda days: 1.0
+        return lambda days: float(1 - np.searchsorted(lead, days, side="right") / len(lead))
+
+    def _week_nights(self, product_key: str, week: pd.Timestamp) -> pd.DataFrame:
+        nights = self._all_nights()
+        return nights[
+            (nights["series"] == product_key)
+            & (nights["night"] >= week)
+            & (nights["night"] < week + pd.Timedelta(days=7))
         ]
 
     def opportunities(self, product: str) -> dict:
@@ -150,60 +271,840 @@ class ModelEngine:
             }
             for (destination, week), r in grouped.iterrows()
         ]
-        return {"source": "synthetic", "product": product, "cells": cells}
+        return {"source": self.source, "product": product, "cells": cells}
 
-    def allocate(self, budget: float) -> dict:
-        p = _planning_inputs()
-        cands, limit = p["cands"], backtest.RISK_SHARE * budget
-        chosen = plan.optimise(cands, p["profits"], budget, limit, time_limit=60)
+    # ----- allocation --------------------------------------------------------------------------
+    def allocate(self, budget: float, time_limit: float = ALLOCATE_SECONDS) -> dict:
+        """Re-solve the portfolio for a budget (CVaR95 limit: RISK_SHARE of it). If the solver
+        stops at `time_limit` the best plan found is returned and `solver.cut_short` is true."""
+        start = time.perf_counter()
+        ctx = self.ctx()
+        cands, profits = ctx["cands"], ctx["profits"]
+        limit = backtest.RISK_SHARE * budget
+        chosen, info = _solve(cands, profits, budget, limit, time_limit)
         picked = cands.loc[chosen]
-        profit = p["profits"][chosen].sum(axis=0) if chosen else np.zeros(plan.SCENARIOS)
+        profit = profits[chosen].sum(axis=0) if chosen else np.zeros(profits.shape[1])
         capital = float(picked["capital"].sum())
-        positive = set(cands.loc[cands["expected_profit"] > 0, "lot_id"])
         binding = []
         if capital > 0.99 * budget:
             binding.append("budget")
         if chosen and plan.cvar_loss(profit) > 0.99 * limit:
             binding.append("risk limit (CVaR95)")
+        positive = set(cands.loc[cands["expected_profit"] > 0, "lot_id"])
         return {
-            "source": "synthetic",
+            "source": self.source,
             "method": "mixed-integer optimiser with CVaR95 limit (HiGHS)",
             "budget": _money(budget),
             "capital": _money(capital),
             "incremental_profit": _money(profit.mean()),
             "selected": picked["lot_id"].tolist(),
             "left_out": sorted(positive - set(picked["lot_id"])),
-            # Proposed additions to the contract (see the api.yaml review).
             "risk_limit": _money(limit),
             "downside": _money(max(0.0, plan.cvar_loss(profit))),
             "binding": binding,
-            "lines": [
-                {
-                    "position_id": r["lot_id"],
-                    "instrument": r["option"],
-                    "units": int(r["qty"]) * 7,
-                    "price_multiplier": float(r["multiplier"]),
-                    "capital": _money(r["capital"]),
-                    "incremental_profit": _money(r["expected_profit"]),
-                }
-                for _, r in picked.iterrows()
-            ],
-            "frontier": self.report.get("frontier", []),
+            "lines": _lines(picked),
+            "frontier": self.report.get("frontier", []) if self.source == "synthetic" else [],
+            "solver": {**info, "seconds": round(time.perf_counter() - start, 2)},
         }
+
+    # ----- reports -----------------------------------------------------------------------------
+    def replay(self) -> dict:
+        """Season replay states from ml/reports/replay.json (written by engine/backtest.py).
+
+        Format: {"source": "synthetic", "seed", "planning_date", "note", "weeks": [{
+        "week_start": "YYYY-MM-DD", "events": [{"destination", "kind", "announced_at"}],
+        "policies": {<policy>: {"cumulative_profit" (INR, incremental over free sale,
+        recognised in the travel week), "units_held", "units_released", "units_unsold",
+        "capital_committed" (INR), "releases_due_next_2_weeks"}}}]}. Policies:
+        last_year_growth, mean_forecast, greedy, newsvendor, milp_cvar.
+        """
+        data = json.loads((REPORTS / "replay.json").read_text())
+        return {"source": "synthetic", **{k: v for k, v in data.items() if k != "synthetic"}}
+
+    def models(self) -> dict:
+        """Leaderboards from the selection step (ml/reports/leaderboard.json), one per task and
+        dataset, with chosen model, scores, intervals and the decision note's reason."""
+        board = json.loads((REPORTS / "leaderboard.json").read_text())
+        keys = (
+            "task",
+            "dataset",
+            "deciding_metric",
+            "higher_is_better",
+            "units_scored",
+            "coverage_target",
+            "coverage_guard",
+            "rule_choice",
+            "best",
+            "champion",
+            "previous_champion",
+            "promotion",
+            "models",
+            "data_fingerprint",
+            "seed",
+        )
+        tasks = []
+        for key, entry in board["entries"].items():
+            note = _note_for(entry["task"], entry["dataset"])
+            tasks.append(
+                {
+                    "key": key,
+                    "source": "synthetic" if entry["synthetic"] else "real data",
+                    **{k: entry[k] for k in keys},
+                    "reason": _section(note, "Reason"),
+                    "limits": [
+                        line[2:]
+                        for line in _section(note, "Limits").splitlines()
+                        if line.startswith("- ")
+                    ],
+                }
+            )
+        return {"source": "reports", "rule": board["rule"], "tasks": tasks}
+
+    # ----- 1. disruption stress test -----------------------------------------------------------
+    def stress(
+        self,
+        destination: str,
+        starts_on: str,
+        ends_on: str,
+        demand_shock: float,
+        kind: str = "disruption",
+    ) -> dict:
+        """Re-score every held position under a demand shock.
+
+        `demand_shock` multiplies demand on the affected nights (0.6 = 40% less demand) for lots
+        in `destination` with nights between `starts_on` and `ends_on` (ISO dates). Positions are
+        re-scored on the same scenarios. Action per position:
+          "release": a releasable contract whose release date is still ahead, where returning
+            units raises expected profit under the shock (units to return are given);
+          "resell": a contract that can no longer be released and is expected to lose money
+            under the shock (sell the excess through other channels before travel);
+          "hold": otherwise.
+        """
+        if demand_shock < 0:
+            raise ValueError("demand_shock must be >= 0 (a multiplier: 0.6 = 40% less demand)")
+        start_clock = time.perf_counter()
+        ctx = self.ctx()
+        lots, cands = ctx["lots"], ctx["cands"]
+        start, end = pd.Timestamp(starts_on), pd.Timestamp(ends_on)
+        scen = ctx["scen"].copy()
+        hit = set()
+        for i, lot in enumerate(lots.table.itertuples()):
+            if lot.destination != destination:
+                continue
+            nights = pd.date_range(lot.week, periods=7)
+            mask = (nights >= start) & (nights <= end)
+            if mask.any():
+                scen[:, i, mask] = np.round(scen[:, i, mask] * demand_shock)
+                hit.add(i)
+        n = scen.shape[0]
+        total_before, total_after = np.zeros(n), np.zeros(n)
+        positions = []
+        for idx in self._held():
+            row = cands.loc[idx]
+            i = int(row["lot"])
+            lot = lots.table.iloc[i]
+            before = ctx["profits"][idx]
+            after = before
+            if i in hit:
+                after = self._lot_profit(
+                    i, row["option"], row["qty"], row["multiplier"], row["unit_cost"], scen=scen
+                )["profit"]
+            total_before += before
+            total_after += after
+            terms = ctx["terms_by_lot"][row["lot_id"]].get(row["option"])
+            days = None if terms is None else terms["release_days_before"]
+            release_by = None if days is None else lot["week"] - pd.Timedelta(days=days)
+            action, reason, release_units = "hold", "Not affected by the event.", 0
+            if i in hit:
+                reason = (
+                    f"Expected profit moves from {before.mean():,.0f} to {after.mean():,.0f}; "
+                    "holding is still the best option."
+                )
+                if release_by is not None and release_by > self.as_of:
+                    same = cands[
+                        (cands["lot"] == i)
+                        & (cands["option"] == row["option"])
+                        & (cands["multiplier"] == row["multiplier"])
+                        & (cands["qty"] <= row["qty"])
+                    ]
+                    options = {
+                        j: self._lot_profit(
+                            i,
+                            row["option"],
+                            cands.loc[j, "qty"],
+                            row["multiplier"],
+                            row["unit_cost"],
+                            scen=scen,
+                        )["profit"].mean()
+                        for j in same.index
+                    }
+                    best = max(options, key=options.get)
+                    if cands.loc[best, "qty"] < row["qty"] and options[best] > after.mean():
+                        release_units = int(row["qty"] - cands.loc[best, "qty"]) * 7
+                        action = "release"
+                        reason = (
+                            f"Return {release_units} units by {release_by.date()}: expected "
+                            f"profit rises from {after.mean():,.0f} to {options[best]:,.0f} "
+                            "under the shock."
+                        )
+                elif after.mean() < 0:
+                    action = "resell"
+                    reason = (
+                        "The contract can no longer be released and is expected to lose "
+                        f"{-after.mean():,.0f} under the shock; resell the excess units through "
+                        "other channels before travel."
+                    )
+            positions.append(
+                {
+                    "id": row["lot_id"],
+                    "product": lot["product_type"],
+                    "destination": lot["destination"],
+                    "week_start": str(lot["week"].date()),
+                    "units": int(row["qty"]) * 7,
+                    "affected": i in hit,
+                    "expected_profit_before": _money(before.mean()),
+                    "expected_profit_after": _money(after.mean()),
+                    "profit_p50_before": _money(np.median(before)),
+                    "profit_p50_after": _money(np.median(after)),
+                    "prob_loss_before": round(float((before < 0).mean()), 4),
+                    "prob_loss_after": round(float((after < 0).mean()), 4),
+                    "release_by": _date(release_by),
+                    "recommended_action": action,
+                    "release_units": release_units,
+                    "reason": reason,
+                }
+            )
+        before_s, after_s = _summary(total_before), _summary(total_after)
+        exposed = [j for j in self._held() if int(cands.loc[j, "lot"]) in hit]
+        return {
+            "source": self.source,
+            "event": {
+                "kind": kind,
+                "destination": destination,
+                "starts_on": starts_on,
+                "ends_on": ends_on,
+                "demand_shock": demand_shock,
+            },
+            "as_of": str(self.as_of.date()),
+            "lots_hit": sorted(lots.table.iloc[i]["lot_id"] for i in hit),
+            "exposed_capital": _money(cands.loc[exposed, "capital"].sum()) if exposed else 0.0,
+            "positions": positions,
+            "portfolio_before": before_s,
+            "portfolio_after": after_s,
+            "cvar95_change": _money(after_s["cvar95_loss"] - before_s["cvar95_loss"]),
+            "seconds": round(time.perf_counter() - start_clock, 2),
+        }
+
+    # ----- 2. contract-term value --------------------------------------------------------------
+    def term_value(self, position_id: str) -> dict:
+        """Each contract this lot could be bought on, scored on the same scenarios at the
+        position's quantity and price: free sale, a releasable allotment at each release-days
+        choice, a guaranteed block, an air series at each release-days choice, and a direct
+        contract (not modelled). `value_vs_chosen` is the change in expected profit against the
+        position's current contract; rows of one instrument that differ only in release days
+        give the value of an earlier or later release date. Synthetic contract terms are
+        assumptions: see ml/reports/synthetic_assumptions.md.
+        """
+        ctx = self.ctx()
+        i = self._lot_index(position_id)
+        if i is None:
+            return {"source": self.source, "position_id": position_id, "error": "unknown lot"}
+        lot = ctx["lots"].table.iloc[i]
+        held = [j for j in self._held() if int(ctx["cands"].loc[j, "lot"]) == i]
+        if held:
+            row = ctx["cands"].loc[held[0]]
+            qty, mult, chosen = int(row["qty"]), float(row["multiplier"]), row["option"]
+        else:
+            qty = max(1, round(float(np.nanmean(ctx["lots"].p50[i]))))
+            mult, chosen = 1.0, None
+        rows = [
+            {
+                "instrument": "free_sale",
+                "modelled": True,
+                "unit_cost": _money(ctx["fs_share"] * float(np.mean(ctx["lots"].price[i]))),
+                "release_days_before": None,
+                "cancellation_terms": "no commitment; each unit bought when sold",
+                "current_terms": chosen is None,
+                **_summary(self._lot_profit(i, "free_sale", 0, mult, 0.0)["profit"]),
+            }
+        ]
+        for option, base in ctx["terms_by_lot"][lot["lot_id"]].items():
+            choices = [base["release_days_before"]]
+            if base["release_days_before"] is not None:
+                choices = sorted(set(RELEASE_CHOICES) | {base["release_days_before"]})
+            for days in choices:
+                if days is not None and lot["week"] - pd.Timedelta(days=days) <= self.as_of:
+                    continue
+                terms = {**base, "release_days_before": days}
+                profit = self._lot_profit(i, option, qty, mult, base["unit_cost"], terms)["profit"]
+                rows.append(
+                    {
+                        "instrument": option,
+                        "modelled": True,
+                        "unit_cost": _money(base["unit_cost"]),
+                        "release_days_before": days,
+                        "release_by": None
+                        if days is None
+                        else _date(lot["week"] - pd.Timedelta(days=days)),
+                        "cancellation_terms": "no release; every unit is paid"
+                        if days is None
+                        else f"unsold units can be returned up to {days} days before travel; "
+                        f"{base['refund_after_release']:.0%} refund on units unsold after that",
+                        "pay_share_upfront": base["pay_share_upfront"],
+                        "current_terms": option == chosen and days == base["release_days_before"],
+                        **_summary(profit),
+                    }
+                )
+        rows.append(
+            {
+                "instrument": "direct_contract",
+                "modelled": False,
+                "note": "not modelled: no direct-contract terms exist in the data or the "
+                "synthetic world",
+            }
+        )
+        chosen_row = next(r for r in rows if r.get("current_terms"))
+        for r in rows:
+            if r.get("modelled"):
+                r["value_vs_chosen"] = _money(r["expected_profit"] - chosen_row["expected_profit"])
+        return {
+            "source": self.source,
+            "position_id": position_id,
+            "week_start": str(lot["week"].date()),
+            "qty_per_night": qty,
+            "price_multiplier": mult,
+            "chosen": {k: chosen_row.get(k) for k in ("instrument", "release_days_before")},
+            "options": rows,
+            "assumptions": ASSUMPTIONS
+            if self.source == "synthetic"
+            else "uploaded supplier_terms; whole cost paid at signing (engine/upload.py)",
+        }
+
+    # ----- 3. negotiation brief ----------------------------------------------------------------
+    def negotiation(self, position_id: str) -> dict:
+        """Negotiation brief for one lot, plain text fields only.
+
+        walk_away_price: unit cost at which expected profit over free sale reaches zero (free
+        sale is the alternative if there is no deal). target_price: unit cost at which even the
+        worst 5% of scenarios break even (CVaR95 loss = 0). The ask lists better terms ranked by
+        their value from `term_value`, then the largest worthwhile block size.
+        """
+        ctx = self.ctx()
+        i = self._lot_index(position_id)
+        if i is None:
+            return {"source": self.source, "position_id": position_id, "error": "unknown lot"}
+        values = self.term_value(position_id)
+        lot = ctx["lots"].table.iloc[i]
+        option = values["chosen"]["instrument"]
+        contracts = ctx["terms_by_lot"][lot["lot_id"]]
+        if option in (None, "free_sale"):
+            if not contracts:
+                return {
+                    "source": self.source,
+                    "position_id": position_id,
+                    "summary": "No contract is available for this lot; stay on free sale.",
+                }
+            option = next(iter(contracts))
+        terms = dict(contracts[option])
+        qty, mult = values["qty_per_night"], values["price_multiplier"]
+
+        def profit_at(cost: float) -> np.ndarray:
+            return self._lot_profit(i, option, qty, mult, cost, terms)["profit"]
+
+        p0, p1 = profit_at(0.0).mean(), profit_at(1.0).mean()
+        slope = p0 - p1
+        walk_away = p0 / slope if slope > 0 and p0 > 0 else None
+        target = None
+        if walk_away is not None:
+            low, high = 0.0, walk_away
+            for _ in range(40):  # CVaR95 loss rises with the unit cost
+                mid = (low + high) / 2
+                low, high = (mid, high) if plan.cvar_loss(profit_at(mid)) <= 0 else (low, mid)
+            target = low
+        current = terms["unit_cost"]
+        better = [
+            r
+            for r in values["options"]
+            if r.get("modelled") and r["instrument"] == option and r["value_vs_chosen"] > 0
+        ]
+        asks = [
+            {
+                "ask": f"Release date {r['release_days_before']} days before travel "
+                f"({r['release_by']}) instead of {terms['release_days_before']} days",
+                "value": r["value_vs_chosen"],
+                "evidence": f"Expected profit {r['expected_profit']:,.0f} against "
+                f"{r['expected_profit'] - r['value_vs_chosen']:,.0f} on current terms at the "
+                "same quantity and price, over 200 scenarios.",
+            }
+            for r in sorted(better, key=lambda r: -r["value_vs_chosen"])
+        ]
+        max_qty = _max_quantity(self, i, option, mult, current, terms, qty)
+        asks.append(
+            {
+                "ask": f"Block size up to {max_qty} units per night (plan: {qty})",
+                "value": None,
+                "evidence": "Largest quantity whose expected profit over free sale is still "
+                f"positive at the current unit cost {current:,.0f}.",
+            }
+        )
+        chosen_profit = profit_at(current)
+        risks = [
+            (
+                "Chance of losing money on this lot at current terms: "
+                f"{(chosen_profit < 0).mean():.0%} of scenarios."
+            ),
+            (
+                f"Average result in the worst 5% of scenarios: {-plan.cvar_loss(chosen_profit):,.0f} "
+                "(negative means a loss)."
+            ),
+        ]
+        weekly = ctx.get("risk", {}).get("weekly_probability", {}).get(lot["destination"])
+        if weekly is not None:
+            risks.append(
+                f"Estimated weekly chance of a disruption in {lot['destination']}, from past "
+                f"events: {weekly:.0%}."
+            )
+        if self.source == "synthetic":
+            risks.append("All terms and prices here are SYNTHETIC assumptions, not TBO data.")
+        return {
+            "source": self.source,
+            "position_id": position_id,
+            "instrument": option,
+            "current_price": _money(current),
+            "target_price": None if target is None else _money(target),
+            "walk_away_price": None if walk_away is None else _money(walk_away),
+            "evidence": {
+                "target_price": "Unit cost at which the average of the worst 5% of 200 demand "
+                "scenarios breaks even against free sale, at the planned quantity and price.",
+                "walk_away_price": "Unit cost at which expected profit over free sale is zero; "
+                "above it free sale is better.",
+            },
+            "ask": asks,
+            "risks": risks,
+            "assumptions": values["assumptions"],
+        }
+
+    # ----- 4. pricing --------------------------------------------------------------------------
+    def pricing(self, position_id: str) -> dict:
+        """Price grid for one lot from the chosen elasticity model (log-log regression with
+        calendar controls, ml/reports/elasticity_synthetic.md): expected units sold, expected
+        profit over free sale and its p10/p90 at each price, the elasticity estimate with its
+        95% interval, and the recommended price (highest expected profit). Elasticity has only
+        been validated on SYNTHETIC data."""
+        ctx = self.ctx()
+        i = self._lot_index(position_id)
+        if i is None:
+            return {"source": self.source, "position_id": position_id, "error": "unknown lot"}
+        lot = ctx["lots"].table.iloc[i]
+        estimate = _elasticity_with_interval(self, lot["product_key"])
+        if estimate is None:
+            return {
+                "source": self.source,
+                "position_id": position_id,
+                "synthetic": self.source == "synthetic",
+                "error": "no elasticity estimate for this product (needs price variation and "
+                "at least 60 open nights)",
+            }
+        held = [j for j in self._held() if int(ctx["cands"].loc[j, "lot"]) == i]
+        if held:
+            row = ctx["cands"].loc[held[0]]
+            option, qty, cost = row["option"], int(row["qty"]), float(row["unit_cost"])
+        else:
+            option, qty, cost = "free_sale", 0, 0.0
+        base_price = float(np.mean(ctx["lots"].price[i]))
+        grid = []
+        for m in PRICE_GRID:
+            out = self._lot_profit(i, option, qty, m, cost)
+            sold = out["demand"] - out["missed"]
+            grid.append(
+                {
+                    "price_multiplier": m,
+                    "price": _money(base_price * m),
+                    "expected_units": round(float(sold.mean()), 1),
+                    "expected_profit": _money(out["profit"].mean()),
+                    "profit_p10": _money(np.quantile(out["profit"], 0.1)),
+                    "profit_p90": _money(np.quantile(out["profit"], 0.9)),
+                }
+            )
+        return {
+            "source": self.source,
+            "position_id": position_id,
+            "synthetic": self.source == "synthetic",
+            "instrument": option,
+            "qty_per_night": qty,
+            "list_price": _money(base_price),
+            "elasticity": estimate,
+            "recommended": max(grid, key=lambda g: g["expected_profit"]),
+            "grid": grid,
+            "caution": "Elasticity has only been validated on SYNTHETIC data "
+            "(ml/reports/elasticity_synthetic.md). Profit is over free sale on the plan's "
+            "scenarios.",
+        }
+
+    # ----- 5. position monitor -----------------------------------------------------------------
+    def monitor(self) -> dict:
+        """Per held position at the as-of date: units booked to date, expected pickup to date
+        (p10/p50/p90 = weekly demand quantiles x the share usually booked by then), status
+        against that band ("behind" below p10, "ahead" above p90, else "on_track"), days to the
+        release date and whether a release decision is due within RELEASE_DUE_DAYS."""
+        rows = []
+        for _, row in self.plan[self.plan["option"] != "free_sale"].iterrows():
+            week = pd.Timestamp(row["week"])
+            share = self._booking_curve(row["product_type"])((week - self.as_of).days)
+            band = {q: round(float(row[f"demand_{q}"]) * share, 1) for q in ("p10", "p50", "p90")}
+            booked = float(_on_books(self._week_nights(row["product_key"], week), self.as_of))
+            if booked < band["p10"]:
+                status = "behind"
+            elif booked > band["p90"]:
+                status = "ahead"
+            else:
+                status = "on_track"
+            terms = self._terms(row["lot_id"], row["option"])
+            days = None if terms is None else terms["release_days_before"]
+            release_by = None if days is None else week - pd.Timedelta(days=days)
+            to_release = None if release_by is None else int((release_by - self.as_of).days)
+            rows.append(
+                {
+                    "id": row["lot_id"],
+                    "destination": row["destination"],
+                    "week_start": str(week.date()),
+                    "instrument": row["option"],
+                    "units": int(row["qty_per_night"]) * 7,
+                    "booked_to_date": booked,
+                    "expected_to_date": band,
+                    "status": status,
+                    "release_by": _date(release_by),
+                    "days_to_release": to_release,
+                    "release_decision_due": to_release is not None
+                    and 0 <= to_release <= RELEASE_DUE_DAYS,
+                }
+            )
+        counts = pd.Series([r["status"] for r in rows], dtype=object).value_counts().to_dict()
+        return {
+            "source": self.source,
+            "as_of": str(self.as_of.date()),
+            "positions": rows,
+            "counts": {k: int(counts.get(k, 0)) for k in ("behind", "on_track", "ahead")},
+            "release_decisions_due": int(sum(r["release_decision_due"] for r in rows)),
+        }
+
+    # ----- 6. data hub -------------------------------------------------------------------------
+    def ingest(self, path: str, kind: str, dataset_id: str | None = None) -> dict:
+        """Validate an uploaded CSV or Parquet file against the canonical table `kind`
+        (contracts/schema.md) and store it under data/processed/uploads/<dataset_id>/.
+
+        Rejects files over 50 MB, other file types and unknown columns. Files are only parsed
+        as data (pandas CSV and Parquet readers); nothing in an upload is executed. Returns row
+        counts, errors with row numbers (1 = first data row), coverage dates and the readiness
+        verdict. A dataset collects several tables under one `dataset_id`.
+        """
+        file = Path(path)
+        fail = {"source": "uploaded", "accepted": False, "kind": kind, "file": file.name}
+        if kind not in canonical.tables():
+            return {**fail, "errors": [f"unknown kind {kind!r}"]}
+        if not file.is_file():
+            return {**fail, "errors": ["file not found"]}
+        if file.stat().st_size > MAX_UPLOAD_BYTES:
+            return {**fail, "errors": ["file is larger than 50 MB"]}
+        suffix = file.suffix.lower()
+        if suffix not in (".csv", ".parquet"):
+            return {**fail, "errors": ["only .csv and .parquet files are accepted"]}
+        try:
+            frame = pd.read_csv(file) if suffix == ".csv" else pd.read_parquet(file)
+        except Exception as exc:  # noqa: BLE001 - any parse failure is reported, not raised
+            return {**fail, "errors": [f"could not read the file: {type(exc).__name__}"]}
+        unknown = sorted(set(frame.columns) - {f.name for f in canonical.tables()[kind]})
+        if unknown:
+            return {
+                **fail,
+                "rows": len(frame),
+                "errors": [f"unknown columns: {', '.join(unknown)}"],
+            }
+        report = canonical.readiness(kind, frame)
+        accepted = report["verdict"] == "ready"
+        dataset_id = dataset_id or _fingerprint(file)
+        out = {
+            "source": "uploaded",
+            "accepted": accepted,
+            "dataset_id": dataset_id if accepted else None,
+            "kind": kind,
+            "file": file.name,
+            "rows": len(frame),
+            "verdict": report["verdict"],
+            "reasons": report["reasons"],
+            "errors": report["errors"],
+            "row_errors": _row_errors(kind, frame)[:200],
+            "missing_optional": report["missing_optional"],
+            "coverage": _coverage(kind, frame) if accepted else None,
+        }
+        if accepted:
+            folder = UPLOADS / dataset_id
+            folder.mkdir(parents=True, exist_ok=True)
+            canonical.validate(kind, frame).to_parquet(folder / f"{kind}.parquet", index=False)
+            meta_path = folder / "meta.json"
+            meta = (
+                json.loads(meta_path.read_text())
+                if meta_path.exists()
+                else {"dataset_id": dataset_id, "tables": {}}
+            )
+            meta["tables"][kind] = {
+                "file": file.name,
+                "rows": len(frame),
+                "coverage": out["coverage"],
+            }
+            meta_path.write_text(json.dumps(meta, indent=2, default=str) + "\n")
+        return out
+
+    def datasets(self) -> list[dict]:
+        """Uploaded datasets with their tables, rows and coverage dates."""
+        if not UPLOADS.exists():
+            return []
+        return [
+            {
+                "source": "uploaded",
+                **json.loads((d / "meta.json").read_text()),
+                "active": d.name == self.dataset_id,
+            }
+            for d in sorted(UPLOADS.iterdir())
+            if (d / "meta.json").exists()
+        ]
+
+    def rebuild(self, dataset_id: str) -> dict:
+        """Forecast and plan on an uploaded dataset and switch the engine to it ("source":
+        "uploaded"). Needs a `bookings` table; `supplier_terms` and `inventory_snapshots` are
+        used when present. Without supplier terms nothing is bought and the verdict is
+        "cannot recommend"."""
+        from engine import upload
+
+        folder = UPLOADS / dataset_id
+        if not (folder / "bookings.parquet").exists():
+            return {
+                "source": "uploaded",
+                "dataset_id": dataset_id,
+                "switched": False,
+                "verdict": "cannot recommend",
+                "reasons": ["no bookings table uploaded"],
+            }
+        start = time.perf_counter()
+        tables = {
+            name: pd.read_parquet(folder / f"{name}.parquet")
+            for name in ("bookings", "supplier_terms", "inventory_snapshots")
+            if (folder / f"{name}.parquet").exists()
+        }
+        built = upload.build(
+            tables["bookings"], tables.get("supplier_terms"), tables.get("inventory_snapshots")
+        )
+        kinds = tables["bookings"][["product_key", "product_type"]].drop_duplicates()
+        built["nights"] = built["nights"].merge(
+            kinds.rename(columns={"product_key": "series"}), on="series", how="left"
+        )
+        self._ctx = built
+        self.source, self.as_of, self.dataset_id = "uploaded", built["as_of"], dataset_id
+        self.plan = backtest.plan_table({**built, "picks": {"milp_cvar": built["picks"]}})
+        return {
+            "source": "uploaded",
+            "dataset_id": dataset_id,
+            "switched": True,
+            "as_of": str(self.as_of.date()),
+            "verdict": built["verdict"],
+            "reasons": built["reasons"],
+            "lots": len(built["lots"].table),
+            "positions": int((self.plan["option"] != "free_sale").sum()),
+            "seconds": round(time.perf_counter() - start, 1),
+        }
+
+
+# ----- helpers -----------------------------------------------------------------------------------
+def _lines(picked: pd.DataFrame) -> list[dict]:
+    return [
+        {
+            "position_id": r["lot_id"],
+            "instrument": r["option"],
+            "units": int(r["qty"]) * 7,
+            "price_multiplier": float(r["multiplier"]),
+            "capital": _money(r["capital"]),
+            "incremental_profit": _money(r["expected_profit"]),
+        }
+        for _, r in picked.iterrows()
+    ]
+
+
+def _solve(cands, profits, budget, limit, time_limit):
+    """Optimise over candidates that can add expected profit, mapping picks back."""
+    keep = np.flatnonzero(cands["expected_profit"].to_numpy() > 0)
+    if keep.size == 0:
+        return [], {"status": "no candidate adds expected profit", "cut_short": False}
+    sub = cands.iloc[keep].reset_index(drop=True)
+    sub["lot"] = pd.factorize(sub["lot"])[0]
+    picks, info = plan.optimise(
+        sub, profits[keep], budget, limit, time_limit=time_limit, return_info=True
+    )
+    return [int(cands.index[keep[j]]) for j in picks], info
+
+
+def _max_quantity(engine, i, option, mult, cost, terms, start) -> int:
+    """Largest quantity per night with positive expected profit: coarse grid, then bisection."""
+
+    def positive(qty: int) -> bool:
+        return engine._lot_profit(i, option, qty, mult, cost, terms)["profit"].mean() > 0
+
+    upper = max(3 * start, 10)
+    grid = sorted({max(1, round(upper * k / 20)) for k in range(1, 21)})
+    good = [q for q in grid if positive(q)]
+    if not good:
+        return 0
+    low = max(good)
+    above = [q for q in grid if q > low]
+    if not above:
+        return low
+    high = above[0]
+    while high - low > 1:
+        mid = (low + high) // 2
+        low, high = (mid, high) if positive(mid) else (low, mid)
+    return low
+
+
+def _on_books(nights: pd.DataFrame, when: pd.Timestamp) -> int:
+    live = (nights["booking_date"] < when) & (
+        nights["cancel_date"].isna() | (nights["cancel_date"] >= when)
+    )
+    return int(live.sum())
+
+
+def _elasticity_with_interval(engine, product_key: str) -> dict | None:
+    """The validated estimator (ml/tasks/elasticity.py, `loglog_controls`) on the same data it
+    was validated on: requests per night (all of them, including refused ones) against price,
+    with month, weekday, holiday and trend controls, nights before the as-of date; 95% interval
+    from the OLS standard error. Synthetic world only: uploads are planned at one price per
+    product, so no estimate is made."""
+    from ml.tasks import elasticity
+
+    if engine.source != "synthetic":
+        return None
+    frame = elasticity.panel(SEED)
+    frame = frame[(frame["product_key"] == product_key) & (frame["travel_date"] < ORIGIN)]
+    if len(frame) < 60:
+        return None
+    x = np.column_stack([frame["log_p"], elasticity.controls(frame)])
+    y = frame["log_q"].to_numpy()
+    beta, *_ = np.linalg.lstsq(x, y, rcond=None)
+    resid = y - x @ beta
+    cov = (resid @ resid / max(len(y) - x.shape[1], 1)) * np.linalg.pinv(x.T @ x)
+    se = float(np.sqrt(cov[0, 0]))
+    return {
+        "estimate": round(float(beta[0]), 3),
+        "ci95": [round(float(beta[0] - 1.96 * se), 3), round(float(beta[0] + 1.96 * se), 3)],
+        "method": "log-log regression of requests on price with month, weekday, holiday and "
+        "trend controls (the estimator chosen in ml/reports/elasticity_synthetic.md)",
+        "nights": len(frame),
+    }
+
+
+def _row_errors(kind: str, frame: pd.DataFrame) -> list[dict]:
+    """Validation failures with row numbers (1 = first data row)."""
+    import pandera.errors
+
+    known = [c for c in frame.columns if c in {f.name for f in canonical.tables()[kind]}]
+    try:
+        canonical.schema(kind).validate(frame[known], lazy=True)
+    except pandera.errors.SchemaErrors as exc:
+        return [
+            {
+                "row": None if pd.isna(r["index"]) else int(r["index"]) + 1,
+                "column": r["column"],
+                "check": str(r["check"]),
+                "value": None if pd.isna(r["failure_case"]) else str(r["failure_case"]),
+            }
+            for _, r in exc.failure_cases.iterrows()
+        ]
+    return []
+
+
+def _coverage(kind: str, frame: pd.DataFrame) -> dict:
+    known_at = canonical.known_at(kind)
+    out = {}
+    for column in (known_at, "travel_date", "starts_on", "valid_from"):
+        if column in frame:
+            values = pd.to_datetime(frame[column], errors="coerce", utc=column == known_at)
+            out[column] = [_date(values.min()), _date(values.max())]
+    return out
+
+
+def _fingerprint(file: Path) -> str:
+    import hashlib
+
+    digest = hashlib.sha256()
+    with file.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()[:12]
+
+
+def _note_for(task: str, dataset: str) -> str:
+    for name in (f"{task}_{dataset}", f"{task}_dgca"):
+        path = REPORTS / f"{name}.md"
+        if path.exists():
+            return path.read_text()
+    return ""
+
+
+def _section(text: str, label: str) -> str:
+    import re
+
+    match = re.search(rf"\*\*{label}\.\*\*(.*?)(?=\n\*\*[A-Z]|\Z)", text, re.DOTALL)
+    return match.group(1).strip() if match else ""
 
 
 @cache
 def _planning_inputs() -> dict:
-    return backtest.plan_all(SEED, ORIGIN)
+    """Synthetic planning inputs (lots, scenarios, candidates); cached for warm calls."""
+    return backtest.plan_inputs(SEED, ORIGIN)
 
 
 @cache
-def _booking_curve(product_type: str):
-    bookings = synth.load(SEED, "bookings")
-    past = bookings[
-        (bookings["travel_date"] < ORIGIN)
-        & (bookings["status"] != "cancelled")
-        & (bookings["product_type"] == product_type)
-    ]
-    lead = np.sort((past["travel_date"] - past["booked_at"].dt.tz_localize(None)).dt.days)
-    return lambda days: float(1 - np.searchsorted(lead, days, side="right") / len(lead))
+def _nights() -> pd.DataFrame:
+    b = synth.load(SEED, "bookings")
+    return pd.DataFrame(
+        {
+            "series": b["product_key"],
+            "product_type": b["product_type"],
+            "night": b["travel_date"],
+            "booking_date": b["booked_at"].dt.tz_localize(None),
+            "cancel_date": b["cancelled_at"].dt.tz_localize(None),
+        }
+    )
+
+
+@cache
+def _release_share(product_type: str, days: int) -> float:
+    return plan.release_share(SEED, ORIGIN, product_type, days)
+
+
+def _synthetic_context(plan_table: pd.DataFrame) -> dict:
+    p = _planning_inputs()
+    world = synth.params(SEED)
+    costs = plan.unit_costs(SEED, p["lots"])
+    terms_by_lot = {
+        lot.lot_id: {
+            option: {**world["terms"][option], "unit_cost": costs[(lot.lot_id, option)]}
+            for option in plan.OPTIONS[lot.product_type]
+            if (lot.lot_id, option) in costs
+        }
+        for lot in p["lots"].table.itertuples()
+    }
+    bought = plan_table[plan_table["option"] != "free_sale"][
+        ["lot_id", "option", "qty_per_night", "multiplier"]
+    ].rename(columns={"qty_per_night": "qty"})
+    merged = p["cands"].reset_index().merge(bought, on=["lot_id", "option", "qty", "multiplier"])
+    return {
+        **p,
+        "source": "synthetic",
+        "as_of": ORIGIN,
+        "picks": merged["index"].astype(int).tolist(),
+        "terms_by_lot": terms_by_lot,
+        "fs_share": world["free_sale_cost_share_of_price"],
+        "release_share": _release_share,
+        "nights": _nights(),
+        "verdict": "ready",
+        "reasons": [],
+    }

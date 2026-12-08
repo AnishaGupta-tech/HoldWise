@@ -117,7 +117,7 @@ def build(
         mine = fc[fc["series"] == product].set_index("night")
         for week in weeks:
             part = mine.reindex(pd.date_range(week, periods=7))
-            lot_id = f"{product.split(':')[0]}-{week.date()}"
+            lot_id = f"{product.replace(':', '-')}-{week.date()}"  # unique per product
             rows.append(
                 {
                     "lot_id": lot_id,

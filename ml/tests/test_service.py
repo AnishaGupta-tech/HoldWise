@@ -193,3 +193,20 @@ def test_rebuild_switches_to_uploaded_data(tmp_path, monkeypatch):
     result = engine.rebuild("resort")
     assert result["switched"] and engine.portfolio()["source"] == "uploaded"
     assert result["verdict"] == "cannot recommend"  # no supplier terms uploaded
+
+
+def test_rebuild_with_demo_supplier_terms_buys_contracts(tmp_path, monkeypatch):
+    from ml.data import hotel
+    from scripts import demo_upload
+
+    monkeypatch.setattr(service, "UPLOADS", tmp_path / "uploads")
+    engine = service.ModelEngine()
+    frame = hotel.load()
+    bookings = hotel.to_bookings(frame[frame["hotel"] == "Resort Hotel"])
+    bookings.to_parquet(tmp_path / "bookings.parquet")
+    assert engine.ingest(str(tmp_path / "bookings.parquet"), "bookings", "demo")["accepted"]
+    assert engine.ingest(str(demo_upload.TERMS), "supplier_terms", "demo")["accepted"]
+    result = engine.rebuild("demo")
+    assert result["verdict"] == "ready" and result["positions"] > 0
+    lots = engine.ctx()["lots"].table
+    assert lots["lot_id"].is_unique  # one lot per product and week, room types not merged

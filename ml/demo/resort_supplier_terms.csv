@@ -1,0 +1,17 @@
+term_id,quoted_at,supplier_id,product_type,product_key,contract_type,valid_from,valid_to,unit_cost,currency,release_days_before,refund_pct_after_release
+PT-RESORT:A:releasable_allotment,2017-08-31,DEMO-SUPPLIER,hotel,PT-RESORT:A,releasable_allotment,2017-09-01,2018-02-28,50.4,EUR,21,0.0
+PT-RESORT:A:guaranteed_block,2017-08-31,DEMO-SUPPLIER,hotel,PT-RESORT:A,guaranteed_block,2017-09-01,2018-02-28,46.8,EUR,,0.0
+PT-RESORT:B:releasable_allotment,2017-08-31,DEMO-SUPPLIER,hotel,PT-RESORT:B,releasable_allotment,2017-09-01,2018-02-28,75.6,EUR,21,0.0
+PT-RESORT:B:guaranteed_block,2017-08-31,DEMO-SUPPLIER,hotel,PT-RESORT:B,guaranteed_block,2017-09-01,2018-02-28,70.2,EUR,,0.0
+PT-RESORT:C:releasable_allotment,2017-08-31,DEMO-SUPPLIER,hotel,PT-RESORT:C,releasable_allotment,2017-09-01,2018-02-28,143.0,EUR,21,0.0
+PT-RESORT:C:guaranteed_block,2017-08-31,DEMO-SUPPLIER,hotel,PT-RESORT:C,guaranteed_block,2017-09-01,2018-02-28,132.79,EUR,,0.0
+PT-RESORT:D:releasable_allotment,2017-08-31,DEMO-SUPPLIER,hotel,PT-RESORT:D,releasable_allotment,2017-09-01,2018-02-28,71.4,EUR,21,0.0
+PT-RESORT:D:guaranteed_block,2017-08-31,DEMO-SUPPLIER,hotel,PT-RESORT:D,guaranteed_block,2017-09-01,2018-02-28,66.3,EUR,,0.0
+PT-RESORT:E:releasable_allotment,2017-08-31,DEMO-SUPPLIER,hotel,PT-RESORT:E,releasable_allotment,2017-09-01,2018-02-28,81.69,EUR,21,0.0
+PT-RESORT:E:guaranteed_block,2017-08-31,DEMO-SUPPLIER,hotel,PT-RESORT:E,guaranteed_block,2017-09-01,2018-02-28,75.86,EUR,,0.0
+PT-RESORT:F:releasable_allotment,2017-08-31,DEMO-SUPPLIER,hotel,PT-RESORT:F,releasable_allotment,2017-09-01,2018-02-28,97.9,EUR,21,0.0
+PT-RESORT:F:guaranteed_block,2017-08-31,DEMO-SUPPLIER,hotel,PT-RESORT:F,guaranteed_block,2017-09-01,2018-02-28,90.91,EUR,,0.0
+PT-RESORT:G:releasable_allotment,2017-08-31,DEMO-SUPPLIER,hotel,PT-RESORT:G,releasable_allotment,2017-09-01,2018-02-28,135.24,EUR,21,0.0
+PT-RESORT:G:guaranteed_block,2017-08-31,DEMO-SUPPLIER,hotel,PT-RESORT:G,guaranteed_block,2017-09-01,2018-02-28,125.58,EUR,,0.0
+PT-RESORT:H:releasable_allotment,2017-08-31,DEMO-SUPPLIER,hotel,PT-RESORT:H,releasable_allotment,2017-09-01,2018-02-28,153.72,EUR,21,0.0
+PT-RESORT:H:guaranteed_block,2017-08-31,DEMO-SUPPLIER,hotel,PT-RESORT:H,guaranteed_block,2017-09-01,2018-02-28,142.74,EUR,,0.0

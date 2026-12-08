@@ -282,8 +282,12 @@
         "mean": 5.01053673617811,
         "since_fingerprint": "c47a18aaed26b41c"
       },
-      "previous_champion": null,
-      "promotion": "no previous champion: rule choice becomes champion"
+      "previous_champion": {
+        "model": "chronos2",
+        "mean": 5.01053673617811,
+        "since_fingerprint": "c47a18aaed26b41c"
+      },
+      "promotion": "rule choice is the current champion"
     },
     "demand@hotel": {
       "task": "demand",
@@ -753,8 +757,12 @@
         "mean": 1.524067370338219,
         "since_fingerprint": "fdd4fd79d0b355a3"
       },
-      "previous_champion": null,
-      "promotion": "no previous champion: rule choice becomes champion"
+      "previous_champion": {
+        "model": "lightgbm_cqr",
+        "mean": 1.524067370338219,
+        "since_fingerprint": "fdd4fd79d0b355a3"
+      },
+      "promotion": "rule choice is the current champion"
     },
     "demand@upload_resort_hotel": {
       "task": "demand",
@@ -910,8 +918,12 @@
         "mean": 0.7020444990672453,
         "since_fingerprint": "93d2f92328a1e7cc"
       },
-      "previous_champion": null,
-      "promotion": "no previous champion: rule choice becomes champion"
+      "previous_champion": {
+        "model": "lightgbm",
+        "mean": 0.7020444990672453,
+        "since_fingerprint": "93d2f92328a1e7cc"
+      },
+      "promotion": "rule choice is the current champion"
     },
     "demand_air@dgca_domestic": {
       "task": "demand_air",

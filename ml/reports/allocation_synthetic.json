@@ -894,13 +894,6 @@
       }
     }
   ],
-  "seconds": {
-    "last_year_growth": 0.5410448330003419,
-    "mean_forecast": 0.014858041002298705,
-    "greedy": 0.1489356649981346,
-    "newsvendor": 0.022364000004017726,
-    "milp_cvar": 79.39198550099536
-  },
   "decision": {
     "best": "milp_cvar",
     "chosen": "milp_cvar",

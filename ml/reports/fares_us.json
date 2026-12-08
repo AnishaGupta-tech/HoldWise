@@ -85,11 +85,6 @@
       }
     }
   },
-  "seconds": {
-    "last_price": 0.17881516700435895,
-    "lightgbm": 41.48043396000139,
-    "lightgbm_cqr": 75.63347375200829
-  },
   "decision": {
     "best": "lightgbm_cqr",
     "chosen": "lightgbm_cqr",

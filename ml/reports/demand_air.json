@@ -221,14 +221,6 @@
       }
     }
   },
-  "seconds": {
-    "seasonal_naive": 0.02378062400384806,
-    "ets": 31.636012458999176,
-    "lightgbm": 59.27795912700822,
-    "lightgbm_cqr": 117.40817791700101,
-    "catboost": 58.74212354199699,
-    "catboost_cqr": 106.92919995800185
-  },
   "decision": {
     "best": "chronos2",
     "chosen": "chronos2",

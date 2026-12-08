@@ -297,17 +297,6 @@
       }
     }
   },
-  "seconds": {
-    "seasonal_naive": 0.02332004100026097,
-    "pickup": 0.06396666599903256,
-    "ets": 7.306895497982623,
-    "lightgbm": 47.9290123309911,
-    "catboost": 7.15205741799582,
-    "lightgbm_cqr": 85.86742629301443,
-    "lightgbm_cqr_horizon": 82.91624679201777,
-    "catboost_cqr": 13.000807204989542,
-    "chronos2": 3.713766332999512
-  },
   "decision": {
     "best": "catboost_cqr",
     "chosen": "lightgbm_cqr",

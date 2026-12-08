@@ -171,13 +171,6 @@
       }
     }
   },
-  "seconds": {
-    "logistic": 1.9355972510093125,
-    "lightgbm": 5.469937082998513,
-    "catboost": 35.263292083989654,
-    "lightgbm_calibration": 8.21994962599274,
-    "catboost_calibration": 50.91228316599154
-  },
   "decision": {
     "best": "catboost",
     "chosen": "catboost",

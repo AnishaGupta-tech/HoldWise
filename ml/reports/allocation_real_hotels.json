@@ -556,7 +556,6 @@
       "forecast_coverage_p10_p90": 0.967032967032967
     }
   ],
-  "seconds": {},
   "decision": {
     "best": "milp_cvar",
     "chosen": "milp_cvar",

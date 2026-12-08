@@ -1579,11 +1579,6 @@
       "error": 0.1538040481572771
     }
   ],
-  "seconds": {
-    "loglog_naive": 0.006916624013683759,
-    "loglog_controls": 0.07390428897633683,
-    "dml": 265.75432520901813
-  },
   "decision": {
     "best": "loglog_controls",
     "chosen": "loglog_controls",

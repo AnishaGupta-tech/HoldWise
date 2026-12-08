@@ -3753,10 +3753,6 @@
       }
     }
   },
-  "seconds": {
-    "lightgbm": 348.1556623710203,
-    "lightgbm_cqr": 352.6711083219925
-  },
   "decision": {
     "best": "lightgbm",
     "chosen": "lightgbm",

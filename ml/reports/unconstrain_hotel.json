@@ -68,13 +68,6 @@
       }
     }
   },
-  "seconds": {
-    "sales_as_demand": 0.0005168749994481914,
-    "drop_soldout": 0.0004498329944908619,
-    "em": 0.009563708001223858,
-    "tobit": 0.04172087400365854,
-    "censored_quantile": 0.414382666007441
-  },
   "decision": {
     "best": "em",
     "chosen": "em",

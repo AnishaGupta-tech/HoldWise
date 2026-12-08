@@ -1,0 +1,1330 @@
+{
+  "source": "synthetic",
+  "method": "mixed-integer optimiser with CVaR95 limit (HiGHS)",
+  "budget": 30000000.0,
+  "capital": 29959342.0,
+  "incremental_profit": 42804352.35,
+  "selected": [
+    "H-DXB-2-2026-08-24",
+    "H-BKK-1-2026-08-03",
+    "H-BKK-1-2026-08-10",
+    "H-BKK-1-2026-08-17",
+    "H-BKK-1-2026-08-24",
+    "H-BKK-2-2026-08-03",
+    "H-BKK-2-2026-08-10",
+    "H-BKK-2-2026-08-17",
+    "H-BKK-2-2026-08-24",
+    "H-BKK-3-2026-08-03",
+    "H-BKK-3-2026-08-10",
+    "H-BKK-3-2026-08-17",
+    "H-BKK-3-2026-08-24",
+    "H-SIN-1-2026-06-01",
+    "H-SIN-1-2026-06-08",
+    "H-SIN-1-2026-06-15",
+    "H-SIN-1-2026-06-22",
+    "H-SIN-1-2026-06-29",
+    "H-SIN-1-2026-07-06",
+    "H-SIN-1-2026-07-13",
+    "H-SIN-1-2026-07-20",
+    "H-SIN-1-2026-07-27",
+    "H-SIN-1-2026-08-03",
+    "H-SIN-1-2026-08-10",
+    "H-SIN-1-2026-08-24",
+    "H-SIN-2-2026-06-01",
+    "H-SIN-2-2026-06-08",
+    "H-SIN-2-2026-06-15",
+    "H-SIN-2-2026-06-22",
+    "H-SIN-2-2026-06-29",
+    "H-SIN-2-2026-07-06",
+    "H-SIN-2-2026-07-13",
+    "H-SIN-2-2026-07-20",
+    "H-SIN-2-2026-07-27",
+    "H-SIN-2-2026-08-10",
+    "H-SIN-2-2026-08-24",
+    "H-SIN-3-2026-06-01",
+    "H-SIN-3-2026-06-15",
+    "H-SIN-3-2026-06-22",
+    "H-SIN-3-2026-06-29",
+    "H-SIN-3-2026-07-06",
+    "H-SIN-3-2026-07-13",
+    "H-SIN-3-2026-07-20",
+    "H-SIN-3-2026-07-27",
+    "H-SIN-3-2026-08-03",
+    "H-SIN-3-2026-08-10",
+    "H-SIN-3-2026-08-17",
+    "H-SIN-3-2026-08-24",
+    "H-IST-1-2026-06-01",
+    "H-IST-1-2026-06-08",
+    "H-IST-1-2026-06-15",
+    "H-IST-1-2026-06-22",
+    "H-IST-1-2026-06-29",
+    "H-IST-1-2026-07-06",
+    "H-IST-1-2026-07-13",
+    "H-IST-1-2026-07-20",
+    "H-IST-1-2026-07-27",
+    "H-IST-1-2026-08-03",
+    "H-IST-1-2026-08-10",
+    "H-IST-1-2026-08-17",
+    "H-IST-1-2026-08-24",
+    "H-IST-2-2026-06-01",
+    "H-IST-2-2026-06-08",
+    "H-IST-2-2026-06-15",
+    "H-IST-2-2026-06-22",
+    "H-IST-2-2026-06-29",
+    "H-IST-2-2026-07-06",
+    "H-IST-2-2026-07-13",
+    "H-IST-2-2026-07-20",
+    "H-IST-2-2026-07-27",
+    "H-IST-2-2026-08-03",
+    "H-IST-2-2026-08-10",
+    "H-IST-2-2026-08-17",
+    "H-IST-2-2026-08-24",
+    "H-IST-3-2026-06-01",
+    "H-IST-3-2026-06-08",
+    "H-IST-3-2026-06-15",
+    "H-IST-3-2026-06-22",
+    "H-IST-3-2026-06-29",
+    "H-IST-3-2026-07-06",
+    "H-IST-3-2026-07-13",
+    "H-IST-3-2026-07-20",
+    "H-IST-3-2026-07-27",
+    "H-IST-3-2026-08-03",
+    "H-IST-3-2026-08-10",
+    "H-IST-3-2026-08-17",
+    "H-IST-3-2026-08-24",
+    "A-BOM-DXB-2026-08-24",
+    "A-DEL-BKK-2026-08-03",
+    "A-DEL-BKK-2026-08-10",
+    "A-DEL-BKK-2026-08-17",
+    "A-DEL-BKK-2026-08-24",
+    "A-BOM-SIN-2026-06-08",
+    "A-BOM-SIN-2026-06-22",
+    "A-BOM-SIN-2026-06-29",
+    "A-BOM-SIN-2026-07-06",
+    "A-BOM-SIN-2026-07-13",
+    "A-BOM-SIN-2026-07-20",
+    "A-BOM-SIN-2026-07-27",
+    "A-BOM-SIN-2026-08-03",
+    "A-BOM-SIN-2026-08-10",
+    "A-BOM-SIN-2026-08-17",
+    "A-BOM-SIN-2026-08-24",
+    "A-DEL-IST-2026-06-08",
+    "A-DEL-IST-2026-06-15",
+    "A-DEL-IST-2026-06-22",
+    "A-DEL-IST-2026-06-29",
+    "A-DEL-IST-2026-07-06",
+    "A-DEL-IST-2026-07-13",
+    "A-DEL-IST-2026-07-20",
+    "A-DEL-IST-2026-07-27",
+    "A-DEL-IST-2026-08-10",
+    "A-DEL-IST-2026-08-17",
+    "A-DEL-IST-2026-08-24"
+  ],
+  "left_out": [
+    "A-BOM-DXB-2026-06-08",
+    "A-BOM-DXB-2026-06-22",
+    "A-BOM-DXB-2026-07-27",
+    "A-BOM-DXB-2026-08-03",
+    "A-BOM-DXB-2026-08-10",
+    "A-BOM-DXB-2026-08-17",
+    "A-BOM-SIN-2026-06-15",
+    "A-DEL-BKK-2026-06-08",
+    "A-DEL-BKK-2026-06-22",
+    "A-DEL-BKK-2026-06-29",
+    "A-DEL-BKK-2026-07-06",
+    "A-DEL-BKK-2026-07-13",
+    "A-DEL-BKK-2026-07-20",
+    "A-DEL-BKK-2026-07-27",
+    "A-DEL-DXB-2026-07-27",
+    "A-DEL-DXB-2026-08-03",
+    "A-DEL-DXB-2026-08-10",
+    "A-DEL-DXB-2026-08-17",
+    "A-DEL-DXB-2026-08-24",
+    "A-DEL-IST-2026-08-03",
+    "H-BKK-1-2026-06-01",
+    "H-BKK-1-2026-06-15",
+    "H-BKK-1-2026-06-22",
+    "H-BKK-1-2026-06-29",
+    "H-BKK-1-2026-07-06",
+    "H-BKK-1-2026-07-13",
+    "H-BKK-1-2026-07-20",
+    "H-BKK-1-2026-07-27",
+    "H-BKK-2-2026-06-01",
+    "H-BKK-2-2026-06-08",
+    "H-BKK-2-2026-06-22",
+    "H-BKK-2-2026-06-29",
+    "H-BKK-2-2026-07-06",
+    "H-BKK-2-2026-07-13",
+    "H-BKK-2-2026-07-20",
+    "H-BKK-2-2026-07-27",
+    "H-BKK-3-2026-06-01",
+    "H-BKK-3-2026-06-08",
+    "H-BKK-3-2026-06-15",
+    "H-BKK-3-2026-06-22",
+    "H-BKK-3-2026-06-29",
+    "H-BKK-3-2026-07-06",
+    "H-BKK-3-2026-07-13",
+    "H-BKK-3-2026-07-20",
+    "H-BKK-3-2026-07-27",
+    "H-DXB-1-2026-06-01",
+    "H-DXB-1-2026-06-08",
+    "H-DXB-1-2026-06-22",
+    "H-DXB-1-2026-06-29",
+    "H-DXB-1-2026-07-27",
+    "H-DXB-1-2026-08-03",
+    "H-DXB-1-2026-08-10",
+    "H-DXB-1-2026-08-17",
+    "H-DXB-1-2026-08-24",
+    "H-DXB-2-2026-06-08",
+    "H-DXB-2-2026-06-15",
+    "H-DXB-2-2026-06-22",
+    "H-DXB-2-2026-07-13",
+    "H-DXB-2-2026-07-27",
+    "H-DXB-2-2026-08-03",
+    "H-DXB-2-2026-08-10",
+    "H-DXB-2-2026-08-17",
+    "H-DXB-3-2026-06-01",
+    "H-DXB-3-2026-06-08",
+    "H-DXB-3-2026-06-15",
+    "H-DXB-3-2026-06-22",
+    "H-DXB-3-2026-07-06",
+    "H-DXB-3-2026-07-20",
+    "H-DXB-3-2026-07-27",
+    "H-DXB-3-2026-08-03",
+    "H-DXB-3-2026-08-10",
+    "H-DXB-3-2026-08-17",
+    "H-DXB-3-2026-08-24",
+    "H-SIN-1-2026-08-17",
+    "H-SIN-2-2026-08-03",
+    "H-SIN-2-2026-08-17",
+    "H-SIN-3-2026-06-08"
+  ],
+  "risk_limit": 1500000.0,
+  "downside": 0.0,
+  "binding": [
+    "budget"
+  ],
+  "lines": [
+    {
+      "position_id": "H-DXB-2-2026-08-24",
+      "instrument": "releasable_allotment",
+      "units": 42,
+      "price_multiplier": 1.05,
+      "capital": 67032.0,
+      "incremental_profit": 92496.68
+    },
+    {
+      "position_id": "H-BKK-1-2026-08-03",
+      "instrument": "releasable_allotment",
+      "units": 21,
+      "price_multiplier": 1.05,
+      "capital": 19404.0,
+      "incremental_profit": 23692.71
+    },
+    {
+      "position_id": "H-BKK-1-2026-08-10",
+      "instrument": "releasable_allotment",
+      "units": 21,
+      "price_multiplier": 1.05,
+      "capital": 19404.0,
+      "incremental_profit": 31102.55
+    },
+    {
+      "position_id": "H-BKK-1-2026-08-17",
+      "instrument": "releasable_allotment",
+      "units": 28,
+      "price_multiplier": 1.05,
+      "capital": 25872.0,
+      "incremental_profit": 37524.79
+    },
+    {
+      "position_id": "H-BKK-1-2026-08-24",
+      "instrument": "releasable_allotment",
+      "units": 21,
+      "price_multiplier": 1.05,
+      "capital": 19404.0,
+      "incremental_profit": 41917.84
+    },
+    {
+      "position_id": "H-BKK-2-2026-08-03",
+      "instrument": "releasable_allotment",
+      "units": 70,
+      "price_multiplier": 1.05,
+      "capital": 64680.0,
+      "incremental_profit": 101727.96
+    },
+    {
+      "position_id": "H-BKK-2-2026-08-10",
+      "instrument": "releasable_allotment",
+      "units": 77,
+      "price_multiplier": 1.05,
+      "capital": 71148.0,
+      "incremental_profit": 115576.48
+    },
+    {
+      "position_id": "H-BKK-2-2026-08-17",
+      "instrument": "releasable_allotment",
+      "units": 91,
+      "price_multiplier": 1.05,
+      "capital": 84084.0,
+      "incremental_profit": 105714.39
+    },
+    {
+      "position_id": "H-BKK-2-2026-08-24",
+      "instrument": "releasable_allotment",
+      "units": 84,
+      "price_multiplier": 1.05,
+      "capital": 77616.0,
+      "incremental_profit": 130616.89
+    },
+    {
+      "position_id": "H-BKK-3-2026-08-03",
+      "instrument": "releasable_allotment",
+      "units": 77,
+      "price_multiplier": 1.05,
+      "capital": 71148.0,
+      "incremental_profit": 109454.18
+    },
+    {
+      "position_id": "H-BKK-3-2026-08-10",
+      "instrument": "releasable_allotment",
+      "units": 84,
+      "price_multiplier": 1.05,
+      "capital": 77616.0,
+      "incremental_profit": 163979.64
+    },
+    {
+      "position_id": "H-BKK-3-2026-08-17",
+      "instrument": "releasable_allotment",
+      "units": 105,
+      "price_multiplier": 1.05,
+      "capital": 97020.0,
+      "incremental_profit": 151694.32
+    },
+    {
+      "position_id": "H-BKK-3-2026-08-24",
+      "instrument": "releasable_allotment",
+      "units": 98,
+      "price_multiplier": 1.05,
+      "capital": 90552.0,
+      "incremental_profit": 159061.64
+    },
+    {
+      "position_id": "H-SIN-1-2026-06-01",
+      "instrument": "releasable_allotment",
+      "units": 63,
+      "price_multiplier": 1.05,
+      "capital": 127008.0,
+      "incremental_profit": 157620.42
+    },
+    {
+      "position_id": "H-SIN-1-2026-06-08",
+      "instrument": "releasable_allotment",
+      "units": 63,
+      "price_multiplier": 1.05,
+      "capital": 127008.0,
+      "incremental_profit": 221595.85
+    },
+    {
+      "position_id": "H-SIN-1-2026-06-15",
+      "instrument": "releasable_allotment",
+      "units": 56,
+      "price_multiplier": 1.05,
+      "capital": 112896.0,
+      "incremental_profit": 140545.12
+    },
+    {
+      "position_id": "H-SIN-1-2026-06-22",
+      "instrument": "releasable_allotment",
+      "units": 70,
+      "price_multiplier": 1.05,
+      "capital": 141120.0,
+      "incremental_profit": 228810.41
+    },
+    {
+      "position_id": "H-SIN-1-2026-06-29",
+      "instrument": "releasable_allotment",
+      "units": 70,
+      "price_multiplier": 1.05,
+      "capital": 141120.0,
+      "incremental_profit": 188496.51
+    },
+    {
+      "position_id": "H-SIN-1-2026-07-06",
+      "instrument": "releasable_allotment",
+      "units": 63,
+      "price_multiplier": 1.05,
+      "capital": 127008.0,
+      "incremental_profit": 182424.28
+    },
+    {
+      "position_id": "H-SIN-1-2026-07-13",
+      "instrument": "releasable_allotment",
+      "units": 63,
+      "price_multiplier": 1.05,
+      "capital": 127008.0,
+      "incremental_profit": 176050.95
+    },
+    {
+      "position_id": "H-SIN-1-2026-07-20",
+      "instrument": "releasable_allotment",
+      "units": 63,
+      "price_multiplier": 1.05,
+      "capital": 127008.0,
+      "incremental_profit": 197489.38
+    },
+    {
+      "position_id": "H-SIN-1-2026-07-27",
+      "instrument": "releasable_allotment",
+      "units": 70,
+      "price_multiplier": 1.05,
+      "capital": 141120.0,
+      "incremental_profit": 214195.85
+    },
+    {
+      "position_id": "H-SIN-1-2026-08-03",
+      "instrument": "releasable_allotment",
+      "units": 63,
+      "price_multiplier": 1.05,
+      "capital": 127008.0,
+      "incremental_profit": 168815.12
+    },
+    {
+      "position_id": "H-SIN-1-2026-08-10",
+      "instrument": "releasable_allotment",
+      "units": 56,
+      "price_multiplier": 1.05,
+      "capital": 112896.0,
+      "incremental_profit": 185233.94
+    },
+    {
+      "position_id": "H-SIN-1-2026-08-24",
+      "instrument": "releasable_allotment",
+      "units": 63,
+      "price_multiplier": 1.05,
+      "capital": 127008.0,
+      "incremental_profit": 168714.72
+    },
+    {
+      "position_id": "H-SIN-2-2026-06-01",
+      "instrument": "releasable_allotment",
+      "units": 77,
+      "price_multiplier": 1.05,
+      "capital": 155232.0,
+      "incremental_profit": 214859.61
+    },
+    {
+      "position_id": "H-SIN-2-2026-06-08",
+      "instrument": "releasable_allotment",
+      "units": 77,
+      "price_multiplier": 1.05,
+      "capital": 155232.0,
+      "incremental_profit": 221996.76
+    },
+    {
+      "position_id": "H-SIN-2-2026-06-15",
+      "instrument": "releasable_allotment",
+      "units": 63,
+      "price_multiplier": 1.05,
+      "capital": 127008.0,
+      "incremental_profit": 182721.04
+    },
+    {
+      "position_id": "H-SIN-2-2026-06-22",
+      "instrument": "releasable_allotment",
+      "units": 77,
+      "price_multiplier": 1.05,
+      "capital": 155232.0,
+      "incremental_profit": 303058.7
+    },
+    {
+      "position_id": "H-SIN-2-2026-06-29",
+      "instrument": "releasable_allotment",
+      "units": 77,
+      "price_multiplier": 1.05,
+      "capital": 155232.0,
+      "incremental_profit": 246685.59
+    },
+    {
+      "position_id": "H-SIN-2-2026-07-06",
+      "instrument": "releasable_allotment",
+      "units": 70,
+      "price_multiplier": 1.05,
+      "capital": 141120.0,
+      "incremental_profit": 215925.4
+    },
+    {
+      "position_id": "H-SIN-2-2026-07-13",
+      "instrument": "releasable_allotment",
+      "units": 70,
+      "price_multiplier": 1.05,
+      "capital": 141120.0,
+      "incremental_profit": 228230.99
+    },
+    {
+      "position_id": "H-SIN-2-2026-07-20",
+      "instrument": "releasable_allotment",
+      "units": 70,
+      "price_multiplier": 1.05,
+      "capital": 141120.0,
+      "incremental_profit": 214521.54
+    },
+    {
+      "position_id": "H-SIN-2-2026-07-27",
+      "instrument": "releasable_allotment",
+      "units": 77,
+      "price_multiplier": 1.05,
+      "capital": 155232.0,
+      "incremental_profit": 195413.98
+    },
+    {
+      "position_id": "H-SIN-2-2026-08-10",
+      "instrument": "releasable_allotment",
+      "units": 63,
+      "price_multiplier": 1.05,
+      "capital": 127008.0,
+      "incremental_profit": 206318.39
+    },
+    {
+      "position_id": "H-SIN-2-2026-08-24",
+      "instrument": "releasable_allotment",
+      "units": 70,
+      "price_multiplier": 1.05,
+      "capital": 141120.0,
+      "incremental_profit": 226113.76
+    },
+    {
+      "position_id": "H-SIN-3-2026-06-01",
+      "instrument": "releasable_allotment",
+      "units": 63,
+      "price_multiplier": 1.05,
+      "capital": 127008.0,
+      "incremental_profit": 193773.5
+    },
+    {
+      "position_id": "H-SIN-3-2026-06-15",
+      "instrument": "releasable_allotment",
+      "units": 56,
+      "price_multiplier": 1.05,
+      "capital": 112896.0,
+      "incremental_profit": 152050.06
+    },
+    {
+      "position_id": "H-SIN-3-2026-06-22",
+      "instrument": "releasable_allotment",
+      "units": 63,
+      "price_multiplier": 1.05,
+      "capital": 127008.0,
+      "incremental_profit": 261808.57
+    },
+    {
+      "position_id": "H-SIN-3-2026-06-29",
+      "instrument": "releasable_allotment",
+      "units": 63,
+      "price_multiplier": 1.05,
+      "capital": 127008.0,
+      "incremental_profit": 178564.56
+    },
+    {
+      "position_id": "H-SIN-3-2026-07-06",
+      "instrument": "releasable_allotment",
+      "units": 56,
+      "price_multiplier": 1.05,
+      "capital": 112896.0,
+      "incremental_profit": 149271.12
+    },
+    {
+      "position_id": "H-SIN-3-2026-07-13",
+      "instrument": "releasable_allotment",
+      "units": 56,
+      "price_multiplier": 1.05,
+      "capital": 112896.0,
+      "incremental_profit": 162781.29
+    },
+    {
+      "position_id": "H-SIN-3-2026-07-20",
+      "instrument": "releasable_allotment",
+      "units": 56,
+      "price_multiplier": 1.05,
+      "capital": 112896.0,
+      "incremental_profit": 163925.91
+    },
+    {
+      "position_id": "H-SIN-3-2026-07-27",
+      "instrument": "releasable_allotment",
+      "units": 63,
+      "price_multiplier": 1.05,
+      "capital": 127008.0,
+      "incremental_profit": 162094.77
+    },
+    {
+      "position_id": "H-SIN-3-2026-08-03",
+      "instrument": "releasable_allotment",
+      "units": 56,
+      "price_multiplier": 1.05,
+      "capital": 112896.0,
+      "incremental_profit": 120320.18
+    },
+    {
+      "position_id": "H-SIN-3-2026-08-10",
+      "instrument": "releasable_allotment",
+      "units": 49,
+      "price_multiplier": 1.05,
+      "capital": 98784.0,
+      "incremental_profit": 181244.3
+    },
+    {
+      "position_id": "H-SIN-3-2026-08-17",
+      "instrument": "releasable_allotment",
+      "units": 56,
+      "price_multiplier": 1.05,
+      "capital": 112896.0,
+      "incremental_profit": 136174.14
+    },
+    {
+      "position_id": "H-SIN-3-2026-08-24",
+      "instrument": "releasable_allotment",
+      "units": 56,
+      "price_multiplier": 1.05,
+      "capital": 112896.0,
+      "incremental_profit": 167276.78
+    },
+    {
+      "position_id": "H-IST-1-2026-06-01",
+      "instrument": "releasable_allotment",
+      "units": 105,
+      "price_multiplier": 1.05,
+      "capital": 123480.0,
+      "incremental_profit": 193854.68
+    },
+    {
+      "position_id": "H-IST-1-2026-06-08",
+      "instrument": "releasable_allotment",
+      "units": 98,
+      "price_multiplier": 1.05,
+      "capital": 115248.0,
+      "incremental_profit": 181623.51
+    },
+    {
+      "position_id": "H-IST-1-2026-06-15",
+      "instrument": "releasable_allotment",
+      "units": 77,
+      "price_multiplier": 1.05,
+      "capital": 90552.0,
+      "incremental_profit": 98764.26
+    },
+    {
+      "position_id": "H-IST-1-2026-06-22",
+      "instrument": "releasable_allotment",
+      "units": 105,
+      "price_multiplier": 1.05,
+      "capital": 123480.0,
+      "incremental_profit": 204754.26
+    },
+    {
+      "position_id": "H-IST-1-2026-06-29",
+      "instrument": "releasable_allotment",
+      "units": 112,
+      "price_multiplier": 1.05,
+      "capital": 131712.0,
+      "incremental_profit": 206369.53
+    },
+    {
+      "position_id": "H-IST-1-2026-07-06",
+      "instrument": "releasable_allotment",
+      "units": 70,
+      "price_multiplier": 1.05,
+      "capital": 82320.0,
+      "incremental_profit": 147826.43
+    },
+    {
+      "position_id": "H-IST-1-2026-07-13",
+      "instrument": "releasable_allotment",
+      "units": 77,
+      "price_multiplier": 1.05,
+      "capital": 90552.0,
+      "incremental_profit": 180678.5
+    },
+    {
+      "position_id": "H-IST-1-2026-07-20",
+      "instrument": "releasable_allotment",
+      "units": 77,
+      "price_multiplier": 1.05,
+      "capital": 90552.0,
+      "incremental_profit": 166114.74
+    },
+    {
+      "position_id": "H-IST-1-2026-07-27",
+      "instrument": "releasable_allotment",
+      "units": 84,
+      "price_multiplier": 1.05,
+      "capital": 98784.0,
+      "incremental_profit": 149838.16
+    },
+    {
+      "position_id": "H-IST-1-2026-08-03",
+      "instrument": "releasable_allotment",
+      "units": 84,
+      "price_multiplier": 1.05,
+      "capital": 98784.0,
+      "incremental_profit": 109061.69
+    },
+    {
+      "position_id": "H-IST-1-2026-08-10",
+      "instrument": "releasable_allotment",
+      "units": 84,
+      "price_multiplier": 1.05,
+      "capital": 98784.0,
+      "incremental_profit": 142145.04
+    },
+    {
+      "position_id": "H-IST-1-2026-08-17",
+      "instrument": "releasable_allotment",
+      "units": 84,
+      "price_multiplier": 1.05,
+      "capital": 98784.0,
+      "incremental_profit": 148857.75
+    },
+    {
+      "position_id": "H-IST-1-2026-08-24",
+      "instrument": "releasable_allotment",
+      "units": 77,
+      "price_multiplier": 1.05,
+      "capital": 90552.0,
+      "incremental_profit": 158575.01
+    },
+    {
+      "position_id": "H-IST-2-2026-06-01",
+      "instrument": "releasable_allotment",
+      "units": 98,
+      "price_multiplier": 1.05,
+      "capital": 115248.0,
+      "incremental_profit": 143683.42
+    },
+    {
+      "position_id": "H-IST-2-2026-06-08",
+      "instrument": "releasable_allotment",
+      "units": 84,
+      "price_multiplier": 1.05,
+      "capital": 98784.0,
+      "incremental_profit": 146007.53
+    },
+    {
+      "position_id": "H-IST-2-2026-06-15",
+      "instrument": "releasable_allotment",
+      "units": 70,
+      "price_multiplier": 1.05,
+      "capital": 82320.0,
+      "incremental_profit": 135897.57
+    },
+    {
+      "position_id": "H-IST-2-2026-06-22",
+      "instrument": "releasable_allotment",
+      "units": 98,
+      "price_multiplier": 1.05,
+      "capital": 115248.0,
+      "incremental_profit": 197008.75
+    },
+    {
+      "position_id": "H-IST-2-2026-06-29",
+      "instrument": "releasable_allotment",
+      "units": 98,
+      "price_multiplier": 1.05,
+      "capital": 115248.0,
+      "incremental_profit": 191546.47
+    },
+    {
+      "position_id": "H-IST-2-2026-07-06",
+      "instrument": "releasable_allotment",
+      "units": 63,
+      "price_multiplier": 1.05,
+      "capital": 74088.0,
+      "incremental_profit": 137823.0
+    },
+    {
+      "position_id": "H-IST-2-2026-07-13",
+      "instrument": "releasable_allotment",
+      "units": 70,
+      "price_multiplier": 1.05,
+      "capital": 82320.0,
+      "incremental_profit": 114610.21
+    },
+    {
+      "position_id": "H-IST-2-2026-07-20",
+      "instrument": "releasable_allotment",
+      "units": 70,
+      "price_multiplier": 1.05,
+      "capital": 82320.0,
+      "incremental_profit": 118995.79
+    },
+    {
+      "position_id": "H-IST-2-2026-07-27",
+      "instrument": "releasable_allotment",
+      "units": 77,
+      "price_multiplier": 1.05,
+      "capital": 90552.0,
+      "incremental_profit": 117923.28
+    },
+    {
+      "position_id": "H-IST-2-2026-08-03",
+      "instrument": "releasable_allotment",
+      "units": 77,
+      "price_multiplier": 1.05,
+      "capital": 90552.0,
+      "incremental_profit": 125672.0
+    },
+    {
+      "position_id": "H-IST-2-2026-08-10",
+      "instrument": "releasable_allotment",
+      "units": 77,
+      "price_multiplier": 1.05,
+      "capital": 90552.0,
+      "incremental_profit": 109214.99
+    },
+    {
+      "position_id": "H-IST-2-2026-08-17",
+      "instrument": "releasable_allotment",
+      "units": 77,
+      "price_multiplier": 1.05,
+      "capital": 90552.0,
+      "incremental_profit": 138060.47
+    },
+    {
+      "position_id": "H-IST-2-2026-08-24",
+      "instrument": "releasable_allotment",
+      "units": 70,
+      "price_multiplier": 1.05,
+      "capital": 82320.0,
+      "incremental_profit": 127466.29
+    },
+    {
+      "position_id": "H-IST-3-2026-06-01",
+      "instrument": "releasable_allotment",
+      "units": 28,
+      "price_multiplier": 1.05,
+      "capital": 32928.0,
+      "incremental_profit": 52562.48
+    },
+    {
+      "position_id": "H-IST-3-2026-06-08",
+      "instrument": "releasable_allotment",
+      "units": 21,
+      "price_multiplier": 1.05,
+      "capital": 24696.0,
+      "incremental_profit": 38003.38
+    },
+    {
+      "position_id": "H-IST-3-2026-06-15",
+      "instrument": "releasable_allotment",
+      "units": 21,
+      "price_multiplier": 1.05,
+      "capital": 24696.0,
+      "incremental_profit": 35422.79
+    },
+    {
+      "position_id": "H-IST-3-2026-06-22",
+      "instrument": "releasable_allotment",
+      "units": 28,
+      "price_multiplier": 1.05,
+      "capital": 32928.0,
+      "incremental_profit": 50376.47
+    },
+    {
+      "position_id": "H-IST-3-2026-06-29",
+      "instrument": "releasable_allotment",
+      "units": 28,
+      "price_multiplier": 1.05,
+      "capital": 32928.0,
+      "incremental_profit": 45488.51
+    },
+    {
+      "position_id": "H-IST-3-2026-07-06",
+      "instrument": "releasable_allotment",
+      "units": 14,
+      "price_multiplier": 1.05,
+      "capital": 16464.0,
+      "incremental_profit": 35540.24
+    },
+    {
+      "position_id": "H-IST-3-2026-07-13",
+      "instrument": "releasable_allotment",
+      "units": 21,
+      "price_multiplier": 1.05,
+      "capital": 24696.0,
+      "incremental_profit": 40384.01
+    },
+    {
+      "position_id": "H-IST-3-2026-07-20",
+      "instrument": "releasable_allotment",
+      "units": 21,
+      "price_multiplier": 1.05,
+      "capital": 24696.0,
+      "incremental_profit": 38611.67
+    },
+    {
+      "position_id": "H-IST-3-2026-07-27",
+      "instrument": "releasable_allotment",
+      "units": 21,
+      "price_multiplier": 1.05,
+      "capital": 24696.0,
+      "incremental_profit": 46881.43
+    },
+    {
+      "position_id": "H-IST-3-2026-08-03",
+      "instrument": "releasable_allotment",
+      "units": 21,
+      "price_multiplier": 1.05,
+      "capital": 24696.0,
+      "incremental_profit": 34707.55
+    },
+    {
+      "position_id": "H-IST-3-2026-08-10",
+      "instrument": "releasable_allotment",
+      "units": 21,
+      "price_multiplier": 1.05,
+      "capital": 24696.0,
+      "incremental_profit": 34404.71
+    },
+    {
+      "position_id": "H-IST-3-2026-08-17",
+      "instrument": "releasable_allotment",
+      "units": 21,
+      "price_multiplier": 1.05,
+      "capital": 24696.0,
+      "incremental_profit": 29795.59
+    },
+    {
+      "position_id": "H-IST-3-2026-08-24",
+      "instrument": "releasable_allotment",
+      "units": 21,
+      "price_multiplier": 1.05,
+      "capital": 24696.0,
+      "incremental_profit": 41004.18
+    },
+    {
+      "position_id": "A-BOM-DXB-2026-08-24",
+      "instrument": "air_series",
+      "units": 105,
+      "price_multiplier": 1.05,
+      "capital": 301350.0,
+      "incremental_profit": 332885.76
+    },
+    {
+      "position_id": "A-DEL-BKK-2026-08-03",
+      "instrument": "air_series",
+      "units": 203,
+      "price_multiplier": 1.05,
+      "capital": 540995.0,
+      "incremental_profit": 718100.54
+    },
+    {
+      "position_id": "A-DEL-BKK-2026-08-10",
+      "instrument": "air_series",
+      "units": 224,
+      "price_multiplier": 1.05,
+      "capital": 596960.0,
+      "incremental_profit": 909875.18
+    },
+    {
+      "position_id": "A-DEL-BKK-2026-08-17",
+      "instrument": "air_series",
+      "units": 259,
+      "price_multiplier": 1.05,
+      "capital": 690235.0,
+      "incremental_profit": 1034724.93
+    },
+    {
+      "position_id": "A-DEL-BKK-2026-08-24",
+      "instrument": "air_series",
+      "units": 259,
+      "price_multiplier": 1.05,
+      "capital": 690235.0,
+      "incremental_profit": 1040195.84
+    },
+    {
+      "position_id": "A-BOM-SIN-2026-06-08",
+      "instrument": "air_series",
+      "units": 147,
+      "price_multiplier": 1.05,
+      "capital": 452025.0,
+      "incremental_profit": 645554.81
+    },
+    {
+      "position_id": "A-BOM-SIN-2026-06-22",
+      "instrument": "air_series",
+      "units": 168,
+      "price_multiplier": 1.05,
+      "capital": 516600.0,
+      "incremental_profit": 868080.14
+    },
+    {
+      "position_id": "A-BOM-SIN-2026-06-29",
+      "instrument": "air_series",
+      "units": 126,
+      "price_multiplier": 1.05,
+      "capital": 387450.0,
+      "incremental_profit": 564883.99
+    },
+    {
+      "position_id": "A-BOM-SIN-2026-07-06",
+      "instrument": "air_series",
+      "units": 154,
+      "price_multiplier": 1.05,
+      "capital": 473550.0,
+      "incremental_profit": 641552.4
+    },
+    {
+      "position_id": "A-BOM-SIN-2026-07-13",
+      "instrument": "air_series",
+      "units": 126,
+      "price_multiplier": 1.05,
+      "capital": 387450.0,
+      "incremental_profit": 527565.87
+    },
+    {
+      "position_id": "A-BOM-SIN-2026-07-20",
+      "instrument": "air_series",
+      "units": 126,
+      "price_multiplier": 1.05,
+      "capital": 387450.0,
+      "incremental_profit": 453858.54
+    },
+    {
+      "position_id": "A-BOM-SIN-2026-07-27",
+      "instrument": "air_series",
+      "units": 147,
+      "price_multiplier": 1.05,
+      "capital": 452025.0,
+      "incremental_profit": 652692.5
+    },
+    {
+      "position_id": "A-BOM-SIN-2026-08-03",
+      "instrument": "air_series",
+      "units": 133,
+      "price_multiplier": 1.05,
+      "capital": 408975.0,
+      "incremental_profit": 473858.69
+    },
+    {
+      "position_id": "A-BOM-SIN-2026-08-10",
+      "instrument": "air_series",
+      "units": 126,
+      "price_multiplier": 1.05,
+      "capital": 387450.0,
+      "incremental_profit": 500043.39
+    },
+    {
+      "position_id": "A-BOM-SIN-2026-08-17",
+      "instrument": "air_series",
+      "units": 119,
+      "price_multiplier": 1.05,
+      "capital": 365925.0,
+      "incremental_profit": 445499.76
+    },
+    {
+      "position_id": "A-BOM-SIN-2026-08-24",
+      "instrument": "air_series",
+      "units": 105,
+      "price_multiplier": 1.05,
+      "capital": 322875.0,
+      "incremental_profit": 507261.29
+    },
+    {
+      "position_id": "A-DEL-IST-2026-06-08",
+      "instrument": "air_series",
+      "units": 252,
+      "price_multiplier": 1.05,
+      "capital": 1343160.0,
+      "incremental_profit": 1840712.27
+    },
+    {
+      "position_id": "A-DEL-IST-2026-06-15",
+      "instrument": "air_series",
+      "units": 245,
+      "price_multiplier": 1.05,
+      "capital": 1305850.0,
+      "incremental_profit": 1469408.8
+    },
+    {
+      "position_id": "A-DEL-IST-2026-06-22",
+      "instrument": "air_series",
+      "units": 301,
+      "price_multiplier": 1.05,
+      "capital": 1604330.0,
+      "incremental_profit": 2509586.84
+    },
+    {
+      "position_id": "A-DEL-IST-2026-06-29",
+      "instrument": "air_series",
+      "units": 315,
+      "price_multiplier": 1.05,
+      "capital": 1678950.0,
+      "incremental_profit": 2559793.25
+    },
+    {
+      "position_id": "A-DEL-IST-2026-07-06",
+      "instrument": "air_series",
+      "units": 217,
+      "price_multiplier": 1.05,
+      "capital": 1156610.0,
+      "incremental_profit": 1566506.37
+    },
+    {
+      "position_id": "A-DEL-IST-2026-07-13",
+      "instrument": "air_series",
+      "units": 189,
+      "price_multiplier": 1.05,
+      "capital": 1007370.0,
+      "incremental_profit": 1472250.65
+    },
+    {
+      "position_id": "A-DEL-IST-2026-07-20",
+      "instrument": "air_series",
+      "units": 252,
+      "price_multiplier": 1.05,
+      "capital": 1343160.0,
+      "incremental_profit": 2089346.67
+    },
+    {
+      "position_id": "A-DEL-IST-2026-07-27",
+      "instrument": "air_series",
+      "units": 245,
+      "price_multiplier": 1.05,
+      "capital": 1305850.0,
+      "incremental_profit": 1915914.64
+    },
+    {
+      "position_id": "A-DEL-IST-2026-08-10",
+      "instrument": "air_series",
+      "units": 196,
+      "price_multiplier": 1.05,
+      "capital": 1044680.0,
+      "incremental_profit": 1325674.34
+    },
+    {
+      "position_id": "A-DEL-IST-2026-08-17",
+      "instrument": "air_series",
+      "units": 259,
+      "price_multiplier": 1.05,
+      "capital": 1380470.0,
+      "incremental_profit": 1580809.74
+    },
+    {
+      "position_id": "A-DEL-IST-2026-08-24",
+      "instrument": "air_series",
+      "units": 231,
+      "price_multiplier": 1.05,
+      "capital": 1231230.0,
+      "incremental_profit": 1762475.26
+    }
+  ],
+  "frontier": [
+    {
+      "budget": 20224349.6,
+      "risk_limit_cvar95": 202243.496,
+      "expected_incremental_profit": 30126630.318433356,
+      "cvar95_loss": -28750126.72666668,
+      "probability_of_loss": 0.0,
+      "unsold_share_of_units_held": 0.00003012316445152266,
+      "missed_share_of_demand": 0.004573694839998968,
+      "capital": 20223301.0
+    },
+    {
+      "budget": 20224349.6,
+      "risk_limit_cvar95": 505608.74000000005,
+      "expected_incremental_profit": 30126630.318433356,
+      "cvar95_loss": -28750126.72666668,
+      "probability_of_loss": 0.0,
+      "unsold_share_of_units_held": 0.00003012316445152266,
+      "missed_share_of_demand": 0.004573694839998968,
+      "capital": 20223301.0
+    },
+    {
+      "budget": 20224349.6,
+      "risk_limit_cvar95": 1011217.4800000001,
+      "expected_incremental_profit": 30126630.318433356,
+      "cvar95_loss": -28750126.72666668,
+      "probability_of_loss": 0.0,
+      "unsold_share_of_units_held": 0.00003012316445152266,
+      "missed_share_of_demand": 0.004573694839998968,
+      "capital": 20223301.0
+    },
+    {
+      "budget": 20224349.6,
+      "risk_limit_cvar95": 2022434.9600000002,
+      "expected_incremental_profit": 30126630.318433356,
+      "cvar95_loss": -28750126.72666668,
+      "probability_of_loss": 0.0,
+      "unsold_share_of_units_held": 0.00003012316445152266,
+      "missed_share_of_demand": 0.004573694839998968,
+      "capital": 20223301.0
+    },
+    {
+      "budget": 20224349.6,
+      "risk_limit_cvar95": null,
+      "expected_incremental_profit": 30126630.318433356,
+      "cvar95_loss": -28750126.72666668,
+      "probability_of_loss": 0.0,
+      "unsold_share_of_units_held": 0.00003012316445152266,
+      "missed_share_of_demand": 0.004573694839998968,
+      "capital": 20223301.0
+    },
+    {
+      "budget": 40448699.2,
+      "risk_limit_cvar95": 404486.992,
+      "expected_incremental_profit": 51605239.30346671,
+      "cvar95_loss": -49856349.85600005,
+      "probability_of_loss": 0.0,
+      "unsold_share_of_units_held": 0.0006235823194371069,
+      "missed_share_of_demand": 0.0015389643350082623,
+      "capital": 40446819.0
+    },
+    {
+      "budget": 40448699.2,
+      "risk_limit_cvar95": 1011217.4800000001,
+      "expected_incremental_profit": 51605239.30346671,
+      "cvar95_loss": -49856349.85600005,
+      "probability_of_loss": 0.0,
+      "unsold_share_of_units_held": 0.0006235823194371069,
+      "missed_share_of_demand": 0.0015389643350082623,
+      "capital": 40446819.0
+    },
+    {
+      "budget": 40448699.2,
+      "risk_limit_cvar95": 2022434.9600000002,
+      "expected_incremental_profit": 51605239.30346671,
+      "cvar95_loss": -49856349.85600005,
+      "probability_of_loss": 0.0,
+      "unsold_share_of_units_held": 0.0006235823194371069,
+      "missed_share_of_demand": 0.0015389643350082623,
+      "capital": 40446819.0
+    },
+    {
+      "budget": 40448699.2,
+      "risk_limit_cvar95": 4044869.9200000004,
+      "expected_incremental_profit": 51605239.30346671,
+      "cvar95_loss": -49856349.85600005,
+      "probability_of_loss": 0.0,
+      "unsold_share_of_units_held": 0.0006235823194371069,
+      "missed_share_of_demand": 0.0015389643350082623,
+      "capital": 40446819.0
+    },
+    {
+      "budget": 40448699.2,
+      "risk_limit_cvar95": null,
+      "expected_incremental_profit": 51605239.30346671,
+      "cvar95_loss": -49856349.85600005,
+      "probability_of_loss": 0.0,
+      "unsold_share_of_units_held": 0.0006235823194371069,
+      "missed_share_of_demand": 0.0015389643350082623,
+      "capital": 40446819.0
+    },
+    {
+      "budget": 60673048.8,
+      "risk_limit_cvar95": 606730.488,
+      "expected_incremental_profit": 62142833.605466716,
+      "cvar95_loss": -60062648.844000034,
+      "probability_of_loss": 0.0,
+      "unsold_share_of_units_held": 0.0019522485497002662,
+      "missed_share_of_demand": 0.0012862969621110552,
+      "capital": 60672206.0
+    },
+    {
+      "budget": 60673048.8,
+      "risk_limit_cvar95": 1516826.22,
+      "expected_incremental_profit": 62142833.605466716,
+      "cvar95_loss": -60062648.844000034,
+      "probability_of_loss": 0.0,
+      "unsold_share_of_units_held": 0.0019522485497002662,
+      "missed_share_of_demand": 0.0012862969621110552,
+      "capital": 60672206.0
+    },
+    {
+      "budget": 60673048.8,
+      "risk_limit_cvar95": 3033652.44,
+      "expected_incremental_profit": 62142833.605466716,
+      "cvar95_loss": -60062648.844000034,
+      "probability_of_loss": 0.0,
+      "unsold_share_of_units_held": 0.0019522485497002662,
+      "missed_share_of_demand": 0.0012862969621110552,
+      "capital": 60672206.0
+    },
+    {
+      "budget": 60673048.8,
+      "risk_limit_cvar95": 6067304.88,
+      "expected_incremental_profit": 62142833.605466716,
+      "cvar95_loss": -60062648.844000034,
+      "probability_of_loss": 0.0,
+      "unsold_share_of_units_held": 0.0019522485497002662,
+      "missed_share_of_demand": 0.0012862969621110552,
+      "capital": 60672206.0
+    },
+    {
+      "budget": 60673048.8,
+      "risk_limit_cvar95": null,
+      "expected_incremental_profit": 62142833.605466716,
+      "cvar95_loss": -60062648.844000034,
+      "probability_of_loss": 0.0,
+      "unsold_share_of_units_held": 0.0019522485497002662,
+      "missed_share_of_demand": 0.0012862969621110552,
+      "capital": 60672206.0
+    },
+    {
+      "budget": 101121748.0,
+      "risk_limit_cvar95": 1011217.48,
+      "expected_incremental_profit": 75525277.78426671,
+      "cvar95_loss": -72408929.12000003,
+      "probability_of_loss": 0.0,
+      "unsold_share_of_units_held": 0.00811829699747121,
+      "missed_share_of_demand": 0.0008370907032969928,
+      "capital": 101120859.0
+    },
+    {
+      "budget": 101121748.0,
+      "risk_limit_cvar95": 2528043.7,
+      "expected_incremental_profit": 75525277.78426671,
+      "cvar95_loss": -72408929.12000003,
+      "probability_of_loss": 0.0,
+      "unsold_share_of_units_held": 0.00811829699747121,
+      "missed_share_of_demand": 0.0008370907032969928,
+      "capital": 101120859.0
+    },
+    {
+      "budget": 101121748.0,
+      "risk_limit_cvar95": 5056087.4,
+      "expected_incremental_profit": 75525277.78426671,
+      "cvar95_loss": -72408929.12000003,
+      "probability_of_loss": 0.0,
+      "unsold_share_of_units_held": 0.00811829699747121,
+      "missed_share_of_demand": 0.0008370907032969928,
+      "capital": 101120859.0
+    },
+    {
+      "budget": 101121748.0,
+      "risk_limit_cvar95": 10112174.8,
+      "expected_incremental_profit": 75525277.78426671,
+      "cvar95_loss": -72408929.12000003,
+      "probability_of_loss": 0.0,
+      "unsold_share_of_units_held": 0.00811829699747121,
+      "missed_share_of_demand": 0.0008370907032969928,
+      "capital": 101120859.0
+    },
+    {
+      "budget": 101121748.0,
+      "risk_limit_cvar95": null,
+      "expected_incremental_profit": 75484875.94483337,
+      "cvar95_loss": -72326897.89133337,
+      "probability_of_loss": 0.0,
+      "unsold_share_of_units_held": 0.008236880811291716,
+      "missed_share_of_demand": 0.0009949090450519658,
+      "capital": 100802079.0
+    }
+  ],
+  "solver": {
+    "status": "optimal",
+    "cut_short": false,
+    "mip_gap": 0.001009081255507567,
+    "time_limit_seconds": 8.0,
+    "seconds": 6.56
+  }
+}

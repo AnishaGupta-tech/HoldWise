@@ -16,5 +16,6 @@
   "downside": null,
   "binding": [],
   "lines": [],
-  "frontier": []
+  "frontier": [],
+  "solver": null
 }

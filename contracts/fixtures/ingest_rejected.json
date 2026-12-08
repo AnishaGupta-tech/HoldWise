@@ -1,0 +1,30 @@
+{
+  "source": "uploaded",
+  "accepted": false,
+  "dataset_id": null,
+  "kind": "bookings",
+  "file": "bookings_broken.parquet",
+  "rows": 50,
+  "verdict": "cannot recommend",
+  "reasons": [
+    "invalid values: product_type: isin(['hotel', 'air']) (1 rows)"
+  ],
+  "errors": [
+    "product_type: isin(['hotel', 'air']) (1 rows)"
+  ],
+  "row_errors": [
+    {
+      "row": 4,
+      "column": "product_type",
+      "check": "isin(['hotel', 'air'])",
+      "value": "car"
+    }
+  ],
+  "missing_optional": [
+    "origin",
+    "cost_price",
+    "cancel_deadline",
+    "lot_id"
+  ],
+  "coverage": null
+}

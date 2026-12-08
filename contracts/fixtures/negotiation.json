@@ -1,0 +1,42 @@
+{
+  "source": "synthetic",
+  "position_id": "A-DEL-IST-2026-06-22",
+  "summary": null,
+  "instrument": "air_series",
+  "current_price": 21320.0,
+  "target_price": 25323.24,
+  "walk_away_price": 26221.9,
+  "evidence": {
+    "target_price": "Unit cost at which the average of the worst 5% of 200 demand scenarios breaks even against free sale, at the planned quantity and price.",
+    "walk_away_price": "Unit cost at which expected profit over free sale is zero; above it free sale is better."
+  },
+  "ask": [
+    {
+      "ask": "Release date 7 days before travel (2026-06-15) instead of 30 days",
+      "value": 26286.0,
+      "evidence": "Expected profit 4,295,102 against 4,268,816 on current terms at the same quantity and price, over 200 scenarios."
+    },
+    {
+      "ask": "Release date 14 days before travel (2026-06-08) instead of 30 days",
+      "value": 16998.93,
+      "evidence": "Expected profit 4,285,815 against 4,268,816 on current terms at the same quantity and price, over 200 scenarios."
+    },
+    {
+      "ask": "Release date 21 days before travel (2026-06-01) instead of 30 days",
+      "value": 7848.64,
+      "evidence": "Expected profit 4,276,665 against 4,268,816 on current terms at the same quantity and price, over 200 scenarios."
+    },
+    {
+      "ask": "Block size up to 387 units per night (plan: 129)",
+      "value": null,
+      "evidence": "Largest quantity whose expected profit over free sale is still positive at the current unit cost 21,320."
+    }
+  ],
+  "risks": [
+    "Chance of losing money on this lot at current terms: 0% of scenarios.",
+    "Average result in the worst 5% of scenarios: 2,870,657 (negative means a loss).",
+    "Estimated weekly chance of a disruption in IST, from past events: 0%.",
+    "All terms and prices here are SYNTHETIC assumptions, not TBO data."
+  ],
+  "assumptions": "ml/reports/synthetic_assumptions.md"
+}

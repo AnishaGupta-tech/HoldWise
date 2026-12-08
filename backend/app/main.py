@@ -1,15 +1,17 @@
 """HTTP API."""
 
 import os
+import re
+import tempfile
 import threading
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException, Request, Response
-from fastapi.responses import FileResponse
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 
 from app.auth import RANK, SESSION_SECONDS, Locked, Role, User, UserStore
-from app.engine import Engine, ModelEngine, SampleEngine
+from app.engine import Engine, ModelEngine, SampleEngine, Unavailable
 from app.ledger import DecisionLedger
 from app.models import (
     Allocation,
@@ -17,18 +19,30 @@ from app.models import (
     DecisionAction,
     DecisionRecord,
     DecisionRequest,
+    Ingest,
     Ledger,
     LoginRequest,
+    Monitor,
+    NegotiationBrief,
     OpportunityMap,
     Portfolio,
     PositionDetail,
+    Pricing,
     Product,
+    Rebuild,
+    SignupRequest,
+    StressRequest,
+    StressResult,
+    TermValue,
+    UploadedDatasets,
     Verdict,
 )
-from app.reports import ModelLab, Replay, model_lab, replay
+from app.reports import REPORTS, ModelLab, Replay, model_lab, replay
 
 ROOT = Path(__file__).resolve().parents[2]
 COOKIE = "session"
+MAX_UPLOAD_BYTES = 50 * 1024 * 1024
+CHUNK = 1024 * 1024
 
 
 def database_path(variable: str, filename: str) -> Path:
@@ -87,6 +101,15 @@ def create_app(
             raise HTTPException(404, "Unknown position")
         return detail
 
+    def found(value, what: str = "position"):
+        if value is None:
+            raise HTTPException(404, f"Unknown {what}")
+        return value
+
+    @app.exception_handler(Unavailable)
+    async def unavailable(_request: Request, exc: Unavailable) -> JSONResponse:
+        return JSONResponse({"detail": str(exc)}, status_code=503)
+
     @app.middleware("http")
     async def headers(request: Request, call_next):
         response = await call_next(request)
@@ -111,6 +134,10 @@ def create_app(
         if result is None:
             raise HTTPException(401, "Wrong name or password")
         token, user = result
+        start_session(response, token)
+        return user
+
+    def start_session(response: Response, token: str) -> None:
         response.set_cookie(
             COOKIE,
             token,
@@ -119,7 +146,19 @@ def create_app(
             samesite="strict",
             secure=os.getenv("COOKIE_SECURE") == "1",
         )
-        return user
+
+    @app.post("/api/signup", operation_id="signup", status_code=201)
+    def signup(body: SignupRequest, response: Response) -> User:
+        """Self-service accounts for testing the prototype. SIGNUP=0 turns this off."""
+        if os.getenv("SIGNUP", "1") == "0":
+            raise HTTPException(403, "Account creation is turned off. Ask an admin for an account")
+        name = body.name.strip()
+        try:
+            users.create(name, Role(body.role), body.password)
+        except ValueError as problem:
+            raise HTTPException(409 if "taken" in str(problem) else 422, str(problem)) from None
+        start_session(response, users.issue(name))
+        return User(name=name, role=Role(body.role))
 
     @app.post("/api/logout", status_code=204, operation_id="logout")
     def logout(request: Request, response: Response) -> None:
@@ -157,6 +196,18 @@ def create_app(
         except LookupError:
             raise HTTPException(404, "No benchmark reports found. Run the benchmarks first") from None
 
+    @app.get(
+        "/api/reports/{name}",
+        operation_id="getReportNote",
+        dependencies=read,
+        response_class=PlainTextResponse,
+    )
+    def report_note(name: str) -> str:
+        """A written note from ml/reports (Markdown), e.g. synthetic_assumptions.md."""
+        if not re.fullmatch(r"[a-z0-9_]{1,80}\.md", name) or not (REPORTS / name).is_file():
+            raise HTTPException(404, "Unknown report")
+        return (REPORTS / name).read_text()
+
     @app.post(
         "/api/allocations",
         operation_id="createAllocation",
@@ -164,6 +215,76 @@ def create_app(
     )
     def allocate(request: AllocationRequest) -> Allocation:
         return engine.allocate(request.budget)
+
+    @app.post("/api/stress", operation_id="stressTest", dependencies=read)
+    def stress(request: StressRequest) -> StressResult:
+        if request.ends_on < request.starts_on:
+            raise HTTPException(422, "The event must end on or after its first day")
+        return engine.stress(request)
+
+    @app.get("/api/positions/{position_id}/terms", operation_id="getTerms", dependencies=read)
+    def terms(position_id: str) -> TermValue:
+        return found(engine.term_value(position_id))
+
+    @app.get(
+        "/api/positions/{position_id}/negotiation",
+        operation_id="getNegotiation",
+        dependencies=read,
+    )
+    def negotiation(position_id: str) -> NegotiationBrief:
+        return found(engine.negotiation(position_id))
+
+    @app.get("/api/positions/{position_id}/pricing", operation_id="getPricing", dependencies=read)
+    def pricing(position_id: str) -> Pricing:
+        return found(engine.pricing(position_id))
+
+    @app.get("/api/monitor", operation_id="getMonitor", dependencies=read)
+    def monitor() -> Monitor:
+        return engine.monitor()
+
+    @app.get("/api/datasets", operation_id="getDatasets", dependencies=read)
+    def datasets() -> UploadedDatasets:
+        return UploadedDatasets(kinds=engine.upload_kinds(), datasets=engine.datasets())
+
+    @app.post(
+        "/api/datasets",
+        operation_id="uploadDataset",
+        dependencies=[Depends(at_least(Role.buyer))],
+    )
+    def upload(
+        request: Request,
+        file: Annotated[UploadFile, File(description="CSV or Parquet, at most 50 MB")],
+        kind: Annotated[str, Form(description="Canonical table name, e.g. bookings")],
+        dataset_id: Annotated[str | None, Form(pattern=r"^[A-Za-z0-9_-]{1,64}$")] = None,
+    ) -> Ingest:
+        declared = int(request.headers.get("content-length") or 0)
+        if declared > MAX_UPLOAD_BYTES + CHUNK or (file.size or 0) > MAX_UPLOAD_BYTES:
+            raise HTTPException(413, "The file is larger than 50 MB")
+        if kind not in engine.upload_kinds():
+            raise HTTPException(422, f"Unknown table {kind!r}")
+        name = re.sub(r"[^A-Za-z0-9._-]", "_", Path(file.filename or "upload").name)[-100:]
+        with tempfile.TemporaryDirectory() as scratch:
+            target = Path(scratch) / (name.lstrip(".") or "upload")
+            size = 0
+            with target.open("wb") as out:
+                while chunk := file.file.read(CHUNK):
+                    size += len(chunk)
+                    if size > MAX_UPLOAD_BYTES:
+                        raise HTTPException(413, "The file is larger than 50 MB")
+                    out.write(chunk)
+            return engine.ingest(str(target), kind, dataset_id)
+
+    @app.post(
+        "/api/datasets/{dataset_id}/rebuild",
+        operation_id="rebuildDataset",
+        dependencies=[Depends(at_least(Role.approver))],
+    )
+    def rebuild(dataset_id: str) -> Rebuild:
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", dataset_id):
+            raise HTTPException(404, "Unknown dataset")
+        if dataset_id not in {d.dataset_id for d in engine.datasets()}:
+            raise HTTPException(404, "Unknown dataset")
+        return engine.rebuild(dataset_id)
 
     @app.post("/api/positions/{position_id}/decisions", status_code=201, operation_id="decide")
     def decide(

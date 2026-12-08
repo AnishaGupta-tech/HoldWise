@@ -1,0 +1,28 @@
+{
+  "source": "uploaded",
+  "accepted": true,
+  "dataset_id": "resort",
+  "kind": "bookings",
+  "file": "bookings.parquet",
+  "rows": 40060,
+  "verdict": "ready",
+  "reasons": [],
+  "errors": [],
+  "row_errors": [],
+  "missing_optional": [
+    "origin",
+    "cost_price",
+    "cancel_deadline",
+    "lot_id"
+  ],
+  "coverage": {
+    "booked_at": [
+      "2013-06-24",
+      "2017-08-31"
+    ],
+    "travel_date": [
+      "2015-07-01",
+      "2017-08-31"
+    ]
+  }
+}

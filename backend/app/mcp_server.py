@@ -41,9 +41,7 @@ def create_server(http: httpx.Client | None = None) -> MCPServer:
     @server.tool()
     def get_position(position_id: str) -> dict:
         """One position with its reasons and booking pace."""
-        if not position_id.replace("-", "").isalnum():
-            raise ValueError("invalid position id")
-        return call("GET", f"/api/positions/{position_id}")
+        return call("GET", f"/api/positions/{lot(position_id)}")
 
     @server.tool()
     def get_opportunities(product: Literal["hotel", "air"] = "hotel") -> dict:
@@ -54,6 +52,51 @@ def create_server(http: httpx.Client | None = None) -> MCPServer:
     def plan_allocation(budget_inr: float) -> dict:
         """Plan within a maximum budget in INR. Commits nothing. Needs the buyer role."""
         return call("POST", "/api/allocations", json={"budget": budget_inr})
+
+    def lot(position_id: str) -> str:
+        if not position_id.replace("-", "").isalnum():
+            raise ToolError("invalid position id")
+        return position_id
+
+    @server.tool()
+    def get_monitor() -> dict:
+        """Held positions against expected pace (behind / on_track / ahead) and release
+        decisions due within 14 days."""
+        return call("GET", "/api/monitor")
+
+    @server.tool()
+    def stress_test(
+        destination: str, starts_on: str, ends_on: str, demand_drop_percent: float
+    ) -> dict:
+        """What-if: demand falls by `demand_drop_percent` (40 = 40% less) on nights between
+        `starts_on` and `ends_on` (ISO dates) in `destination`. Returns before/after profit per
+        position and a recommended action (release / hold / resell). Changes nothing."""
+        if not 0 <= demand_drop_percent <= 100:
+            raise ToolError("demand_drop_percent must be between 0 and 100")
+        body = {
+            "destination": destination,
+            "starts_on": starts_on,
+            "ends_on": ends_on,
+            "demand_shock": 1 - demand_drop_percent / 100,
+        }
+        return call("POST", "/api/stress", json=body)
+
+    @server.tool()
+    def get_contract_terms(position_id: str) -> dict:
+        """Each contract option for one position, valued against its current terms in INR.
+        Contract terms are assumptions in the simulated market."""
+        return call("GET", f"/api/positions/{lot(position_id)}/terms")
+
+    @server.tool()
+    def get_negotiation_brief(position_id: str) -> dict:
+        """Target and walk-away unit cost, ranked asks with evidence, and risks."""
+        return call("GET", f"/api/positions/{lot(position_id)}/negotiation")
+
+    @server.tool()
+    def get_price_grid(position_id: str) -> dict:
+        """Expected units and profit at each selling price. Elasticity is validated on
+        synthetic data only: pass on the `caution` field."""
+        return call("GET", f"/api/positions/{lot(position_id)}/pricing")
 
     @server.tool()
     def get_decisions() -> dict:

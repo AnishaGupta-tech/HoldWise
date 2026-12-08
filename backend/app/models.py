@@ -2,6 +2,7 @@
 
 from datetime import date, datetime
 from enum import StrEnum
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -34,6 +35,14 @@ class DataSource(StrEnum):
     sample = "sample"
     synthetic = "synthetic"
     uploaded = "uploaded"
+    reports = "reports"
+
+
+class TaskSource(StrEnum):
+    """Where a model-lab task was scored: public real-world data or the simulated market."""
+
+    real_data = "real data"
+    synthetic = "synthetic"
 
 
 class Quantiles(BaseModel):
@@ -124,6 +133,16 @@ class FrontierPoint(BaseModel):
     capital: float
 
 
+class SolverRun(BaseModel):
+    status: str
+    cut_short: bool = Field(description="The time limit stopped the solver: best plan found")
+    mip_gap: float | None = Field(
+        default=None, description="Relative gap to the best possible plan, 0.025 = 2.5%"
+    )
+    time_limit_seconds: float | None = None
+    seconds: float
+
+
 class Allocation(BaseModel):
     source: DataSource
     method: str
@@ -139,11 +158,264 @@ class Allocation(BaseModel):
     binding: list[str] = Field(default=[], description="Limits that stopped further buying")
     lines: list[AllocationLine] = []
     frontier: list[FrontierPoint] = []
+    solver: SolverRun | None = Field(default=None, description="Optimiser run; check cut_short")
+
+
+class Outcome(BaseModel):
+    """Profit over free sale across the demand scenarios, INR."""
+
+    expected_profit: float
+    profit_p50: float
+    prob_loss: float = Field(ge=0, le=1)
+    cvar95_loss: float = Field(description="Average loss in the worst 5%; negative is a profit")
+
+
+# ----- disruption stress test ----------------------------------------------------------------
+class StressAction(StrEnum):
+    release = "release"
+    hold = "hold"
+    resell = "resell"
+
+
+class StressRequest(BaseModel):
+    destination: str = Field(min_length=1, max_length=80)
+    starts_on: date
+    ends_on: date
+    demand_shock: float = Field(
+        ge=0, le=3, description="Demand multiplier on affected nights: 0.6 = 40% less demand"
+    )
+    kind: str = Field(default="disruption", min_length=1, max_length=40)
+
+
+class StressEvent(BaseModel):
+    kind: str
+    destination: str
+    starts_on: date
+    ends_on: date
+    demand_shock: float
+
+
+class StressPosition(BaseModel):
+    id: str
+    product: Product
+    destination: str
+    week_start: date
+    units: int = Field(ge=0)
+    affected: bool
+    expected_profit_before: float
+    expected_profit_after: float
+    profit_p50_before: float
+    profit_p50_after: float
+    prob_loss_before: float = Field(ge=0, le=1)
+    prob_loss_after: float = Field(ge=0, le=1)
+    release_by: date | None = None
+    recommended_action: StressAction
+    release_units: int = Field(ge=0)
+    reason: str
+
+
+class StressResult(BaseModel):
+    source: DataSource
+    event: StressEvent
+    as_of: date
+    lots_hit: list[str]
+    exposed_capital: float
+    positions: list[StressPosition]
+    portfolio_before: Outcome
+    portfolio_after: Outcome
+    cvar95_change: float = Field(description="After minus before; positive means more tail loss")
+    seconds: float
+
+
+# ----- contract terms ------------------------------------------------------------------------
+class ChosenTerms(BaseModel):
+    instrument: Instrument | None = None
+    release_days_before: int | None = None
+
+
+class TermOption(BaseModel):
+    instrument: Instrument
+    modelled: bool
+    note: str | None = None
+    unit_cost: float | None = None
+    release_days_before: int | None = None
+    release_by: date | None = None
+    cancellation_terms: str | None = None
+    pay_share_upfront: float | None = None
+    current_terms: bool = False
+    expected_profit: float | None = None
+    profit_p50: float | None = None
+    prob_loss: float | None = None
+    cvar95_loss: float | None = None
+    value_vs_chosen: float | None = Field(
+        default=None, description="Expected profit against the current terms, INR"
+    )
+
+
+class TermValue(BaseModel):
+    source: DataSource
+    position_id: str
+    week_start: date
+    qty_per_night: int
+    price_multiplier: float
+    chosen: ChosenTerms
+    options: list[TermOption]
+    assumptions: str = Field(description="Where the contract-term assumptions are written down")
+
+
+class Ask(BaseModel):
+    ask: str
+    value: float | None = None
+    evidence: str
+
+
+class PriceEvidence(BaseModel):
+    target_price: str
+    walk_away_price: str
+
+
+class NegotiationBrief(BaseModel):
+    source: DataSource
+    position_id: str
+    summary: str | None = Field(default=None, description="Set when there is nothing to negotiate")
+    instrument: Instrument | None = None
+    current_price: float | None = None
+    target_price: float | None = None
+    walk_away_price: float | None = None
+    evidence: PriceEvidence | None = None
+    ask: list[Ask] = []
+    risks: list[str] = []
+    assumptions: str | None = None
+
+
+# ----- pricing -------------------------------------------------------------------------------
+class Elasticity(BaseModel):
+    estimate: float
+    ci95: tuple[float, float]
+    method: str
+    nights: int
+
+
+class PricePoint(BaseModel):
+    price_multiplier: float
+    price: float
+    expected_units: float
+    expected_profit: float
+    profit_p10: float
+    profit_p90: float
+
+
+class Pricing(BaseModel):
+    source: DataSource
+    position_id: str
+    synthetic: bool
+    error: str | None = Field(default=None, description="Why there is no price grid")
+    instrument: Instrument | None = None
+    qty_per_night: int | None = None
+    list_price: float | None = None
+    elasticity: Elasticity | None = None
+    recommended: PricePoint | None = None
+    grid: list[PricePoint] = []
+    caution: str | None = None
+
+
+# ----- position monitor ----------------------------------------------------------------------
+class PaceStatus(StrEnum):
+    behind = "behind"
+    on_track = "on_track"
+    ahead = "ahead"
+
+
+class MonitoredPosition(BaseModel):
+    id: str
+    destination: str
+    week_start: date
+    instrument: Instrument
+    units: int = Field(ge=0)
+    booked_to_date: float
+    expected_to_date: Quantiles
+    status: PaceStatus
+    release_by: date | None = None
+    days_to_release: int | None = None
+    release_decision_due: bool
+
+
+class StatusCounts(BaseModel):
+    behind: int
+    on_track: int
+    ahead: int
+
+
+class Monitor(BaseModel):
+    source: DataSource
+    as_of: date
+    positions: list[MonitoredPosition]
+    counts: StatusCounts
+    release_decisions_due: int
+
+
+# ----- data hub ------------------------------------------------------------------------------
+class RowError(BaseModel):
+    row: int | None = Field(default=None, description="1 is the first data row")
+    column: str | None = None
+    check: str
+    value: str | None = None
+
+
+class Ingest(BaseModel):
+    source: DataSource
+    accepted: bool
+    dataset_id: str | None = None
+    kind: str
+    file: str
+    rows: int | None = None
+    verdict: str | None = None
+    reasons: list[str] = []
+    errors: list[str] = []
+    row_errors: list[RowError] = []
+    missing_optional: list[str] = []
+    coverage: dict[str, tuple[date | None, date | None]] | None = None
+
+
+class DatasetTable(BaseModel):
+    file: str
+    rows: int
+    coverage: dict[str, tuple[date | None, date | None]] | None = None
+
+
+class Dataset(BaseModel):
+    source: DataSource
+    dataset_id: str
+    tables: dict[str, DatasetTable]
+    active: bool
+
+
+class UploadedDatasets(BaseModel):
+    kinds: list[str] = Field(description="Tables an upload can fill (contracts/schema.md)")
+    datasets: list[Dataset]
+
+
+class Rebuild(BaseModel):
+    source: DataSource
+    dataset_id: str
+    switched: bool
+    as_of: date | None = None
+    verdict: str
+    reasons: list[str] = []
+    lots: int | None = None
+    positions: int | None = None
+    seconds: float | None = None
 
 
 class LoginRequest(BaseModel):
     name: str = Field(min_length=2, max_length=80)
     password: str = Field(min_length=1, max_length=200)
+
+
+class SignupRequest(BaseModel):
+    name: str = Field(min_length=2, max_length=80, pattern=r"^[\w .@-]+$")
+    password: str = Field(min_length=10, max_length=200)
+    role: Literal["viewer", "buyer", "approver"] = "buyer"
 
 
 class DecisionRequest(BaseModel):

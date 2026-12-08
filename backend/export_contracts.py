@@ -1,15 +1,74 @@
-"""Write contracts/api.yaml and sample responses from the live models."""
+"""Write contracts/api.yaml and sample responses from the live models.
+
+`make contracts` writes the schema and the sample-engine fixtures. With `--live` it also writes
+the model-engine fixtures (stress, terms, negotiation, pricing, monitor, data hub, a solved
+allocation); that needs the back-test output (`uv run python -m engine.backtest`).
+"""
 
 import json
+import sys
 import tempfile
 from pathlib import Path
 
 import yaml
-from app.engine import SampleEngine
+from app.engine import ModelEngine, SampleEngine
 from app.main import create_app
-from app.models import Product
+from app.models import Product, StressRequest
 
 OUT = Path(__file__).resolve().parents[1] / "contracts"
+FIXTURES = OUT / "fixtures"
+
+
+def write(name: str, value) -> None:
+    text = (
+        value.model_dump_json(indent=2)
+        if hasattr(value, "model_dump_json")
+        else json.dumps([v.model_dump(mode="json") for v in value], indent=2)
+    )
+    (FIXTURES / f"{name}.json").write_text(text + "\n")
+
+
+def live() -> None:
+    from engine import service
+    from ml.data import hotel
+
+    engine = ModelEngine()
+    engine.warm_up()
+    held = [p for p in engine.portfolio().positions if p.instrument.value != "free_sale"]
+    lot = held[0]
+    write("allocation_model", engine.allocate(30_000_000))
+    write(
+        "stress",
+        engine.stress(
+            StressRequest(
+                destination=lot.destination,
+                starts_on=lot.travel_start,
+                ends_on=lot.travel_end,
+                demand_shock=0.6,
+            )
+        ),
+    )
+    write("terms", engine.term_value(lot.id))
+    write("negotiation", engine.negotiation(lot.id))
+    write("pricing", engine.pricing(lot.id))
+    write("monitor", engine.monitor())
+    with tempfile.TemporaryDirectory() as scratch:
+        service.UPLOADS = Path(scratch) / "uploads"
+        frame = hotel.load()
+        bookings = hotel.to_bookings(frame[frame["hotel"] == "Resort Hotel"])
+        broken = bookings.head(50).copy()
+        broken.loc[broken.index[3], "product_type"] = "car"
+        broken.to_parquet(Path(scratch) / "bookings_broken.parquet")
+        write(
+            "ingest_rejected",
+            engine.ingest(str(Path(scratch) / "bookings_broken.parquet"), "bookings", None),
+        )
+        bookings.to_parquet(Path(scratch) / "bookings.parquet")
+        write(
+            "ingest", engine.ingest(str(Path(scratch) / "bookings.parquet"), "bookings", "resort")
+        )
+        write("datasets", engine.datasets())
+        write("rebuild", ModelEngine().rebuild("resort"))
 
 
 def main() -> None:
@@ -26,9 +85,11 @@ def main() -> None:
         "opportunities": engine.opportunities(Product.hotel),
         "allocation": engine.allocate(2_000_000),
     }
-    (OUT / "fixtures").mkdir(parents=True, exist_ok=True)
+    FIXTURES.mkdir(parents=True, exist_ok=True)
     for name, value in fixtures.items():
-        (OUT / "fixtures" / f"{name}.json").write_text(value.model_dump_json(indent=2) + "\n")
+        write(name, value)
+    if "--live" in sys.argv:
+        live()
 
 
 if __name__ == "__main__":

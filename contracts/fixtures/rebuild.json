@@ -1,0 +1,13 @@
+{
+  "source": "uploaded",
+  "dataset_id": "resort",
+  "switched": true,
+  "as_of": "2017-09-01",
+  "verdict": "cannot recommend",
+  "reasons": [
+    "no supplier_terms uploaded: contracts cannot be priced"
+  ],
+  "lots": 130,
+  "positions": 0,
+  "seconds": 11.4
+}

@@ -32,6 +32,11 @@ def test_only_read_and_plan_tools_are_exposed(tmp_path):
         "get_opportunities",
         "plan_allocation",
         "get_decisions",
+        "get_monitor",
+        "stress_test",
+        "get_contract_terms",
+        "get_negotiation_brief",
+        "get_price_grid",
     }
 
 
@@ -45,3 +50,20 @@ def test_role_limits_apply_to_assistants(tmp_path):
     server = build(tmp_path, Role.viewer)
     with pytest.raises(ToolError, match="403"):
         run(server, "plan_allocation", {"budget_inr": 2_000_000})
+
+
+def test_model_desks_report_when_the_engine_lacks_them(tmp_path):
+    server = build(tmp_path, Role.viewer)
+    with pytest.raises(ToolError, match="503"):
+        run(server, "get_monitor", {})
+    with pytest.raises(ToolError, match="between 0 and 100"):
+        run(
+            server,
+            "stress_test",
+            {
+                "destination": "Dubai",
+                "starts_on": "2026-06-01",
+                "ends_on": "2026-06-07",
+                "demand_drop_percent": 140,
+            },
+        )

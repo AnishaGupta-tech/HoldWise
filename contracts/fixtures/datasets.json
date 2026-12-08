@@ -1,0 +1,23 @@
+[
+  {
+    "source": "uploaded",
+    "dataset_id": "resort",
+    "tables": {
+      "bookings": {
+        "file": "bookings.parquet",
+        "rows": 40060,
+        "coverage": {
+          "booked_at": [
+            "2013-06-24",
+            "2017-08-31"
+          ],
+          "travel_date": [
+            "2015-07-01",
+            "2017-08-31"
+          ]
+        }
+      }
+    },
+    "active": false
+  }
+]

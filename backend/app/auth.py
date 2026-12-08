@@ -73,6 +73,20 @@ class UserStore:
             )
             db.execute("delete from sessions where name = ?", (name,))
 
+    def create(self, name: str, role: Role, password: str) -> None:
+        """Add a new user. Never replaces one: a taken name raises ValueError."""
+        if len(password) < MIN_PASSWORD:
+            raise ValueError(f"password needs at least {MIN_PASSWORD} characters")
+        salt = secrets.token_bytes(16)
+        try:
+            with closing(self._connect()) as db, db:
+                db.execute(
+                    "insert into users values (?, ?, ?, ?)",
+                    (name, Role(role).value, salt, _hash(password, salt)),
+                )
+        except sqlite3.IntegrityError:
+            raise ValueError("That name is already taken") from None
+
     def login(self, name: str, password: str, source: str = "") -> tuple[str, User] | None:
         """Failures are counted per name and caller, so a stranger cannot lock out a user."""
         key = f"{name}|{source}"

@@ -164,3 +164,25 @@ def test_reports_serve_model_track_files(app):
         assert sum(m["chosen"] for m in task["models"]) == 1
     season = viewer.get("/api/replay").json()
     assert season["synthetic"] is True and len(season["weeks"]) > 1
+
+
+def test_signup_creates_a_signed_in_account(app):
+    client = TestClient(app)
+    response = client.post("/api/signup", json={"name": "new tester", "password": PASSWORD, "role": "buyer"})
+    assert response.status_code == 201
+    assert response.json() == {"name": "new tester", "role": "buyer"}
+    assert client.get("/api/me").json()["name"] == "new tester"
+
+
+def test_signup_never_replaces_an_existing_user(app):
+    client = TestClient(app)
+    taken = client.post("/api/signup", json={"name": "approver", "password": "another-password-1", "role": "approver"})
+    assert taken.status_code == 409
+    assert sign_in(app, "approver").get("/api/me").status_code == 200  # old password still works
+
+
+def test_signup_checks_password_length_and_can_be_turned_off(app, monkeypatch):
+    client = TestClient(app)
+    assert client.post("/api/signup", json={"name": "short", "password": "abc"}).status_code == 422
+    monkeypatch.setenv("SIGNUP", "0")
+    assert client.post("/api/signup", json={"name": "late", "password": PASSWORD}).status_code == 403

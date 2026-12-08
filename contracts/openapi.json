@@ -65,6 +65,45 @@
         }
       }
     },
+    "/api/signup": {
+      "post": {
+        "summary": "Signup",
+        "description": "Self-service accounts for testing the prototype. SIGNUP=0 turns this off.",
+        "operationId": "signup",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignupRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/logout": {
       "post": {
         "summary": "Logout",
@@ -226,6 +265,46 @@
         }
       }
     },
+    "/api/reports/{name}": {
+      "get": {
+        "summary": "Report Note",
+        "description": "A written note from ml/reports (Markdown), e.g. synthetic_assumptions.md.",
+        "operationId": "getReportNote",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/allocations": {
       "post": {
         "summary": "Allocate",
@@ -247,6 +326,272 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Allocation"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stress": {
+      "post": {
+        "summary": "Stress",
+        "operationId": "stressTest",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StressRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StressResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/positions/{position_id}/terms": {
+      "get": {
+        "summary": "Terms",
+        "operationId": "getTerms",
+        "parameters": [
+          {
+            "name": "position_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Position Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermValue"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/positions/{position_id}/negotiation": {
+      "get": {
+        "summary": "Negotiation",
+        "operationId": "getNegotiation",
+        "parameters": [
+          {
+            "name": "position_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Position Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NegotiationBrief"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/positions/{position_id}/pricing": {
+      "get": {
+        "summary": "Pricing",
+        "operationId": "getPricing",
+        "parameters": [
+          {
+            "name": "position_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Position Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pricing"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/monitor": {
+      "get": {
+        "summary": "Monitor",
+        "operationId": "getMonitor",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Monitor"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/datasets": {
+      "get": {
+        "summary": "Datasets",
+        "operationId": "getDatasets",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadedDatasets"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Upload",
+        "operationId": "uploadDataset",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_uploadDataset"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ingest"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/datasets/{dataset_id}/rebuild": {
+      "post": {
+        "summary": "Rebuild",
+        "operationId": "rebuildDataset",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rebuild"
                 }
               }
             }
@@ -417,6 +762,17 @@
             "type": "array",
             "title": "Frontier",
             "default": []
+          },
+          "solver": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SolverRun"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optimiser run; check cut_short"
           }
         },
         "type": "object",
@@ -486,14 +842,222 @@
         ],
         "title": "AllocationRequest"
       },
+      "Ask": {
+        "properties": {
+          "ask": {
+            "type": "string",
+            "title": "Ask"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "evidence": {
+            "type": "string",
+            "title": "Evidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ask",
+          "evidence"
+        ],
+        "title": "Ask"
+      },
+      "Body_uploadDataset": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "CSV or Parquet, at most 50 MB"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "Canonical table name, e.g. bookings"
+          },
+          "dataset_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "kind"
+        ],
+        "title": "Body_uploadDataset"
+      },
+      "Champion": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "mean": {
+            "type": "number",
+            "title": "Mean"
+          },
+          "since_fingerprint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since Fingerprint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "mean"
+        ],
+        "title": "Champion"
+      },
+      "ChosenTerms": {
+        "properties": {
+          "instrument": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Instrument"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "release_days_before": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Days Before"
+          }
+        },
+        "type": "object",
+        "title": "ChosenTerms"
+      },
       "DataSource": {
         "type": "string",
         "enum": [
           "sample",
           "synthetic",
-          "uploaded"
+          "uploaded",
+          "reports"
         ],
         "title": "DataSource"
+      },
+      "Dataset": {
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/DataSource"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "tables": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/DatasetTable"
+            },
+            "type": "object",
+            "title": "Tables"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "dataset_id",
+          "tables",
+          "active"
+        ],
+        "title": "Dataset"
+      },
+      "DatasetTable": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "title": "File"
+          },
+          "rows": {
+            "type": "integer",
+            "title": "Rows"
+          },
+          "coverage": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "prefixItems": [
+                    {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  ],
+                  "type": "array",
+                  "maxItems": 2,
+                  "minItems": 2
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "rows"
+        ],
+        "title": "DatasetTable"
       },
       "DecisionAction": {
         "type": "string",
@@ -604,6 +1168,44 @@
         ],
         "title": "DecisionRequest"
       },
+      "Elasticity": {
+        "properties": {
+          "estimate": {
+            "type": "number",
+            "title": "Estimate"
+          },
+          "ci95": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Ci95"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "nights": {
+            "type": "integer",
+            "title": "Nights"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estimate",
+          "ci95",
+          "method",
+          "nights"
+        ],
+        "title": "Elasticity"
+      },
       "FrontierPoint": {
         "properties": {
           "budget": {
@@ -671,6 +1273,138 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "Ingest": {
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/DataSource"
+          },
+          "accepted": {
+            "type": "boolean",
+            "title": "Accepted"
+          },
+          "dataset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "file": {
+            "type": "string",
+            "title": "File"
+          },
+          "rows": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rows"
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verdict"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Errors",
+            "default": []
+          },
+          "row_errors": {
+            "items": {
+              "$ref": "#/components/schemas/RowError"
+            },
+            "type": "array",
+            "title": "Row Errors",
+            "default": []
+          },
+          "missing_optional": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Optional",
+            "default": []
+          },
+          "coverage": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "prefixItems": [
+                    {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  ],
+                  "type": "array",
+                  "maxItems": 2,
+                  "minItems": 2
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "accepted",
+          "kind",
+          "file"
+        ],
+        "title": "Ingest"
       },
       "Instrument": {
         "type": "string",
@@ -819,6 +1553,38 @@
               }
             ],
             "title": "Coverage P10 P90"
+          },
+          "eligible": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eligible"
+          },
+          "diff_vs_best_ci95": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diff Vs Best Ci95"
           }
         },
         "type": "object",
@@ -829,6 +1595,225 @@
           "best"
         ],
         "title": "ModelScore"
+      },
+      "Monitor": {
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/DataSource"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "positions": {
+            "items": {
+              "$ref": "#/components/schemas/MonitoredPosition"
+            },
+            "type": "array",
+            "title": "Positions"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/StatusCounts"
+          },
+          "release_decisions_due": {
+            "type": "integer",
+            "title": "Release Decisions Due"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "as_of",
+          "positions",
+          "counts",
+          "release_decisions_due"
+        ],
+        "title": "Monitor"
+      },
+      "MonitoredPosition": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "destination": {
+            "type": "string",
+            "title": "Destination"
+          },
+          "week_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Week Start"
+          },
+          "instrument": {
+            "$ref": "#/components/schemas/Instrument"
+          },
+          "units": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Units"
+          },
+          "booked_to_date": {
+            "type": "number",
+            "title": "Booked To Date"
+          },
+          "expected_to_date": {
+            "$ref": "#/components/schemas/Quantiles"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PaceStatus"
+          },
+          "release_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release By"
+          },
+          "days_to_release": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days To Release"
+          },
+          "release_decision_due": {
+            "type": "boolean",
+            "title": "Release Decision Due"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "destination",
+          "week_start",
+          "instrument",
+          "units",
+          "booked_to_date",
+          "expected_to_date",
+          "status",
+          "release_decision_due"
+        ],
+        "title": "MonitoredPosition"
+      },
+      "NegotiationBrief": {
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/DataSource"
+          },
+          "position_id": {
+            "type": "string",
+            "title": "Position Id"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary",
+            "description": "Set when there is nothing to negotiate"
+          },
+          "instrument": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Instrument"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "current_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Price"
+          },
+          "target_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Price"
+          },
+          "walk_away_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Walk Away Price"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriceEvidence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ask": {
+            "items": {
+              "$ref": "#/components/schemas/Ask"
+            },
+            "type": "array",
+            "title": "Ask",
+            "default": []
+          },
+          "risks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Risks",
+            "default": []
+          },
+          "assumptions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assumptions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "position_id"
+        ],
+        "title": "NegotiationBrief"
       },
       "OpportunityCell": {
         "properties": {
@@ -894,6 +1879,38 @@
         ],
         "title": "OpportunityMap"
       },
+      "Outcome": {
+        "properties": {
+          "expected_profit": {
+            "type": "number",
+            "title": "Expected Profit"
+          },
+          "profit_p50": {
+            "type": "number",
+            "title": "Profit P50"
+          },
+          "prob_loss": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Prob Loss"
+          },
+          "cvar95_loss": {
+            "type": "number",
+            "title": "Cvar95 Loss",
+            "description": "Average loss in the worst 5%; negative is a profit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "expected_profit",
+          "profit_p50",
+          "prob_loss",
+          "cvar95_loss"
+        ],
+        "title": "Outcome",
+        "description": "Profit over free sale across the demand scenarios, INR."
+      },
       "PacePoint": {
         "properties": {
           "days_before": {
@@ -928,6 +1945,15 @@
           "days_before"
         ],
         "title": "PacePoint"
+      },
+      "PaceStatus": {
+        "type": "string",
+        "enum": [
+          "behind",
+          "on_track",
+          "ahead"
+        ],
+        "title": "PaceStatus"
       },
       "PolicyWeek": {
         "properties": {
@@ -1151,6 +2177,167 @@
         ],
         "title": "PositionDetail"
       },
+      "PriceEvidence": {
+        "properties": {
+          "target_price": {
+            "type": "string",
+            "title": "Target Price"
+          },
+          "walk_away_price": {
+            "type": "string",
+            "title": "Walk Away Price"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target_price",
+          "walk_away_price"
+        ],
+        "title": "PriceEvidence"
+      },
+      "PricePoint": {
+        "properties": {
+          "price_multiplier": {
+            "type": "number",
+            "title": "Price Multiplier"
+          },
+          "price": {
+            "type": "number",
+            "title": "Price"
+          },
+          "expected_units": {
+            "type": "number",
+            "title": "Expected Units"
+          },
+          "expected_profit": {
+            "type": "number",
+            "title": "Expected Profit"
+          },
+          "profit_p10": {
+            "type": "number",
+            "title": "Profit P10"
+          },
+          "profit_p90": {
+            "type": "number",
+            "title": "Profit P90"
+          }
+        },
+        "type": "object",
+        "required": [
+          "price_multiplier",
+          "price",
+          "expected_units",
+          "expected_profit",
+          "profit_p10",
+          "profit_p90"
+        ],
+        "title": "PricePoint"
+      },
+      "Pricing": {
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/DataSource"
+          },
+          "position_id": {
+            "type": "string",
+            "title": "Position Id"
+          },
+          "synthetic": {
+            "type": "boolean",
+            "title": "Synthetic"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "Why there is no price grid"
+          },
+          "instrument": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Instrument"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "qty_per_night": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qty Per Night"
+          },
+          "list_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "List Price"
+          },
+          "elasticity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Elasticity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recommended": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PricePoint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "grid": {
+            "items": {
+              "$ref": "#/components/schemas/PricePoint"
+            },
+            "type": "array",
+            "title": "Grid",
+            "default": []
+          },
+          "caution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "position_id",
+          "synthetic"
+        ],
+        "title": "Pricing"
+      },
       "Product": {
         "type": "string",
         "enum": [
@@ -1184,6 +2371,86 @@
           "p90"
         ],
         "title": "Quantiles"
+      },
+      "Rebuild": {
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/DataSource"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "switched": {
+            "type": "boolean",
+            "title": "Switched"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "verdict": {
+            "type": "string",
+            "title": "Verdict"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "lots": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lots"
+          },
+          "positions": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Positions"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "dataset_id",
+          "switched",
+          "verdict"
+        ],
+        "title": "Rebuild"
       },
       "Replay": {
         "properties": {
@@ -1290,11 +2557,421 @@
         ],
         "title": "Role"
       },
+      "RowError": {
+        "properties": {
+          "row": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row",
+            "description": "1 is the first data row"
+          },
+          "column": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Column"
+          },
+          "check": {
+            "type": "string",
+            "title": "Check"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "check"
+        ],
+        "title": "RowError"
+      },
+      "SignupRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 2,
+            "pattern": "^[\\w .@-]+$",
+            "title": "Name"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 10,
+            "title": "Password"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "viewer",
+              "buyer",
+              "approver"
+            ],
+            "title": "Role",
+            "default": "buyer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "password"
+        ],
+        "title": "SignupRequest"
+      },
+      "SolverRun": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "cut_short": {
+            "type": "boolean",
+            "title": "Cut Short",
+            "description": "The time limit stopped the solver: best plan found"
+          },
+          "mip_gap": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mip Gap",
+            "description": "Relative gap to the best possible plan, 0.025 = 2.5%"
+          },
+          "time_limit_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Limit Seconds"
+          },
+          "seconds": {
+            "type": "number",
+            "title": "Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "cut_short",
+          "seconds"
+        ],
+        "title": "SolverRun"
+      },
+      "StatusCounts": {
+        "properties": {
+          "behind": {
+            "type": "integer",
+            "title": "Behind"
+          },
+          "on_track": {
+            "type": "integer",
+            "title": "On Track"
+          },
+          "ahead": {
+            "type": "integer",
+            "title": "Ahead"
+          }
+        },
+        "type": "object",
+        "required": [
+          "behind",
+          "on_track",
+          "ahead"
+        ],
+        "title": "StatusCounts"
+      },
+      "StressAction": {
+        "type": "string",
+        "enum": [
+          "release",
+          "hold",
+          "resell"
+        ],
+        "title": "StressAction"
+      },
+      "StressEvent": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "destination": {
+            "type": "string",
+            "title": "Destination"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          },
+          "demand_shock": {
+            "type": "number",
+            "title": "Demand Shock"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "destination",
+          "starts_on",
+          "ends_on",
+          "demand_shock"
+        ],
+        "title": "StressEvent"
+      },
+      "StressPosition": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "product": {
+            "$ref": "#/components/schemas/Product"
+          },
+          "destination": {
+            "type": "string",
+            "title": "Destination"
+          },
+          "week_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Week Start"
+          },
+          "units": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Units"
+          },
+          "affected": {
+            "type": "boolean",
+            "title": "Affected"
+          },
+          "expected_profit_before": {
+            "type": "number",
+            "title": "Expected Profit Before"
+          },
+          "expected_profit_after": {
+            "type": "number",
+            "title": "Expected Profit After"
+          },
+          "profit_p50_before": {
+            "type": "number",
+            "title": "Profit P50 Before"
+          },
+          "profit_p50_after": {
+            "type": "number",
+            "title": "Profit P50 After"
+          },
+          "prob_loss_before": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Prob Loss Before"
+          },
+          "prob_loss_after": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Prob Loss After"
+          },
+          "release_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release By"
+          },
+          "recommended_action": {
+            "$ref": "#/components/schemas/StressAction"
+          },
+          "release_units": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Release Units"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "product",
+          "destination",
+          "week_start",
+          "units",
+          "affected",
+          "expected_profit_before",
+          "expected_profit_after",
+          "profit_p50_before",
+          "profit_p50_after",
+          "prob_loss_before",
+          "prob_loss_after",
+          "recommended_action",
+          "release_units",
+          "reason"
+        ],
+        "title": "StressPosition"
+      },
+      "StressRequest": {
+        "properties": {
+          "destination": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Destination"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          },
+          "demand_shock": {
+            "type": "number",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Demand Shock",
+            "description": "Demand multiplier on affected nights: 0.6 = 40% less demand"
+          },
+          "kind": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Kind",
+            "default": "disruption"
+          }
+        },
+        "type": "object",
+        "required": [
+          "destination",
+          "starts_on",
+          "ends_on",
+          "demand_shock"
+        ],
+        "title": "StressRequest"
+      },
+      "StressResult": {
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/DataSource"
+          },
+          "event": {
+            "$ref": "#/components/schemas/StressEvent"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "lots_hit": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Lots Hit"
+          },
+          "exposed_capital": {
+            "type": "number",
+            "title": "Exposed Capital"
+          },
+          "positions": {
+            "items": {
+              "$ref": "#/components/schemas/StressPosition"
+            },
+            "type": "array",
+            "title": "Positions"
+          },
+          "portfolio_before": {
+            "$ref": "#/components/schemas/Outcome"
+          },
+          "portfolio_after": {
+            "$ref": "#/components/schemas/Outcome"
+          },
+          "cvar95_change": {
+            "type": "number",
+            "title": "Cvar95 Change",
+            "description": "After minus before; positive means more tail loss"
+          },
+          "seconds": {
+            "type": "number",
+            "title": "Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "event",
+          "as_of",
+          "lots_hit",
+          "exposed_capital",
+          "positions",
+          "portfolio_before",
+          "portfolio_after",
+          "cvar95_change",
+          "seconds"
+        ],
+        "title": "StressResult"
+      },
       "TaskReport": {
         "properties": {
           "task": {
             "type": "string",
             "title": "Task"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key",
+            "description": "Leaderboard key <task>@<dataset>"
           },
           "title": {
             "type": "string",
@@ -1303,6 +2980,96 @@
           "synthetic": {
             "type": "boolean",
             "title": "Synthetic"
+          },
+          "source": {
+            "$ref": "#/components/schemas/TaskSource"
+          },
+          "dataset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset"
+          },
+          "rule_choice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule Choice",
+            "description": "Model the choice rule picked this run"
+          },
+          "champion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Champion"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Model in use; replaced only when beaten"
+          },
+          "previous_champion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Champion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "promotion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Promotion"
+          },
+          "coverage_target": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage Target"
+          },
+          "coverage_guard": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage Guard"
           },
           "deciding_metric": {
             "type": "string",
@@ -1362,6 +3129,7 @@
           "task",
           "title",
           "synthetic",
+          "source",
           "deciding_metric",
           "higher_is_better",
           "chosen",
@@ -1372,6 +3140,236 @@
           "cautions"
         ],
         "title": "TaskReport"
+      },
+      "TaskSource": {
+        "type": "string",
+        "enum": [
+          "real data",
+          "synthetic"
+        ],
+        "title": "TaskSource",
+        "description": "Where a model-lab task was scored: public real-world data or the simulated market."
+      },
+      "TermOption": {
+        "properties": {
+          "instrument": {
+            "$ref": "#/components/schemas/Instrument"
+          },
+          "modelled": {
+            "type": "boolean",
+            "title": "Modelled"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "unit_cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Cost"
+          },
+          "release_days_before": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Days Before"
+          },
+          "release_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release By"
+          },
+          "cancellation_terms": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancellation Terms"
+          },
+          "pay_share_upfront": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pay Share Upfront"
+          },
+          "current_terms": {
+            "type": "boolean",
+            "title": "Current Terms",
+            "default": false
+          },
+          "expected_profit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Profit"
+          },
+          "profit_p50": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profit P50"
+          },
+          "prob_loss": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prob Loss"
+          },
+          "cvar95_loss": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cvar95 Loss"
+          },
+          "value_vs_chosen": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Vs Chosen",
+            "description": "Expected profit against the current terms, INR"
+          }
+        },
+        "type": "object",
+        "required": [
+          "instrument",
+          "modelled"
+        ],
+        "title": "TermOption"
+      },
+      "TermValue": {
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/DataSource"
+          },
+          "position_id": {
+            "type": "string",
+            "title": "Position Id"
+          },
+          "week_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Week Start"
+          },
+          "qty_per_night": {
+            "type": "integer",
+            "title": "Qty Per Night"
+          },
+          "price_multiplier": {
+            "type": "number",
+            "title": "Price Multiplier"
+          },
+          "chosen": {
+            "$ref": "#/components/schemas/ChosenTerms"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/TermOption"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "assumptions": {
+            "type": "string",
+            "title": "Assumptions",
+            "description": "Where the contract-term assumptions are written down"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "position_id",
+          "week_start",
+          "qty_per_night",
+          "price_multiplier",
+          "chosen",
+          "options",
+          "assumptions"
+        ],
+        "title": "TermValue"
+      },
+      "UploadedDatasets": {
+        "properties": {
+          "kinds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Kinds",
+            "description": "Tables an upload can fill (contracts/schema.md)"
+          },
+          "datasets": {
+            "items": {
+              "$ref": "#/components/schemas/Dataset"
+            },
+            "type": "array",
+            "title": "Datasets"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kinds",
+          "datasets"
+        ],
+        "title": "UploadedDatasets"
       },
       "User": {
         "properties": {

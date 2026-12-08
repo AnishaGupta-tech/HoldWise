@@ -1,0 +1,85 @@
+{
+  "source": "synthetic",
+  "position_id": "A-DEL-IST-2026-06-22",
+  "synthetic": true,
+  "error": null,
+  "instrument": "air_series",
+  "qty_per_night": 129,
+  "list_price": 27841.14,
+  "elasticity": {
+    "estimate": -0.788,
+    "ci95": [
+      -0.988,
+      -0.588
+    ],
+    "method": "log-log regression of requests on price with month, weekday, holiday and trend controls (the estimator chosen in ml/reports/elasticity_synthetic.md)",
+    "nights": 854
+  },
+  "recommended": {
+    "price_multiplier": 1.15,
+    "price": 32017.31,
+    "expected_units": 1077.4,
+    "expected_profit": 6888324.62,
+    "profit_p10": 5496543.07,
+    "profit_p90": 8095885.64
+  },
+  "grid": [
+    {
+      "price_multiplier": 0.85,
+      "price": 23664.97,
+      "expected_units": 1313.1,
+      "expected_profit": -2134952.85,
+      "profit_p10": -2963426.24,
+      "profit_p90": -1230826.42
+    },
+    {
+      "price_multiplier": 0.9,
+      "price": 25057.03,
+      "expected_units": 1264.7,
+      "expected_profit": -356736.47,
+      "profit_p10": -796445.65,
+      "profit_p90": 75323.63
+    },
+    {
+      "price_multiplier": 0.95,
+      "price": 26449.09,
+      "expected_units": 1220.9,
+      "expected_profit": 1287051.34,
+      "profit_p10": 1165627.27,
+      "profit_p90": 1419491.27
+    },
+    {
+      "price_multiplier": 1.0,
+      "price": 27841.14,
+      "expected_units": 1180.6,
+      "expected_profit": 2828148.85,
+      "profit_p10": 2494769.2,
+      "profit_p90": 3155988.8
+    },
+    {
+      "price_multiplier": 1.05,
+      "price": 29233.2,
+      "expected_units": 1143.5,
+      "expected_profit": 4268816.46,
+      "profit_p10": 3540935.62,
+      "profit_p90": 4882277.54
+    },
+    {
+      "price_multiplier": 1.1,
+      "price": 30625.26,
+      "expected_units": 1109.2,
+      "expected_profit": 5611374.05,
+      "profit_p10": 4567391.08,
+      "profit_p90": 6531847.43
+    },
+    {
+      "price_multiplier": 1.15,
+      "price": 32017.31,
+      "expected_units": 1077.4,
+      "expected_profit": 6888324.62,
+      "profit_p10": 5496543.07,
+      "profit_p90": 8095885.64
+    }
+  ],
+  "caution": "Elasticity has only been validated on SYNTHETIC data (ml/reports/elasticity_synthetic.md). Profit is over free sale on the plan's scenarios."
+}

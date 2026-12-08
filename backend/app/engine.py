@@ -7,13 +7,26 @@ from typing import Protocol
 from app import sample
 from app.models import (
     Allocation,
+    Dataset,
     DataSource,
+    Ingest,
+    Monitor,
+    NegotiationBrief,
     OpportunityMap,
     Portfolio,
     PositionDetail,
+    Pricing,
     Product,
+    Rebuild,
+    StressRequest,
+    StressResult,
+    TermValue,
     Verdict,
 )
+
+
+class Unavailable(RuntimeError):
+    """The running engine cannot answer this (the sample engine has no models)."""
 
 
 class Engine(Protocol):
@@ -21,6 +34,20 @@ class Engine(Protocol):
     def position(self, position_id: str) -> PositionDetail | None: ...
     def opportunities(self, product: Product) -> OpportunityMap: ...
     def allocate(self, budget: float) -> Allocation: ...
+    def stress(self, request: StressRequest) -> StressResult: ...
+    def term_value(self, position_id: str) -> TermValue | None: ...
+    def negotiation(self, position_id: str) -> NegotiationBrief | None: ...
+    def pricing(self, position_id: str) -> Pricing | None: ...
+    def monitor(self) -> Monitor: ...
+    def ingest(self, path: str, kind: str, dataset_id: str | None) -> Ingest: ...
+    def datasets(self) -> list[Dataset]: ...
+    def rebuild(self, dataset_id: str) -> Rebuild: ...
+    def upload_kinds(self) -> list[str]: ...
+
+
+def _known(raw: dict) -> dict | None:
+    """The model engine answers an unknown lot id with {"error": "unknown lot"}."""
+    return None if raw.get("error") == "unknown lot" else raw
 
 
 class ModelEngine:
@@ -31,6 +58,7 @@ class ModelEngine:
 
         self.impl = Impl()
         self.lock = threading.Lock()  # the optimiser is heavy: one solve at a time
+        self._monitor: Monitor | None = None  # same as-of date and data give the same answer
 
     def warm_up(self) -> None:
         """Load the planning inputs so that the first allocation is not slow."""
@@ -38,6 +66,7 @@ class ModelEngine:
 
         with self.lock:
             service._planning_inputs()
+        self.monitor()  # the position monitor and action inbox open instantly
 
     @staticmethod
     def _readable(position: dict) -> dict:
@@ -65,9 +94,60 @@ class ModelEngine:
         with self.lock:
             return Allocation.model_validate(self.impl.allocate(budget))
 
+    def stress(self, request: StressRequest) -> StressResult:
+        raw = self.impl.stress(
+            request.destination,
+            request.starts_on.isoformat(),
+            request.ends_on.isoformat(),
+            request.demand_shock,
+            kind=request.kind,
+        )
+        return StressResult.model_validate(raw)
+
+    def term_value(self, position_id: str) -> TermValue | None:
+        raw = _known(self.impl.term_value(position_id))
+        return None if raw is None else TermValue.model_validate(raw)
+
+    def negotiation(self, position_id: str) -> NegotiationBrief | None:
+        raw = _known(self.impl.negotiation(position_id))
+        return None if raw is None else NegotiationBrief.model_validate(raw)
+
+    def pricing(self, position_id: str) -> Pricing | None:
+        raw = _known(self.impl.pricing(position_id))
+        return None if raw is None else Pricing.model_validate(raw)
+
+    def monitor(self) -> Monitor:
+        if self._monitor is None:
+            self._monitor = Monitor.model_validate(self.impl.monitor())
+        return self._monitor
+
+    def ingest(self, path: str, kind: str, dataset_id: str | None) -> Ingest:
+        return Ingest.model_validate(self.impl.ingest(path, kind, dataset_id))
+
+    def datasets(self) -> list[Dataset]:
+        return [Dataset.model_validate(d) for d in self.impl.datasets()]
+
+    def rebuild(self, dataset_id: str) -> Rebuild:
+        with self.lock:  # swaps the planning inputs: no solve may run meanwhile
+            result = Rebuild.model_validate(self.impl.rebuild(dataset_id))
+            self._monitor = None
+            return result
+
+    def upload_kinds(self) -> list[str]:
+        from ml.data import canonical
+
+        return sorted(canonical.tables())
+
 
 class SampleEngine:
-    """Placeholder. Its allocation is a simple ranking, not the optimiser."""
+    """Placeholder. Its allocation is a simple ranking, not the optimiser. The desks that need
+    the models (stress, terms, pricing, monitor, data hub) are unavailable."""
+
+    def _none(self, *_args, **_kwargs):
+        raise Unavailable("This needs the model engine. Start the API with ENGINE=model")
+
+    stress = term_value = negotiation = pricing = monitor = _none
+    ingest = datasets = rebuild = upload_kinds = _none
 
     def portfolio(self) -> Portfolio:
         positions = sample.POSITIONS

@@ -9,7 +9,8 @@ From a limited public search on 5 Dec 2026. Vendor pages only, so a missing feat
 | Product | What its page describes | Not described there |
 |---|---|---|
 | [SkyAllot](https://www.skytool.it/en/skyallot/) | Flight allotment upload, pricing calendars, sharing among consolidators | Demand forecast, how much to buy, budget, release process |
-| [eazyPNR](https://www.eazypnr.com/for-buyers.html) | India series-fare marketplace, live seat counts, cut-off dates, seller guidance | Demand forecast, purchase quantity, budget |
+| [eazyPNR](https://www.eazypnr.com/for-buyers.html) | India series-fare marketplace where agencies buy and sell series fares (K1); live seat counts, cut-off dates | Demand forecast, purchase quantity, budget, pricing guidance for sellers |
+| [AIR iQ](https://airiq.in/) | B2B booking platform for agents: live airline and hotel inventory, ticketing, booking management, API (K2) | Agents buying or selling series fares from each other, release dates, forecast, purchase quantity, budget |
 | [Travel Studio](https://www.opendestinations.com/travel-studio-software-for-tour-operators/) | Tour operator reservations, contracting, allocations, yield management (named only) | Release, forecast, purchase quantity, budget |
 | [Juniper, buyers page](https://ejuniper.com/en/buyers/) (partly read) | Distribution network and booking products | Allotment, forecast, purchase quantity, budget |
 | [Top Dog](https://www.topdogtravelsystems.com/) | Tour operator reservations, own contracts and supplier stock | All of the above |

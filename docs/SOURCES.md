@@ -59,6 +59,13 @@ Checked 5 Dec 2026. Page numbers are PDF page numbers.
 | M10 | Platt scaling (Platt 1999); Powell's censored least absolute deviations and Buchinsky's iterated linear programming for censored quantile regression | Named in code comments only | **Unverified: citations not checked; methods are implemented and tested in our code** |
 | M5 | Allotment and release practice | [Glossary](https://www.reservationhub.net/glossary/allotment) | C. Confirm with TBO |
 
+## Market
+
+| ID | Claim | Source | Grade |
+|---|---|---|---|
+| K1 | eazyPNR: "A free marketplace where travel agencies buy and sell series fares"; "Live seat counts and sales reports"; buyers see seller, seats left, fare and cut-off. No pricing guidance for sellers found | [eazyPNR home](https://www.eazypnr.com/) and [for buyers](https://www.eazypnr.com/for-buyers.html), read 8 Dec 2026 | B (vendor page; its example screen is marked illustrative) |
+| K2 | AIR iQ: a "B2B travel platform" that "helps travel agents sell more with live flight and hotel inventory, instant ticketing and one clear booking view"; no agent-to-agent series-fare marketplace described | [AIR iQ home](https://airiq.in/), read 8 Dec 2026 | B (vendor page) |
+
 ## Corrections made in this audit
 
 | Earlier statement | Correct position |

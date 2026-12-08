@@ -79,6 +79,31 @@ def test_term_value_lists_options_and_values_them_against_the_choice(engine, lot
     assert strip(result) == strip(engine.term_value(lot))
 
 
+def test_evaluate_offer_matches_term_value_and_walk_away_breaks_even(engine, lot):
+    values = engine.term_value(lot)
+    current = next(o for o in values["options"] if o.get("current_terms"))
+    key = engine.ctx()["lots"].table.set_index("lot_id").loc[lot, "product_key"]
+    args = (values["week_start"], current["instrument"], values["qty_per_night"])
+    kw = {"product_key": key, "price_multiplier": values["price_multiplier"]}
+    offer = engine.evaluate_offer(*args, current["unit_cost"], **kw)
+    for field in ("expected_profit", "profit_p50", "prob_loss", "cvar95_loss"):
+        assert offer[field] == current[field]
+    assert offer["plan_impact"]["cvar95_change"] == 0  # same contract: plan unchanged
+    at_walk_away = engine.evaluate_offer(*args, offer["walk_away_unit_cost"], **kw)
+    assert abs(at_walk_away["value_vs_free_sale"]) < 0.01 * abs(offer["value_vs_free_sale"])
+    json.dumps(offer)
+
+
+def test_evaluate_offer_rejects_bad_input(engine, lot):
+    key = engine.ctx()["lots"].table.set_index("lot_id").loc[lot, "product_key"]
+    week = engine.term_value(lot)["week_start"]
+    instrument = engine.evaluate_offer(week, "air_series", 1, 1.0, product_key=key)
+    other = "guaranteed_block" if instrument.get("product") == "air" else "air_series"
+    assert "error" in engine.evaluate_offer(week, "air_series", 0, 100.0, product_key=key)
+    assert "error" in engine.evaluate_offer("1990-01-01", "air_series", 5, 100.0, product_key=key)
+    assert "error" in engine.evaluate_offer(week, other, 5, 100.0, product_key=key)
+
+
 def test_negotiation_prices_are_ordered_and_text_is_plain(engine, lot):
     brief = engine.negotiation(lot)
     assert brief["target_price"] <= brief["walk_away_price"]

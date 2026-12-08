@@ -580,6 +580,150 @@ class ModelEngine:
             else "uploaded supplier_terms; whole cost paid at signing (engine/upload.py)",
         }
 
+    # ----- 2b. evaluate a supplier offer -------------------------------------------------------
+    def evaluate_offer(
+        self,
+        week_start: str,
+        instrument: str,
+        qty_per_night: int,
+        unit_cost: float,
+        product_key: str | None = None,
+        destination: str | None = None,
+        product_type: str | None = None,
+        release_days_before: int | None = None,
+        pay_share_upfront: float | None = None,
+        price_multiplier: float = 1.0,
+    ) -> dict:
+        """Score a supplier's offer ("X units per night at cost C on terms T for week W: take
+        it?") on the plan's demand scenarios for the lot it covers.
+
+        The lot is found by `product_key`, or by `destination` + `product_type` when that names
+        one product; `week_start` may be any date in the lot's week. Terms not given come from
+        the lot's current terms for `instrument` (synthetic assumptions or uploaded
+        supplier_terms). Returns the same profit fields as one `term_value` option
+        (expected_profit, profit_p50, prob_loss, cvar95_loss; profit is over free sale at list
+        price), `value_vs_free_sale`, `walk_away_unit_cost` (unit cost at which the offer is
+        worth exactly as much as free sale; profit is linear in unit cost) and `plan_impact`:
+        the plan's capital, expected profit and CVaR95 loss before and after taking the offer.
+        If the plan already holds a contract on this lot the offer replaces it (one contract per
+        lot, as in the optimiser).
+        """
+        ctx = self.ctx()
+        table = ctx["lots"].table
+
+        def error(message: str, **extra) -> dict:
+            return {"source": self.source, "error": message, **extra}
+
+        if qty_per_night < 1 or unit_cost < 0 or price_multiplier <= 0:
+            return error("qty_per_night must be >= 1, unit_cost >= 0, price_multiplier > 0")
+        if pay_share_upfront is not None and not 0 <= pay_share_upfront <= 1:
+            return error("pay_share_upfront must be between 0 and 1")
+        if product_key is not None:
+            match = table[table["product_key"] == product_key]
+        else:
+            match = table[
+                (table["destination"] == destination) & (table["product_type"] == product_type)
+            ]
+        keys = sorted(match["product_key"].unique())
+        if not keys:
+            return error("no planned product matches", product_keys=[])
+        if len(keys) > 1:
+            return error("several products match; pass product_key", product_keys=keys)
+        day = pd.Timestamp(week_start)
+        week = match[(match["week"] <= day) & (match["week"] + pd.Timedelta(days=7) > day)]
+        if week.empty:
+            return error(
+                "week is outside the planning window",
+                weeks=[str(w.date()) for w in sorted(match["week"].unique())],
+            )
+        i = int(week.index[0])
+        lot = table.iloc[i]
+        product = lot["product_type"]
+        if instrument not in plan.OPTIONS.get(product, []):
+            return error(
+                f"{instrument} is not modelled for {product}",
+                instruments=plan.OPTIONS.get(product, []),
+            )
+        base = ctx["terms_by_lot"][lot["lot_id"]].get(instrument)
+        if base is None and self.source == "synthetic":
+            base = synth.params(SEED)["terms"][instrument]
+        base = base or {"release_days_before": None, "refund_after_release": 0.0}
+        terms = {
+            **base,
+            "unit_cost": float(unit_cost),
+            "pay_share_upfront": float(
+                base.get("pay_share_upfront", 1.0)
+                if pay_share_upfront is None
+                else pay_share_upfront
+            ),
+        }
+        if release_days_before is not None:
+            terms["release_days_before"] = int(release_days_before)
+        days = terms["release_days_before"]
+        release_by = None if days is None else lot["week"] - pd.Timedelta(days=days)
+        if release_by is not None and release_by <= self.as_of:
+            return error(f"release date {release_by.date()} has passed; the offer cannot be used")
+
+        qty, mult = int(qty_per_night), float(price_multiplier)
+
+        def profit_at(cost: float) -> np.ndarray:
+            return self._lot_profit(i, instrument, qty, mult, cost, terms)["profit"]
+
+        profit = profit_at(unit_cost)
+        free_sale = self._lot_profit(i, "free_sale", 0, mult, 0.0)["profit"].mean()
+        slope = profit_at(0.0).mean() - profit_at(1.0).mean()  # expected profit lost per INR
+        walk_away = (profit_at(0.0).mean() - free_sale) / slope if slope > 0 else None
+        capital = unit_cost * qty * 7 * terms["pay_share_upfront"]
+
+        picks, cands, profits = self._held(), ctx["cands"], ctx["profits"]
+        replaced = [j for j in picks if int(cands.loc[j, "lot"]) == i]
+        n = profits.shape[1]
+        before = profits[picks].sum(axis=0) if picks else np.zeros(n)
+        after = before - (profits[replaced].sum(axis=0) if replaced else 0) + profit
+        cap_before = float(cands.loc[picks, "capital"].sum()) if picks else 0.0
+        cap_after = cap_before - float(cands.loc[replaced, "capital"].sum()) + capital
+        b, a = _summary(before), _summary(after)
+        return {
+            "source": self.source,
+            "position_id": lot["lot_id"],
+            "product_key": lot["product_key"],
+            "destination": lot["destination"],
+            "product": product,
+            "week_start": str(lot["week"].date()),
+            "instrument": instrument,
+            "qty_per_night": qty,
+            "units": qty * 7,
+            "unit_cost": _money(unit_cost),
+            "price_multiplier": mult,
+            "release_days_before": days,
+            "release_by": _date(release_by),
+            "refund_after_release": terms["refund_after_release"],
+            "pay_share_upfront": terms["pay_share_upfront"],
+            "capital": _money(capital),
+            **_summary(profit),
+            "value_vs_free_sale": _money(profit.mean() - free_sale),
+            "walk_away_unit_cost": None if walk_away is None else _money(max(walk_away, 0.0)),
+            "verdict": "take" if profit.mean() - free_sale > 0 else "decline",
+            "plan_impact": {
+                "replaces": cands.loc[replaced[0], "option"] if replaced else None,
+                "capital_before": _money(cap_before),
+                "capital_after": _money(cap_after),
+                "budget": _money(ctx["budget"]),
+                "within_budget": bool(cap_after <= ctx["budget"] + 1e-6),
+                "expected_profit_before": b["expected_profit"],
+                "expected_profit_after": a["expected_profit"],
+                "cvar95_loss_before": b["cvar95_loss"],
+                "cvar95_loss_after": a["cvar95_loss"],
+                "cvar95_change": _money(a["cvar95_loss"] - b["cvar95_loss"]),
+                "risk_limit": _money(ctx["limit"]),
+                "within_risk_limit": bool(a["cvar95_loss"] <= ctx["limit"] + 1e-6),
+            },
+            "scenarios": int(n),
+            "assumptions": ASSUMPTIONS
+            if self.source == "synthetic"
+            else "uploaded supplier_terms; whole cost paid at signing (engine/upload.py)",
+        }
+
     # ----- 3. negotiation brief ----------------------------------------------------------------
     def negotiation(self, position_id: str) -> dict:
         """Negotiation brief for one lot, plain text fields only.

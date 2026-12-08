@@ -60,7 +60,7 @@ then the demand comparison and selection.
 
 `engine/service.py` (`ModelEngine`) serves the screens from these outputs: `portfolio`,
 `position` (with booked-to-date pace), `opportunities`, `allocate`, `replay`, `models`,
-`stress`, `term_value`, `negotiation`. Every response carries `source`.
+`stress`, `term_value`, `evaluate_offer`, `negotiation`, `pricing`, `monitor`, `ingest`, `datasets`, `rebuild`. Every response carries `source`.
 
 ## Tests
 

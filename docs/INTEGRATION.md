@@ -100,7 +100,7 @@ Synthetic contract terms are assumptions: `ml/reports/synthetic_assumptions.md`.
 | `allocate` at 30m and 91m INR budgets (warm) | 2.6 s each, solved to optimality |
 | `allocate` at the default 61m INR budget (warm) | 10.4 s: the 8 s solver limit is reached and the best plan found is returned with `solver.cut_short: true` (gap 2.5%) |
 | `negotiation` (cold, includes the first build) | 10.1 s |
-| `monitor` | 3.1 s |
+| `monitor` | 0.3 s first call, 0.1 s after (booking curves and per-product nights cached per data set and as-of date) |
 | `stress`, `term_value`, `evaluate_offer`, `pricing`, `position` (warm) | under 0.3 s each |
 
 The HiGHS interface used (`scipy.optimize.milp`) has no warm start; speed comes from caching the

@@ -96,6 +96,7 @@ class ModelEngine:
         self.as_of = ORIGIN
         self._ctx = None  # built on first use (planning inputs take ~20 s cold)
         self.dataset_id = None
+        self._curves, self._by_series = {}, (None, {})  # booking curves, nights by product
 
     # ----- context -----------------------------------------------------------------------------
     def ctx(self) -> dict:
@@ -231,6 +232,12 @@ class ModelEngine:
 
     def _booking_curve(self, product_type: str):
         nights = self._all_nights()
+        key = (id(nights), self.as_of, product_type)  # new nights or as-of date: recompute
+        if key not in self._curves:
+            self._curves[key] = self._make_curve(nights, product_type)
+        return self._curves[key]
+
+    def _make_curve(self, nights: pd.DataFrame, product_type: str):
         past = nights[(nights["night"] < self.as_of) & nights["cancel_date"].isna()]
         if "product_type" in past:
             past = past[past["product_type"] == product_type]
@@ -241,11 +248,10 @@ class ModelEngine:
 
     def _week_nights(self, product_key: str, week: pd.Timestamp) -> pd.DataFrame:
         nights = self._all_nights()
-        return nights[
-            (nights["series"] == product_key)
-            & (nights["night"] >= week)
-            & (nights["night"] < week + pd.Timedelta(days=7))
-        ]
+        if self._by_series[0] is not nights:  # group once per nights table
+            self._by_series = (nights, dict(tuple(nights.groupby("series", sort=False))))
+        mine = self._by_series[1].get(product_key, nights.iloc[:0])
+        return mine[(mine["night"] >= week) & (mine["night"] < week + pd.Timedelta(days=7))]
 
     def opportunities(self, product: str) -> dict:
         """Demand against bookable supply per destination and week.

@@ -2,7 +2,8 @@ import { type FormEvent, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { type DecisionAction, type PositionDetail, request, useApi } from "../api";
 import { PaceChart } from "../components/PaceChart";
-import { Figures, Load, Page, Section, Segments, Terms } from "../components/ui";
+import { Icon } from "../components/brand";
+import { Figures, Load, Notice, Page, Section, Segments, SourceTag, Terms } from "../components/ui";
 import { day, rupees, share } from "../format";
 import { useUser } from "../session";
 
@@ -38,9 +39,30 @@ function Decide({ id, abstain }: { id: string; abstain: boolean }) {
       )}
       <label>Reason<textarea required minLength={5} maxLength={500} rows={3} value={reason}
         placeholder="What supports this decision?" onChange={(e) => setReason(e.target.value)} /></label>
-      <button className="button primary" disabled={busy}>{busy ? "Recording…" : "Record decision"}</button>
-      {status && <p role="status" className={status.ok ? "good-text" : "bad"}>{status.text}</p>}
+      <button className="button primary" disabled={busy}>{busy ? "Recording…" : <><Icon name="check" size={15} />Record decision</>}</button>
+      {status && <Notice tone={status.ok ? "good" : "bad"} role="status">{status.text}</Notice>}
     </form>
+  );
+}
+
+function DemandRange({ p }: { p: PositionDetail["position"] }) {
+  const top = Math.max(p.demand.p90, p.units, 1) * 1.08;
+  const at = (v: number) => `${(v / top) * 100}%`;
+  return (
+    <>
+      <div className="rangebar" role="img" aria-label={`Demand ${p.demand.p10} to ${p.demand.p90}, median ${p.demand.p50}; ${p.units} units committed`}>
+        <span className="track" />
+        <span className="range" style={{ left: at(p.demand.p10), width: `${((p.demand.p90 - p.demand.p10) / top) * 100}%` }} />
+        <span className="tick" style={{ left: at(p.demand.p50), background: "var(--series-1)" }}><span>Median {p.demand.p50}</span></span>
+        {p.units > 0 && <span className="tick" style={{ left: at(p.units), background: "var(--series-2)", top: 10, height: 14 }} />}
+      </div>
+      <table className="plain"><tbody>
+        <tr><td>Low (10th percentile)</td><td className="num">{p.demand.p10}</td></tr>
+        <tr><td>Median</td><td className="num">{p.demand.p50}</td></tr>
+        <tr><td>High (90th percentile)</td><td className="num">{p.demand.p90}</td></tr>
+        {p.units > 0 && <tr><td><span className="terms"><i style={{ background: "var(--series-2)" }} />Units committed</span></td><td className="num">{p.units}</td></tr>}
+      </tbody></table>
+    </>
   );
 }
 
@@ -59,19 +81,19 @@ export function PositionPage() {
         {({ position: p, pace }) => (
           <>
             {p.verdict === "abstain" ? (
-              <div className="notice"><b>No recommendation.</b> Missing: {p.missing_data?.join(", ")}.</div>
+              <Notice tone="warn"><b>No recommendation.</b> Missing: {p.missing_data?.join(", ")}.</Notice>
             ) : (
               <Figures items={[
-                { label: "Units", value: String(p.units), note: `Median demand ${p.demand.p50}` },
-                { label: "Buy rate", value: rupees(p.unit_cost), note: `Sell ${rupees(p.sell_price)} · margin ${share(p.sell_price - p.unit_cost, p.sell_price)}` },
-                { label: "Capital", value: rupees(p.capital), note: "Due at commitment" },
-                { label: "Profit above free sale", value: rupees(p.incremental_profit), tone: "good" },
-                { label: "Loss in worst 5%", value: rupees(p.downside), tone: "risk" },
+                { label: "Units", value: String(p.units), icon: "box", note: `Median demand ${p.demand.p50}` },
+                { label: "Buy rate", value: rupees(p.unit_cost), icon: "pricing", note: `Sell ${rupees(p.sell_price)} · margin ${share(p.sell_price - p.unit_cost, p.sell_price)}` },
+                { label: "Capital", value: rupees(p.capital), icon: "wallet", tone: "accent", note: "Due at commitment" },
+                { label: "Profit above free sale", value: rupees(p.incremental_profit), icon: "trend", tone: "good" },
+                { label: "Loss in worst 5%", value: rupees(p.downside), icon: "shield", tone: "risk" },
               ]} />
             )}
-            <div className="columns wide-left">
+            <div className="grid-3-1">
               <div>
-                {p.verdict !== "abstain" && <Section title="Booking pace" note="Bookings so far and the forecast range"><PaceChart pace={pace} units={p.units} /></Section>}
+                {p.verdict !== "abstain" && <Section title="Booking pace" note="Booked up to today, then the forecast range" aside={<SourceTag source={current!.source} />}><PaceChart pace={pace} units={p.units} /></Section>}
                 <Section title="Why this view"><ul className="reasons">{p.reasons.map((r) => <li key={r}>{r}</li>)}</ul></Section>
               </div>
               <div>
@@ -80,13 +102,15 @@ export function PositionPage() {
                     ? <Decide key={p.id} id={p.id} abstain={p.verdict === "abstain"} />
                     : <p className="muted">Only an approver can record decisions.</p>}
                 </Section>
-                <Section title="Demand range">
-                  <table className="plain"><tbody>
-                    <tr><td>Low (10th percentile)</td><td className="num">{p.demand.p10}</td></tr>
-                    <tr><td>Median</td><td className="num">{p.demand.p50}</td></tr>
-                    <tr><td>High (90th percentile)</td><td className="num">{p.demand.p90}</td></tr>
-                  </tbody></table>
-                </Section>
+                {p.instrument !== "free_sale" && p.verdict !== "abstain" && (
+                  <Section title="Desks for this position">
+                    <div className="shortcuts">
+                      <Link className="shortcut" to={`/supplier/${p.id}`}><span className="ico"><Icon name="supplier" /></span><span><b>Contract terms and brief</b><small>Value each set of terms</small></span><Icon name="chevron" /></Link>
+                      <Link className="shortcut" to={`/pricing/${p.id}`}><span className="ico"><Icon name="pricing" /></span><span><b>Price grid</b><small>Profit at each selling price</small></span><Icon name="chevron" /></Link>
+                    </div>
+                  </Section>
+                )}
+                <Section title="Demand range" note="Expected units sold, against what is committed"><DemandRange p={p} /></Section>
               </div>
             </div>
           </>

@@ -1,6 +1,6 @@
 import { createContext, type FormEvent, type ReactNode, useContext, useEffect, useState } from "react";
 import { request, type User } from "./api";
-import { PRODUCT, Wordmark } from "./components/brand";
+import { Icon, PRODUCT, Wordmark } from "./components/brand";
 
 const Session = createContext<{ user: User; signOut: () => void } | undefined>(undefined);
 
@@ -18,47 +18,89 @@ export function SignedIn({ children }: { children: ReactNode }) {
   return <Session.Provider value={{ user, signOut }}>{children}</Session.Provider>;
 }
 
-const principles = [
-  ["Beat free sale", "A buy is worth only what it adds over selling the same inventory without committing."],
-  ["Stay inside the budget", "Every plan is held to the maximum you set."],
-  ["Keep a record", "Each decision is written to a ledger that shows if it was altered."],
+type Role = User["role"];
+const roles: [Role, string, string][] = [
+  ["viewer", "Viewer", "See every screen. Cannot plan or decide."],
+  ["buyer", "Buyer", "Build plans and upload data."],
+  ["approver", "Approver", "Everything, plus approve decisions to the ledger."],
 ];
 
 function SignIn({ onDone }: { onDone: (user: User) => void }) {
+  const [mode, setMode] = useState<"in" | "up">("in");
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [role, setRole] = useState<Role>("buyer");
+  const [show, setShow] = useState(false);
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const creating = mode === "up";
+
+  function switchTo(next: "in" | "up") {
+    setMode(next); setError(undefined); setPassword(""); setConfirm("");
+  }
+
   async function submit(event: FormEvent) {
     event.preventDefault();
     setError(undefined);
+    if (creating && password !== confirm) { setError("The two passwords do not match."); return; }
     setBusy(true);
     try {
-      onDone(await request<User>("/login", { name, password }));
+      onDone(await request<User>(creating ? "/signup" : "/login", creating ? { name: name.trim(), password, role } : { name, password }));
     } catch (failure) {
       setError((failure as Error).message);
       setBusy(false);
     }
   }
+
   return (
     <div className="signin">
-      <div className="signin-story">
+      <div className="signin-card">
         <Wordmark />
-        <div>
-          <h1>Commit to inventory only when it pays.</h1>
-          <ul>{principles.map(([title, text]) => <li key={title}><b>{title}</b><span>{text}</span></li>)}</ul>
+        <div className="signin-head">
+          <h1>{creating ? "Create your account" : "Sign in"}</h1>
+          <p>{creating ? `Set up access to ${PRODUCT} in a few seconds.` : `Welcome back to ${PRODUCT}.`}</p>
         </div>
-        <small>Prototype on sample data</small>
-      </div>
-      <main>
+        <div className="signin-tabs" role="tablist">
+          <button type="button" role="tab" aria-selected={!creating} onClick={() => switchTo("in")}>Sign in</button>
+          <button type="button" role="tab" aria-selected={creating} onClick={() => switchTo("up")}>Create account</button>
+        </div>
         <form onSubmit={submit} className="form">
-          <h2>Sign in to {PRODUCT}</h2>
-          <label>Name<input required minLength={2} autoComplete="username" autoFocus value={name} onChange={(e) => setName(e.target.value)} /></label>
-          <label>Password<input required type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
-          <button className="button primary" disabled={busy}>Sign in</button>
-          {error && <p role="alert" className="bad">{error}</p>}
+          <label>Name<input required minLength={2} maxLength={80} autoComplete="username" autoFocus value={name}
+            placeholder={creating ? "Your name, e.g. Priya Sharma" : ""} onChange={(e) => setName(e.target.value)} /></label>
+          <label>Password
+            <span className="password">
+              <input required type={show ? "text" : "password"} minLength={creating ? 10 : 1} autoComplete={creating ? "new-password" : "current-password"}
+                value={password} onChange={(e) => setPassword(e.target.value)} />
+              <button type="button" className="icon-button" onClick={() => setShow(!show)} aria-label={show ? "Hide password" : "Show password"}>
+                <Icon name={show ? "eyeOff" : "eye"} size={15} />
+              </button>
+            </span>
+            {creating && <small className="hint">At least 10 characters.</small>}
+          </label>
+          {creating && <label>Confirm password<input required type={show ? "text" : "password"} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} /></label>}
+          {creating && (
+            <fieldset className="roles">
+              <legend>Role</legend>
+              {roles.map(([key, title, text]) => (
+                <label key={key} className={role === key ? "on" : undefined}>
+                  <input type="radio" name="role" value={key} checked={role === key} onChange={() => setRole(key)} />
+                  <span><b>{title}</b><small>{text}</small></span>
+                </label>
+              ))}
+            </fieldset>
+          )}
+          {error && <p role="alert" className="form-error"><Icon name="alert" size={15} />{error}</p>}
+          <button className="button primary" disabled={busy}>
+            {busy ? (creating ? "Creating account…" : "Signing in…") : (creating ? "Create account" : "Sign in")}
+          </button>
         </form>
-      </main>
+        <p className="signin-switch">
+          {creating ? <>Already have an account? <button type="button" onClick={() => switchTo("in")}>Sign in</button></>
+            : <>New here? <button type="button" onClick={() => switchTo("up")}>Create an account</button></>}
+        </p>
+      </div>
+      <p className="signin-foot">Prototype on simulated data · Not TBO data</p>
     </div>
   );
 }

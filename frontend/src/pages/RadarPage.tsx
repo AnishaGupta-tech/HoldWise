@@ -1,62 +1,85 @@
 import { useState } from "react";
 import { type OpportunityMap, useApi } from "../api";
+import { BarList, type Tip, Tooltip, usePointer } from "../components/charts";
 import { Figures, Load, Page, Section, Segments } from "../components/ui";
 
-function shade(pressure: number): string {
-  const strength = Math.min(Math.abs(pressure - 1) / 0.35, 1) * 78;
-  const pole = pressure >= 1 ? "var(--hot)" : "var(--cool)";
-  return `color-mix(in oklab, ${pole} ${strength.toFixed(0)}%, var(--neutral))`;
+type Cell = OpportunityMap["cells"][number];
+
+/** Diverging: cool (surplus) ← neutral at 1.00 → hot (shortage). */
+function shade(pressure: number) {
+  const strength = Math.min(Math.abs(pressure - 1) / 0.35, 1);
+  const pole = pressure >= 1 ? "var(--div-hot)" : "var(--div-cool)";
+  return { background: `color-mix(in oklab, ${pole} ${(strength * 88).toFixed(0)}%, var(--div-mid))`, color: strength > 0.55 ? "#fff" : "var(--ink)" };
 }
 
 const week = (value: string) => new Date(`${value}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+const risk = (c?: { sellout_risk?: number | null }) => (c?.sellout_risk == null ? "" : `${Math.round(c.sellout_risk * 100)}%`);
+
+function Heatmap({ map }: { map: OpportunityMap }) {
+  const weeks = [...new Set(map.cells.map((c) => c.week_start))].sort();
+  const places = [...new Set(map.cells.map((c) => c.destination))];
+  const { ref, at } = usePointer<HTMLDivElement>();
+  const [tip, setTip] = useState<Tip>();
+  const show = (e: React.PointerEvent, cell: Cell) => {
+    const p = at(e);
+    setTip({ x: p.x, y: p.y, title: `${cell.destination} · week of ${week(cell.week_start)}`, rows: [
+      { label: "Demand ÷ supply", value: cell.pressure.toFixed(2) },
+      ...(cell.sellout_risk != null ? [{ label: "Sell-out risk", value: risk(cell) }] : []),
+      { label: "Reading", value: cell.pressure > 1.05 ? "Shortage" : cell.pressure < 0.95 ? "Surplus" : "Balanced" },
+    ] });
+  };
+  return (
+    <div className="chart scroll" ref={ref} onPointerLeave={() => setTip(undefined)}>
+      <table className="heat">
+        <thead><tr><th />{weeks.map((w) => <th key={w}>{week(w)}</th>)}</tr></thead>
+        <tbody>{places.map((place) => (
+          <tr key={place}><th scope="row">{place}</th>{weeks.map((w) => {
+            const cell = map.cells.find((c) => c.destination === place && c.week_start === w);
+            return <td key={w} style={cell ? shade(cell.pressure) : { background: "var(--surface-2)" }} onPointerMove={cell && ((e) => show(e, cell))}
+              aria-label={cell && `${place}, week of ${week(w)}: pressure ${cell.pressure.toFixed(2)}${cell.sellout_risk == null ? "" : `, ${risk(cell)} sell-out risk`}`}>
+              {cell?.pressure.toFixed(2) ?? "–"}{cell?.sellout_risk != null && <small className="risk-note">{risk(cell)}</small>}</td>;
+          })}</tr>
+        ))}</tbody>
+      </table>
+      <Tooltip tip={tip} />
+    </div>
+  );
+}
 
 export function RadarPage() {
   const [product, setProduct] = useState<"hotel" | "air">("hotel");
   const { data, error, reload } = useApi<OpportunityMap>(`/opportunities?product=${product}`);
   return (
-    <Page title="Opportunity radar" eyebrow="Discover" lead="Where demand is expected to outrun bookable supply"
+    <Page title="Opportunity radar" eyebrow="Decide" lead="Where demand is expected to outrun bookable supply, week by week."
       actions={<Segments label="Product" value={product} onChange={setProduct} options={[["hotel", "Hotels"], ["air", "Air"]]} />}>
       <Load data={data?.product === product ? data : undefined} error={error} retry={reload}>
         {(map) => {
-          const weeks = [...new Set(map.cells.map((c) => c.week_start))].sort();
-          const places = [...new Set(map.cells.map((c) => c.destination))];
           const ranked = [...map.cells].sort((a, b) => b.pressure - a.pressure);
           const tight = map.cells.filter((c) => c.pressure > 1).length;
           const peak = ranked[0];
           const soft = ranked[ranked.length - 1];
           const risky = map.cells.filter((c) => c.sellout_risk != null)
             .sort((a, b) => (b.sellout_risk ?? 0) - (a.sellout_risk ?? 0))[0];
-          const risk = (c?: { sellout_risk?: number | null }) => (c?.sellout_risk == null ? "" : `${Math.round(c.sellout_risk * 100)}% sell-out risk`);
+          const hasRisk = map.cells.some((c) => c.sellout_risk != null);
           return (
             <>
               <Figures items={[
-                { label: "Weeks where demand exceeds supply", value: `${tight} of ${map.cells.length}` },
-                { label: "Tightest", value: peak?.destination ?? "–", note: peak && `${peak.pressure.toFixed(2)} in week of ${week(peak.week_start)}`, tone: "risk" },
-                { label: "Softest", value: soft?.destination ?? "–", note: soft && `${soft.pressure.toFixed(2)} in week of ${week(soft.week_start)}` },
-                ...(risky ? [{ label: "Highest sell-out risk", value: risky.destination, tone: "risk" as const,
-                  note: `${risk(risky)} in week of ${week(risky.week_start)}` }] : []),
+                { label: "Weeks with a shortage", value: `${tight} of ${map.cells.length}`, icon: "radar", tone: "accent", note: "Demand above bookable supply" },
+                { label: "Tightest", value: peak?.destination ?? "–", icon: "trend", note: peak && `${peak.pressure.toFixed(2)} in week of ${week(peak.week_start)}`, tone: "risk" },
+                { label: "Softest", value: soft?.destination ?? "–", icon: "layers", note: soft && `${soft.pressure.toFixed(2)} in week of ${week(soft.week_start)}` },
+                ...(risky ? [{ label: "Highest sell-out risk", value: risky.destination, icon: "alert" as const, tone: "risk" as const,
+                  note: `${risk(risky)} chance in week of ${week(risky.week_start)}` }] : []),
               ]} />
-              <Section title="Demand pressure by week" note={map.cells.some((c) => c.sellout_risk != null)
+              <Section title="Demand pressure by week" note={hasRisk
                 ? "Median demand divided by bookable supply; 1.00 is balanced. The small figure is the chance that at least one night that week sells out."
                 : "Median demand divided by bookable supply. 1.00 is balanced."}
-                aside={<ul className="legend">
-                  <li><i style={{ background: shade(0.65) }} />Surplus</li>
-                  <li><i style={{ background: shade(1) }} />Balanced</li>
-                  <li><i style={{ background: shade(1.35) }} />Shortage</li>
-                </ul>}>
-                <div className="scroll">
-                  <table className="heat">
-                    <thead><tr><th>Week of</th>{weeks.map((w) => <th key={w}>{week(w)}</th>)}</tr></thead>
-                    <tbody>{places.map((place) => (
-                      <tr key={place}><th scope="row">{place}</th>{weeks.map((w) => {
-                        const cell = map.cells.find((c) => c.destination === place && c.week_start === w);
-                        return <td key={w} style={cell && { background: shade(cell.pressure) }}
-                          title={cell && `${place}, week of ${week(w)}: pressure ${cell.pressure.toFixed(2)}${cell.sellout_risk == null ? "" : `, ${risk(cell)}`}`}>
-                          {cell?.pressure.toFixed(2) ?? "–"}{cell?.sellout_risk != null && <small className="risk-note">{Math.round(cell.sellout_risk * 100)}%</small>}</td>;
-                      })}</tr>
-                    ))}</tbody>
-                  </table>
-                </div>
+                aside={<div className="heat-scale"><span>Surplus</span><i /><span>Shortage</span></div>}>
+                <Heatmap map={map} />
+              </Section>
+              <Section title="Tightest weeks" note="The ten destination-weeks where demand most outruns supply">
+                <BarList format={(v) => v.toFixed(2)} title={(r) => String(r.label)}
+                  series={[{ key: "p", label: "Demand ÷ supply", color: "var(--series-2)" }]}
+                  rows={ranked.slice(0, 10).map((c) => ({ key: `${c.destination}-${c.week_start}`, label: c.destination, sub: `Week of ${week(c.week_start)}${c.sellout_risk != null ? ` · ${risk(c)} sell-out risk` : ""}`, values: { p: c.pressure } }))} />
               </Section>
             </>
           );

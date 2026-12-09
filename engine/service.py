@@ -370,6 +370,14 @@ class ModelEngine:
             return {"source": "synthetic", "error": "run `uv run python -m engine.replan`"}
         return {"source": "synthetic", **json.loads(path.read_text())}
 
+    def pledges(self) -> dict:
+        """Agent demand pledges: forecast accuracy with and without a soft-pledge input, from
+        ml/reports/pledges.json (ml/pledges.py). SYNTHETIC; pledge behaviour ASSUMED."""
+        path = REPORTS / "pledges.json"
+        if not path.exists():
+            return {"source": "synthetic", "error": "run `uv run python -m ml.pledges`"}
+        return {"source": "synthetic", **json.loads(path.read_text())}
+
     def models(self) -> dict:
         """Leaderboards from the selection step (ml/reports/leaderboard.json), one per task and
         dataset, with chosen model, scores, intervals and the decision note's reason."""

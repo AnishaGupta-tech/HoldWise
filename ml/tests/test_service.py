@@ -1,5 +1,6 @@
 import json
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -438,3 +439,37 @@ def test_replan_report_compares_both_policies_on_the_same_plans(engine):
         assert unit["top_ups"] == len(unit["log"])
     weeks = engine.replay()["weeks"]
     assert any("milp_cvar_weekly_topup" in w["policies"] for w in weeks)
+
+
+def test_pledge_study_reports_both_scopes_with_intervals(engine):
+    result = engine.pledges()
+    if "error" in result:
+        pytest.skip(result["error"])
+    assert result["label"] == "SYNTHETIC" and len(result["results"]) == 2
+    for row in result["results"]:
+        low, high = row["difference_ci95"]
+        assert row["significant"] == (high < 0 or low > 0)
+
+
+def test_pledge_signal_uses_only_pledges_made_before_the_origin():
+    from ml import pledges
+
+    panel = pd.DataFrame(
+        {
+            "series": pd.Categorical(["s", "s"]),
+            "night": pd.to_datetime(["2026-03-01", "2026-03-01"]),
+            "origin": pd.to_datetime(["2026-01-01", "2026-01-10"]),
+        }
+    )
+    pledged = pd.DataFrame(
+        {
+            "series": ["s", "s"],
+            "night": pd.to_datetime(["2025-12-01", "2026-03-01"]),
+            "pledged": [10, 20],
+            "asked": [7, 0],
+            "pledged_at": pd.to_datetime(["2025-10-06", "2026-01-04"]),
+        }
+    )
+    out, _ = pledges.add_signal(panel, pledged)
+    assert np.isnan(out.loc[0, pledges.FEATURE])  # pledge made after this origin: unknown
+    assert out.loc[1, pledges.FEATURE] == 20 * 0.7  # known, times the rate from finished nights

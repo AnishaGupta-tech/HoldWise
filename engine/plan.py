@@ -76,16 +76,10 @@ def _product_rows(frame, lo, mid, hi, shares) -> pd.DataFrame:
     return out
 
 
-def _forecast_products(seed: int, origin: pd.Timestamp) -> pd.DataFrame:
-    """Net demand quantiles per product and night, calibrated at the product level.
-
-    Requests are forecast per series (product type, destination, origin airport) with LightGBM
-    quantile regression and split to products. The split adds product and cancellation noise
-    that series-level ranges do not contain, so the ranges are calibrated where the decision is
-    made: conformal prediction on the last CAL_DAYS of finished nights, scoring each product's
-    split forecast against its net bookings on nights that did not sell out (relative scores,
-    one adjustment per two-week lead band).
-    """
+def demand_panels(seed: int, origin: pd.Timestamp) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """The planner's demand training panel (weekly origins up to `origin`, finished nights
+    only) and its forecast panel at `origin`: requests per series (product type, destination,
+    origin airport) and night, with the demand task's features known at each origin."""
     searches = synth.load(seed, "searches")
     nights = pd.DataFrame(
         {
@@ -103,6 +97,20 @@ def _forecast_products(seed: int, origin: pd.Timestamp) -> pd.DataFrame:
     train = demand.panel(nights, final, holidays, train_origins, LEAD_MIN, h_max)
     train = train[train["night"] < origin].dropna(subset=["y"])
     test = demand.panel(nights, final, holidays, [origin], LEAD_MIN, h_max)
+    return train, test
+
+
+def _forecast_products(seed: int, origin: pd.Timestamp) -> pd.DataFrame:
+    """Net demand quantiles per product and night, calibrated at the product level.
+
+    Requests are forecast per series (product type, destination, origin airport) with LightGBM
+    quantile regression and split to products. The split adds product and cancellation noise
+    that series-level ranges do not contain, so the ranges are calibrated where the decision is
+    made: conformal prediction on the last CAL_DAYS of finished nights, scoring each product's
+    split forecast against its net bookings on nights that did not sell out (relative scores,
+    one adjustment per two-week lead band).
+    """
+    train, test = demand_panels(seed, origin)
     shares = _shares_and_keep(seed, origin)
 
     _, p50, _ = demand.lightgbm(train, test, LGB_PARAMS)
@@ -240,14 +248,13 @@ def build_lots(seed: int, origin: pd.Timestamp) -> Lots:
     return Lots(pd.DataFrame(rows), np.array(price), np.array(q10), np.array(q50), np.array(q90))
 
 
-def disruption_risk(seed: int, origin: pd.Timestamp) -> dict:
-    """Weekly chance of a disruption per destination and its typical severity, from past events.
-
-    Chance: disruption-days per destination-year before the origin, divided into weeks.
-    Severity: requests during each past disruption relative to the 28 days either side.
-    """
+def event_impacts(
+    seed: int, origin: pd.Timestamp, kinds: tuple[str, ...] = ("disruption",)
+) -> pd.DataFrame:
+    """Past events of `kinds` that ended before `origin`, with `demand_ratio`: requests per day
+    during the event relative to the 28 days either side (below 1 = demand fell)."""
     events = synth.load(seed, "events")
-    past = events[(events["kind"] == "disruption") & (events["ends_on"] < origin)]
+    past = events[events["kind"].isin(kinds) & (events["ends_on"] < origin)].copy()
     searches = synth.load(seed, "searches")
     daily = searches.groupby(["destination", "travel_date"]).size()
     ratios = []
@@ -264,6 +271,19 @@ def disruption_risk(seed: int, origin: pd.Timestamp) -> dict:
             ]
         ).mean()
         ratios.append(during / around)
+    past["demand_ratio"] = ratios
+    return past
+
+
+def disruption_risk(seed: int, origin: pd.Timestamp) -> dict:
+    """Weekly chance of a disruption per destination and its typical severity, from past events.
+
+    Chance: disruption-days per destination-year before the origin, divided into weeks.
+    Severity: requests during each past disruption relative to the 28 days either side.
+    """
+    events = synth.load(seed, "events")
+    past = event_impacts(seed, origin)
+    ratios = past["demand_ratio"].tolist()
     years = (origin - synth.START).days / 365.25
     days = (past["ends_on"] - past["starts_on"]).dt.days + 1
     per_destination = days.groupby(past["destination"]).sum() / years

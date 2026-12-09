@@ -42,6 +42,13 @@ ASSUMPTIONS = "ml/reports/synthetic_assumptions.md"
 RELEASE_CHOICES = (7, 14, 21, 30, 45, 60)
 MIN_PRICE_NIGHTS = 60
 MAX_OFFERS = 12
+EXPLAIN_GROUPS = {
+    "calendar": ("Season and day of week", ("dow", "month", "doy")),
+    "holidays": ("Public holidays near these nights", ("holiday",)),
+    "level": ("Last year's level and the last 4 weeks", ("ly_final", "recent_level")),
+    "pace": ("Bookings already on the books", ("on_books", "on_books_vs_ly", "lead")),
+    "market": ("This market's usual size", ("series",)),
+}
 SENSITIVITY_PARAMETERS = {
     "unit_cost": "contract unit costs",
     "free_sale_cost_share": "free-sale cost share",
@@ -105,6 +112,7 @@ class ModelEngine:
         self._ctx = None  # built on first use (planning inputs take ~20 s cold)
         self.dataset_id = None
         self._curves, self._by_series = {}, (None, {})  # booking curves, nights by product
+        self._explain = None  # (context, p50 model, forecast panel) for explain()
 
     # ----- context -----------------------------------------------------------------------------
     def ctx(self) -> dict:
@@ -1165,6 +1173,169 @@ class ModelEngine:
             return {"source": "reports", "error": "run `uv run python -m engine.track_record`"}
         return {"source": "reports", **json.loads(path.read_text())}
 
+    # ----- 2f. why this forecast -----------------------------------------------------------------
+    def _explainer(self):
+        """The planner's p50 demand model and forecast panel for the current data (cached)."""
+        import lightgbm as lgb
+
+        from ml.tasks import demand
+
+        ctx = self.ctx()
+        if self._explain is None or self._explain[0] is not ctx:
+            if self.source == "synthetic":
+                train, test = plan.demand_panels(SEED, ORIGIN)
+            else:
+                train, test = ctx["panels"]
+            model = lgb.LGBMRegressor(
+                objective="quantile", alpha=0.5, random_state=0, verbose=-1, **plan.LGB_PARAMS
+            )
+            model.fit(train[demand.FEATURES], train["y"])
+            self._explain = (ctx, model, test)
+        return self._explain[1], self._explain[2]
+
+    def explain(self, position_id: str) -> dict:
+        """Why the demand forecast for a lot is what it is: the planner's p50 model (LightGBM,
+        the chosen demand model) broken into feature contributions (SHAP values, LightGBM
+        `pred_contrib`) for the lot's 7 nights, grouped into plain drivers: season and day of
+        week, public holidays, last year's level and the last 4 weeks, bookings already on
+        the books, and the market's usual size. Contributions are against an average week
+        of the training data and add up to the model's forecast for the week.
+
+        The model forecasts the market series (synthetic: requests for one product type,
+        destination and origin airport; uploads: net units of the product); the lot's own
+        forecast is its share of the series, net of cancellations, then calibrated, so
+        `lot_demand_p50` is given beside it."""
+        from ml.tasks import demand
+
+        start = time.perf_counter()
+        ctx = self.ctx()
+        i = self._lot_index(position_id)
+        if i is None:
+            return {"source": self.source, "position_id": position_id, "error": "unknown lot"}
+        lot = ctx["lots"].table.iloc[i]
+        if self.source == "synthetic":
+            product = _products().loc[lot["product_key"]]
+            series = f"{product['product_type']}|{product['destination']}|"
+            series += "" if pd.isna(product["origin"]) else str(product["origin"])
+            unit = "requests"
+        else:
+            series, unit = lot["product_key"], "net units"
+        model, test = self._explainer()
+        week = pd.Timestamp(lot["week"])
+        rows = test[
+            (test["series"].astype(str) == series)
+            & (test["night"] >= week)
+            & (test["night"] < week + pd.Timedelta(days=7))
+        ]
+        if rows.empty:
+            return {"source": self.source, "position_id": position_id, "error": "no forecast rows"}
+        contrib = model.predict(rows[demand.FEATURES], pred_contrib=True).sum(axis=0)
+        by_feature = dict(zip(demand.FEATURES, contrib[:-1], strict=True))
+        base = float(contrib[-1])
+        drivers = []
+        for name, (label, features) in EXPLAIN_GROUPS.items():
+            effect = float(sum(by_feature[f] for f in features))
+            share = effect / base if base else None
+            drivers.append(
+                {
+                    "driver": name,
+                    "label": label,
+                    "effect": round(effect, 1),
+                    "effect_share_of_average": None if share is None else round(share, 4),
+                    "direction": "up" if effect > 0 else "down" if effect < 0 else "none",
+                    "features": {f: round(float(by_feature[f]), 1) for f in features},
+                }
+            )
+        drivers.sort(key=lambda d: -abs(d["effect"]))
+        forecast = base + sum(d["effect"] for d in drivers)
+        text = [
+            f"{d['label']}: {d['effect']:+,.0f} {unit} for the week "
+            f"({d['effect_share_of_average']:+.0%} against an average week)."
+            for d in drivers
+            if base and abs(d["effect"]) >= 0.01 * base
+        ]
+        return {
+            "source": self.source,
+            "position_id": position_id,
+            "product_key": lot["product_key"],
+            "series": series,
+            "week_start": str(week.date()),
+            "unit": unit,
+            "average_week": round(base, 1),
+            "series_forecast_p50": round(forecast, 1),
+            "lot_demand_p50": round(float(np.nansum(ctx["lots"].p50[i])), 1),
+            "drivers": drivers,
+            "text": text,
+            "method": "SHAP contributions (LightGBM pred_contrib) of the planner's p50 demand "
+            "model, summed over the lot's 7 nights and grouped by driver",
+            "seconds": round(time.perf_counter() - start, 2),
+        }
+
+    # ----- 2g. event library --------------------------------------------------------------------
+    def risk_events(self) -> dict:
+        """Past disruptions and festivals known at the as-of date, with the measured demand
+        change (requests per day during the event against the 28 days either side), as presets
+        for `stress` (`demand_shock` = the measured ratio; festivals give ratios above 1).
+        Per destination: the weekly chance of a disruption and the median measured drop, as
+        the planner uses them (plan.disruption_risk). SYNTHETIC events only: uploads carry no
+        event table, so the list is empty with a note."""
+        if self.source != "synthetic":
+            return {
+                "source": self.source,
+                "events": [],
+                "destinations": [],
+                "note": "No event table in the uploaded data; type the event in the stress "
+                "test instead.",
+            }
+        past = plan.event_impacts(SEED, self.as_of, ("disruption", "festival"))
+        past = past[past["announced_at"].dt.tz_localize(None) <= self.as_of]
+        events = [
+            {
+                "event_id": e.event_id,
+                "kind": e.kind,
+                "name": e.name,
+                "destination": e.destination,
+                "starts_on": _date(e.starts_on),
+                "ends_on": _date(e.ends_on),
+                "days": int((e.ends_on - e.starts_on).days) + 1,
+                "demand_ratio": round(float(e.demand_ratio), 3),
+                "demand_change": round(float(e.demand_ratio) - 1, 3),
+                "preset": {
+                    "destination": e.destination,
+                    "demand_shock": round(float(e.demand_ratio), 2),
+                    "days": int((e.ends_on - e.starts_on).days) + 1,
+                    "kind": e.kind,
+                },
+            }
+            for e in past.sort_values("starts_on", ascending=False).itertuples()
+        ]
+        risk = self.ctx()["risk"]
+        destinations = []
+        for d, p in sorted(risk["weekly_probability"].items()):
+            drops = [
+                e["demand_ratio"]
+                for e in events
+                if e["destination"] == d and e["kind"] == "disruption"
+            ]
+            destinations.append(
+                {
+                    "destination": d,
+                    "weekly_probability": round(p, 4),
+                    "past_disruptions": len(drops),
+                    "median_demand_ratio": round(float(np.median(drops)), 3) if drops else None,
+                }
+            )
+        return {
+            "source": self.source,
+            "synthetic": True,
+            "as_of": str(self.as_of.date()),
+            "events": events,
+            "destinations": destinations,
+            "method": "demand ratio: requests per day during the event over the 28 days either "
+            "side; weekly probability: disrupted days per destination-year before the as-of "
+            "date, as the planner uses it",
+        }
+
     # ----- 3. negotiation brief ----------------------------------------------------------------
     def negotiation(self, position_id: str) -> dict:
         """Negotiation brief for one lot, plain text fields only.
@@ -1699,6 +1870,11 @@ def _nights() -> pd.DataFrame:
             "cancel_date": b["cancelled_at"].dt.tz_localize(None),
         }
     )
+
+
+@cache
+def _products() -> pd.DataFrame:
+    return synth.load(SEED, "products").set_index("product_key")
 
 
 @cache

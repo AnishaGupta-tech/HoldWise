@@ -253,6 +253,7 @@ def build(
         "fs_share": FREE_SALE_COST_SHARE,
         "release_share": release_share,
         "nights": nights,
+        "panels": (train, test),
         "verdict": "cannot recommend" if reasons else "ready",
         "reasons": reasons,
     }

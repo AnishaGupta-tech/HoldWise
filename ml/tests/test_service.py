@@ -375,3 +375,35 @@ def test_track_record_is_labelled_and_compares_plans_with_outcomes(engine):
     real = result["profits"]["real_hotels"]
     assert real["label"].startswith("REAL DATA")
     assert len({p["origin"] for p in real["plans"]}) == len(real["plans"])  # one row per plan
+
+
+def test_explain_contributions_add_up_to_the_models_forecast(engine, demo, lot):
+    from ml.tasks import demand
+
+    for e, position_id in ((engine, lot), (demo, demo.portfolio()["positions"][0]["id"])):
+        result = e.explain(position_id)
+        model, test = e._explainer()
+        week = pd.Timestamp(result["week_start"])
+        rows = test[
+            (test["series"].astype(str) == result["series"])
+            & (test["night"] >= week)
+            & (test["night"] < week + pd.Timedelta(days=7))
+        ]
+        predicted = float(model.predict(rows[demand.FEATURES]).sum())
+        assert abs(result["series_forecast_p50"] - predicted) < 0.5
+        assert {d["driver"] for d in result["drivers"]} == set(service.EXPLAIN_GROUPS)
+        assert "**" not in json.dumps(result["text"])
+    assert "error" in engine.explain("nope")
+
+
+def test_risk_events_are_past_known_and_usable_as_stress_presets(engine, demo):
+    result = engine.risk_events()
+    assert result["events"] and result["synthetic"]
+    for e in result["events"]:
+        assert e["ends_on"] < result["as_of"]
+        assert e["demand_ratio"] > 0 and e["preset"]["demand_shock"] >= 0
+    preset = next(e for e in result["events"] if e["kind"] == "disruption")["preset"]
+    _, start, end = first_destination(engine)
+    shocked = engine.stress(preset["destination"], start, end, preset["demand_shock"])
+    assert shocked["event"]["demand_shock"] == preset["demand_shock"]
+    assert demo.risk_events()["events"] == [] and demo.risk_events()["note"]

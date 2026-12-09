@@ -4,8 +4,8 @@
   "summary": null,
   "instrument": "air_series",
   "current_price": 21320.0,
-  "target_price": 25323.24,
-  "walk_away_price": 26221.9,
+  "target_price": 23951.39,
+  "walk_away_price": 24542.0,
   "evidence": {
     "target_price": "Unit cost at which the average of the worst 5% of 200 demand scenarios breaks even against free sale, at the planned quantity and price.",
     "walk_away_price": "Unit cost at which expected profit over free sale is zero; above it free sale is better."
@@ -34,7 +34,7 @@
   ],
   "risks": [
     "Chance of losing money on this lot at current terms: 0% of scenarios.",
-    "Average result in the worst 5% of scenarios: 2,870,657 (negative means a loss).",
+    "Average result in the worst 5% of scenarios: 1,907,084 (negative means a loss).",
     "Estimated weekly chance of a disruption in IST, from past events: 0%.",
     "All terms and prices here are SYNTHETIC assumptions, not TBO data."
   ],

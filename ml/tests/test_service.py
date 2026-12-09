@@ -195,18 +195,75 @@ def test_rebuild_switches_to_uploaded_data(tmp_path, monkeypatch):
     assert result["verdict"] == "cannot recommend"  # no supplier terms uploaded
 
 
-def test_rebuild_with_demo_supplier_terms_buys_contracts(tmp_path, monkeypatch):
+@pytest.fixture(scope="module")
+def demo(tmp_path_factory):
+    """An engine rebuilt on the Resort Hotel bookings and the demo supplier terms."""
     from ml.data import hotel
     from scripts import demo_upload
 
-    monkeypatch.setattr(service, "UPLOADS", tmp_path / "uploads")
+    folder = tmp_path_factory.mktemp("demo")
+    saved, service.UPLOADS = service.UPLOADS, folder / "uploads"
     engine = service.ModelEngine()
     frame = hotel.load()
     bookings = hotel.to_bookings(frame[frame["hotel"] == "Resort Hotel"])
-    bookings.to_parquet(tmp_path / "bookings.parquet")
-    assert engine.ingest(str(tmp_path / "bookings.parquet"), "bookings", "demo")["accepted"]
+    bookings.to_parquet(folder / "bookings.parquet")
+    assert engine.ingest(str(folder / "bookings.parquet"), "bookings", "demo")["accepted"]
     assert engine.ingest(str(demo_upload.TERMS), "supplier_terms", "demo")["accepted"]
-    result = engine.rebuild("demo")
+    engine.rebuild_result = engine.rebuild("demo")
+    yield engine
+    service.UPLOADS = saved
+
+
+def test_rebuild_with_demo_supplier_terms_buys_contracts(demo):
+    result = demo.rebuild_result
     assert result["verdict"] == "ready" and result["positions"] > 0
-    lots = engine.ctx()["lots"].table
+    lots = demo.ctx()["lots"].table
     assert lots["lot_id"].is_unique  # one lot per product and week, room types not merged
+
+
+def test_uploaded_monitor_explains_an_empty_book(demo, engine):
+    assert demo.monitor()["note"].startswith("No booking in the data is for any planned week")
+    assert engine.monitor()["note"] is None  # synthetic bookings run ahead of the as-of date
+
+
+def test_positions_carry_product_key_and_week(engine, demo):
+    for e in (engine, demo):
+        position = e.portfolio()["positions"][0]
+        assert position["product_key"] and position["week_start"] == position["travel_start"]
+        offer = e.evaluate_offer(
+            position["week_start"],
+            position["instrument"],
+            1,
+            1.0,
+            product_key=position["product_key"],
+        )
+        assert offer["position_id"] == position["id"]
+
+
+def test_offer_target_cost_matches_negotiation_and_is_below_walk_away(engine, lot):
+    values = engine.term_value(lot)
+    current = next(o for o in values["options"] if o.get("current_terms"))
+    key = engine.ctx()["lots"].table.set_index("lot_id").loc[lot, "product_key"]
+    offer = engine.evaluate_offer(
+        values["week_start"],
+        current["instrument"],
+        values["qty_per_night"],
+        current["unit_cost"],
+        product_key=key,
+        price_multiplier=values["price_multiplier"],
+    )
+    brief = engine.negotiation(lot)
+    assert offer["target_unit_cost"] <= offer["walk_away_unit_cost"]
+    assert offer["target_unit_cost"] == brief["target_price"]
+    assert offer["walk_away_unit_cost"] == brief["walk_away_price"]
+
+
+def test_uploaded_pricing_refuses_a_non_negative_elasticity(demo):
+    for position in demo.portfolio()["positions"]:
+        result = demo.pricing(position["id"])
+        if "error" in result and "elasticity" in result:
+            assert (
+                result["elasticity"]["ci95"][1] >= 0 and "not reliably negative" in result["error"]
+            )
+        elif "grid" in result:
+            assert result["elasticity"]["ci95"][1] < 0

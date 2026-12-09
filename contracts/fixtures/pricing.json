@@ -18,35 +18,35 @@
   "recommended": {
     "price_multiplier": 1.15,
     "price": 32017.31,
-    "expected_units": 1077.4,
-    "expected_profit": 6888324.62,
-    "profit_p10": 5496543.07,
-    "profit_p90": 8095885.64
+    "expected_units": 1057.5,
+    "expected_profit": 6712408.0,
+    "profit_p10": 5302032.58,
+    "profit_p90": 7917144.14
   },
   "grid": [
     {
       "price_multiplier": 0.85,
       "price": 23664.97,
-      "expected_units": 1313.1,
-      "expected_profit": -2134952.85,
-      "profit_p10": -2963426.24,
-      "profit_p90": -1230826.42
+      "expected_units": 1341.9,
+      "expected_profit": -2151649.31,
+      "profit_p10": -2992658.53,
+      "profit_p90": -1218915.85
     },
     {
       "price_multiplier": 0.9,
       "price": 25057.03,
-      "expected_units": 1264.7,
-      "expected_profit": -356736.47,
-      "profit_p10": -796445.65,
-      "profit_p90": 75323.63
+      "expected_units": 1282.8,
+      "expected_profit": -341962.73,
+      "profit_p10": -783344.26,
+      "profit_p90": 81659.9
     },
     {
       "price_multiplier": 0.95,
       "price": 26449.09,
-      "expected_units": 1220.9,
-      "expected_profit": 1287051.34,
-      "profit_p10": 1165627.27,
-      "profit_p90": 1419491.27
+      "expected_units": 1229.3,
+      "expected_profit": 1314740.14,
+      "profit_p10": 1189667.45,
+      "profit_p90": 1443810.2
     },
     {
       "price_multiplier": 1.0,
@@ -59,26 +59,26 @@
     {
       "price_multiplier": 1.05,
       "price": 29233.2,
-      "expected_units": 1143.5,
-      "expected_profit": 4268816.46,
-      "profit_p10": 3540935.62,
-      "profit_p90": 4882277.54
+      "expected_units": 1136.0,
+      "expected_profit": 4226223.5,
+      "profit_p10": 3452115.04,
+      "profit_p90": 4862127.71
     },
     {
       "price_multiplier": 1.1,
       "price": 30625.26,
-      "expected_units": 1109.2,
-      "expected_profit": 5611374.05,
-      "profit_p10": 4567391.08,
-      "profit_p90": 6531847.43
+      "expected_units": 1095.2,
+      "expected_profit": 5514053.64,
+      "profit_p10": 4472513.48,
+      "profit_p90": 6419573.15
     },
     {
       "price_multiplier": 1.15,
       "price": 32017.31,
-      "expected_units": 1077.4,
-      "expected_profit": 6888324.62,
-      "profit_p10": 5496543.07,
-      "profit_p90": 8095885.64
+      "expected_units": 1057.5,
+      "expected_profit": 6712408.0,
+      "profit_p10": 5302032.58,
+      "profit_p90": 7917144.14
     }
   ],
   "caution": "Elasticity has only been validated on SYNTHETIC data (ml/reports/elasticity_synthetic.md). Profit is over free sale on the plan's scenarios."

@@ -71,6 +71,8 @@ def test_service_responses_have_contract_fields():
     assert set(position) == {
         "id",
         "product",
+        "product_key",
+        "week_start",
         "destination",
         "name",
         "travel_start",

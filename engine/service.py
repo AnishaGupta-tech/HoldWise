@@ -39,6 +39,7 @@ MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 RELEASE_DUE_DAYS = 14
 ASSUMPTIONS = "ml/reports/synthetic_assumptions.md"
 RELEASE_CHOICES = (7, 14, 21, 30, 45, 60)
+MIN_PRICE_NIGHTS = 60
 PRICE_GRID = (0.85, 0.9, 0.95, 1.0, 1.05, 1.1, 1.15)
 
 
@@ -104,14 +105,17 @@ class ModelEngine:
             self._ctx = _synthetic_context(self.plan)
         return self._ctx
 
-    def _lot_profit(self, i, option, qty, multiplier, unit_cost, terms=None, scen=None) -> dict:
+    def _lot_profit(
+        self, i, option, qty, multiplier, unit_cost, terms=None, scen=None, elasticity=None
+    ) -> dict:
         ctx = self.ctx()
         lot = ctx["lots"].table.iloc[i]
         terms = terms or ctx["terms_by_lot"][lot["lot_id"]].get(option)
         share = None
         if terms and terms["release_days_before"] is not None:
             share = ctx["release_share"](lot["product_type"], int(terms["release_days_before"]))
-        elasticity = -1.0 if pd.isna(lot["elasticity_est"]) else float(lot["elasticity_est"])
+        if elasticity is None:
+            elasticity = -1.0 if pd.isna(lot["elasticity_est"]) else float(lot["elasticity_est"])
         return plan.lot_profit(
             (ctx["scen"] if scen is None else scen)[:, i, :],
             ctx["lots"].price[i],
@@ -150,6 +154,8 @@ class ModelEngine:
             "product": row["product_type"],
             "destination": row["destination"],
             "name": f"{row['product_key'].split(':')[0]}, week of {week.date()}",
+            "product_key": row["product_key"],
+            "week_start": str(week.date()),
             "travel_start": str(week.date()),
             "travel_end": str((week + pd.Timedelta(days=7)).date()),
             "verdict": "recommend",
@@ -609,7 +615,11 @@ class ModelEngine:
         supplier_terms). Returns the same profit fields as one `term_value` option
         (expected_profit, profit_p50, prob_loss, cvar95_loss; profit is over free sale at list
         price), `value_vs_free_sale`, `walk_away_unit_cost` (unit cost at which the offer is
-        worth exactly as much as free sale; profit is linear in unit cost) and `plan_impact`:
+        worth exactly as much as free sale; profit is linear in unit cost), `target_unit_cost`
+        (unit cost at which the worst 5% of scenarios breaks even, CVaR95 loss = 0, as in
+        `negotiation` at list price; measured against free sale scenario by scenario, so it is
+        never above the walk-away cost; None if even a zero cost leaves a tail loss) and
+        `plan_impact`:
         the plan's capital, expected profit and CVaR95 loss before and after taking the offer.
         If the plan already holds a contract on this lot the offer replaces it (one contract per
         lot, as in the optimiser).
@@ -676,9 +686,23 @@ class ModelEngine:
             return self._lot_profit(i, instrument, qty, mult, cost, terms)["profit"]
 
         profit = profit_at(unit_cost)
-        free_sale = self._lot_profit(i, "free_sale", 0, mult, 0.0)["profit"].mean()
+        fs_profit = self._lot_profit(i, "free_sale", 0, mult, 0.0)["profit"]
+        free_sale = fs_profit.mean()
         slope = profit_at(0.0).mean() - profit_at(1.0).mean()  # expected profit lost per INR
         walk_away = (profit_at(0.0).mean() - free_sale) / slope if slope > 0 else None
+        target = None  # as in negotiation(): worst 5% breaks even
+        if walk_away is not None and walk_away > 0:
+
+            def tail_loss(cost: float) -> float:  # against free sale, scenario by scenario
+                return plan.cvar_loss(profit_at(cost) - fs_profit)
+
+            low, high = 0.0, walk_away
+            if tail_loss(0.0) > 0:
+                low = high = None
+            for _ in range(40 if low is not None else 0):  # tail loss rises with unit cost
+                mid = (low + high) / 2
+                low, high = (mid, high) if tail_loss(mid) <= 0 else (low, mid)
+            target = low
         capital = unit_cost * qty * 7 * terms["pay_share_upfront"]
 
         picks, cands, profits = self._held(), ctx["cands"], ctx["profits"]
@@ -709,6 +733,7 @@ class ModelEngine:
             **_summary(profit),
             "value_vs_free_sale": _money(profit.mean() - free_sale),
             "walk_away_unit_cost": None if walk_away is None else _money(max(walk_away, 0.0)),
+            "target_unit_cost": None if target is None else _money(target),
             "verdict": "take" if profit.mean() - free_sale > 0 else "decline",
             "plan_impact": {
                 "replaces": cands.loc[replaced[0], "option"] if replaced else None,
@@ -758,8 +783,10 @@ class ModelEngine:
         terms = dict(contracts[option])
         qty, mult = values["qty_per_night"], values["price_multiplier"]
 
-        def profit_at(cost: float) -> np.ndarray:
-            return self._lot_profit(i, option, qty, mult, cost, terms)["profit"]
+        fs_profit = self._lot_profit(i, "free_sale", 0, mult, 0.0)["profit"]
+
+        def profit_at(cost: float) -> np.ndarray:  # against free sale at the same price
+            return self._lot_profit(i, option, qty, mult, cost, terms)["profit"] - fs_profit
 
         p0, p1 = profit_at(0.0).mean(), profit_at(1.0).mean()
         slope = p0 - p1
@@ -855,6 +882,17 @@ class ModelEngine:
                 "error": "no elasticity estimate for this product (needs price variation and "
                 "at least 60 open nights)",
             }
+        if estimate["ci95"][1] >= 0:
+            return {
+                "source": self.source,
+                "position_id": position_id,
+                "synthetic": self.source == "synthetic",
+                "elasticity": estimate,
+                "error": f"elasticity estimate {estimate['estimate']:+.2f} (95% interval "
+                f"{estimate['ci95'][0]:+.2f} to {estimate['ci95'][1]:+.2f}) is not reliably "
+                "negative: in this data rates rise with demand and the regression cannot separate "
+                "the price effect, so no price advice is given",
+            }
         held = [j for j in self._held() if int(ctx["cands"].loc[j, "lot"]) == i]
         if held:
             row = ctx["cands"].loc[held[0]]
@@ -864,7 +902,7 @@ class ModelEngine:
         base_price = float(np.mean(ctx["lots"].price[i]))
         grid = []
         for m in PRICE_GRID:
-            out = self._lot_profit(i, option, qty, m, cost)
+            out = self._lot_profit(i, option, qty, m, cost, elasticity=estimate["estimate"])
             sold = out["demand"] - out["missed"]
             grid.append(
                 {
@@ -930,9 +968,19 @@ class ModelEngine:
                 }
             )
         counts = pd.Series([r["status"] for r in rows], dtype=object).value_counts().to_dict()
+        note = None
+        nights = self._all_nights()
+        if rows and not (nights["night"] >= min(pd.Timestamp(r["week_start"]) for r in rows)).any():
+            note = (
+                "No booking in the data is for any planned week (latest night booked: "
+                f"{nights['night'].max().date()}), so every position reads 'behind': nothing is "
+                "on the books yet, which says nothing about demand. Upload bookings made up to "
+                "the as-of date for future travel to track pace."
+            )
         return {
             "source": self.source,
             "as_of": str(self.as_of.date()),
+            "note": note,
             "positions": rows,
             "counts": {k: int(counts.get(k, 0)) for k in ("behind", "on_track", "ahead")},
             "release_decisions_due": int(sum(r["release_decision_due"] for r in rows)),
@@ -1024,6 +1072,7 @@ class ModelEngine:
         "uploaded"). Needs a `bookings` table; `supplier_terms` and `inventory_snapshots` are
         used when present. Without supplier terms nothing is bought and the verdict is
         "cannot recommend"."""
+        start = time.perf_counter()  # includes loading the forecasting libraries
         from engine import upload
 
         folder = UPLOADS / dataset_id
@@ -1035,7 +1084,6 @@ class ModelEngine:
                 "verdict": "cannot recommend",
                 "reasons": ["no bookings table uploaded"],
             }
-        start = time.perf_counter()
         tables = {
             name: pd.read_parquet(folder / f"{name}.parquet")
             for name in ("bookings", "supplier_terms", "inventory_snapshots")
@@ -1045,6 +1093,7 @@ class ModelEngine:
             tables["bookings"], tables.get("supplier_terms"), tables.get("inventory_snapshots")
         )
         kinds = tables["bookings"][["product_key", "product_type"]].drop_duplicates()
+        built["bookings"] = tables["bookings"]
         built["nights"] = built["nights"].merge(
             kinds.rename(columns={"product_key": "series"}), on="series", how="left"
         )
@@ -1095,8 +1144,10 @@ def _solve(cands, profits, budget, limit, time_limit):
 def _max_quantity(engine, i, option, mult, cost, terms, start) -> int:
     """Largest quantity per night with positive expected profit: coarse grid, then bisection."""
 
-    def positive(qty: int) -> bool:
-        return engine._lot_profit(i, option, qty, mult, cost, terms)["profit"].mean() > 0
+    free_sale = engine._lot_profit(i, "free_sale", 0, mult, 0.0)["profit"].mean()
+
+    def positive(qty: int) -> bool:  # against free sale at the same price
+        return engine._lot_profit(i, option, qty, mult, cost, terms)["profit"].mean() > free_sale
 
     upper = max(3 * start, 10)
     grid = sorted({max(1, round(upper * k / 20)) for k in range(1, 21)})
@@ -1122,18 +1173,34 @@ def _on_books(nights: pd.DataFrame, when: pd.Timestamp) -> int:
 
 
 def _elasticity_with_interval(engine, product_key: str) -> dict | None:
-    """The validated estimator (ml/tasks/elasticity.py, `loglog_controls`) on the same data it
-    was validated on: requests per night (all of them, including refused ones) against price,
-    with month, weekday, holiday and trend controls, nights before the as-of date; 95% interval
-    from the OLS standard error. Synthetic world only: uploads are planned at one price per
-    product, so no estimate is made."""
+    """The validated estimator (ml/tasks/elasticity.py, `loglog_controls`): log quantity on log
+    price with month, weekday, holiday and trend controls, nights before the as-of date; 95%
+    interval from the OLS standard error. Needs at least MIN_PRICE_NIGHTS nights and price
+    variation, else None.
+
+    Synthetic world: requests per night (including refused ones), as validated. Uploads: units
+    sold per night against the average rate paid, sold-out nights dropped (sales there are
+    capped); no holiday calendar. That version is NOT validated: sales understate demand and
+    rates follow demand, so the estimate can be biased toward zero or even positive."""
     from ml.tasks import elasticity
 
-    if engine.source != "synthetic":
-        return None
-    frame = elasticity.panel(SEED)
-    frame = frame[(frame["product_key"] == product_key) & (frame["travel_date"] < ORIGIN)]
-    if len(frame) < 60:
+    if engine.source == "synthetic":
+        frame = elasticity.panel(SEED)
+        frame = frame[(frame["product_key"] == product_key) & (frame["travel_date"] < ORIGIN)]
+        method = (
+            "log-log regression of requests on price with month, weekday, holiday and trend "
+            "controls (the estimator chosen in ml/reports/elasticity_synthetic.md)"
+        )
+    else:
+        from engine import upload
+
+        frame = upload.night_prices(engine.ctx()["bookings"], engine.as_of)
+        frame = frame[frame["product_key"] == product_key]
+        method = (
+            "log-log regression of units sold on the average rate paid per night with month, "
+            "weekday and trend controls, sold-out nights dropped (uploaded data; not validated)"
+        )
+    if len(frame) < MIN_PRICE_NIGHTS or frame["log_p"].std() < 0.01:
         return None
     x = np.column_stack([frame["log_p"], elasticity.controls(frame)])
     y = frame["log_q"].to_numpy()
@@ -1144,8 +1211,7 @@ def _elasticity_with_interval(engine, product_key: str) -> dict | None:
     return {
         "estimate": round(float(beta[0]), 3),
         "ci95": [round(float(beta[0] - 1.96 * se), 3), round(float(beta[0] + 1.96 * se), 3)],
-        "method": "log-log regression of requests on price with month, weekday, holiday and "
-        "trend controls (the estimator chosen in ml/reports/elasticity_synthetic.md)",
+        "method": method,
         "nights": len(frame),
     }
 

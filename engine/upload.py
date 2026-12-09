@@ -49,6 +49,38 @@ def nights_from_bookings(bookings: pd.DataFrame) -> pd.DataFrame:
     )
 
 
+def night_prices(bookings: pd.DataFrame, as_of: pd.Timestamp) -> pd.DataFrame:
+    """Per product and night before `as_of`: units sold (not cancelled) and the average rate
+    paid per unit-night, with the elasticity estimator's columns (log_q, log_p, month, dow,
+    holiday = 0, trend). Nights at the product's highest observed sales are dropped as sold out."""
+    kept = bookings[bookings["status"] != "cancelled"]
+    nights = kept["nights"].fillna(1).astype(int).clip(lower=1).to_numpy()
+    units = kept["units"].fillna(1).astype(int).clip(lower=1).to_numpy()
+    rate = kept["sell_price"].astype(float).to_numpy() / (nights * units)
+    idx = np.repeat(np.arange(len(kept)), nights)
+    offset = np.concatenate([np.arange(n) for n in nights]) if len(kept) else np.array([], int)
+    frame = pd.DataFrame(
+        {
+            "product_key": kept["product_key"].to_numpy()[idx],
+            "travel_date": kept["travel_date"].to_numpy()[idx]
+            + pd.to_timedelta(offset, unit="D").to_numpy(),
+            "units": units[idx],
+            "rate": rate[idx],
+        }
+    )
+    frame = frame[(frame["travel_date"] < as_of) & (frame["rate"] > 0)]
+    frame["paid"] = frame["rate"] * frame["units"]
+    out = frame.groupby(["product_key", "travel_date"], as_index=False)[["units", "paid"]].sum()
+    out = out[out["units"] < out.groupby("product_key")["units"].transform("max")]
+    out["log_q"] = np.log(out["units"])
+    out["log_p"] = np.log(out["paid"] / out["units"])
+    out["month"] = out["travel_date"].dt.month
+    out["dow"] = out["travel_date"].dt.day_of_week
+    out["holiday"] = 0
+    out["trend"] = (out["travel_date"] - out["travel_date"].min()).dt.days / 365.25
+    return out.reset_index(drop=True)
+
+
 def _terms_for(terms: pd.DataFrame | None, product: str, week: pd.Timestamp) -> dict:
     if terms is None or terms.empty:
         return {}

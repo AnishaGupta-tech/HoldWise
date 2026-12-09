@@ -267,3 +267,37 @@ def test_uploaded_pricing_refuses_a_non_negative_elasticity(demo):
             )
         elif "grid" in result:
             assert result["elasticity"]["ci95"][1] < 0
+
+
+def test_evaluate_offers_picks_a_cheaper_copy_of_a_held_contract_once(engine, lot):
+    position = next(p for p in engine.portfolio()["positions"] if p["id"] == lot)
+    values = engine.term_value(lot)
+    base = {
+        "week_start": position["week_start"],
+        "instrument": position["instrument"],
+        "qty_per_night": values["qty_per_night"],
+        "product_key": position["product_key"],
+        "price_multiplier": values["price_multiplier"],
+    }
+    cheap = {**base, "unit_cost": position["unit_cost"] * 0.8}
+    dear = {**base, "unit_cost": position["unit_cost"] * 0.9}
+    result = engine.evaluate_offers([dear, cheap])
+    assert result["chosen"] == [1]  # same lot: only one, the cheaper
+    assert result["after"]["expected_profit"] > result["before"]["expected_profit"]
+    assert result["after"]["capital"] <= result["budget"] + 1e-6
+    assert "error" in engine.evaluate_offers([])
+    json.dumps(result)
+
+
+def test_release_advice_releases_when_nothing_is_booked(engine, monkeypatch):
+    ctx = engine.ctx()
+    held = [ctx["cands"].loc[j] for j in engine._held()]
+    row = next(r for r in held if r["option"] == "air_series")
+    normal = engine.release_advice(row["lot_id"])
+    assert normal["expected_profit_recommended"] >= normal["expected_profit_hold"]
+    monkeypatch.setattr(service, "_on_books", lambda nights, when: 0)
+    empty = engine.release_advice(row["lot_id"])
+    assert empty["action"] == "release" and empty["can_release"]
+    assert empty["release_units"] > 0 and empty["expected_profit_change"] > 0
+    assert "error" in engine.release_advice("nope")
+    json.dumps(empty)

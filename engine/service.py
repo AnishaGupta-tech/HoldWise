@@ -15,6 +15,7 @@ upload (engine/upload.py). Synthetic contract terms are assumptions
 (ml/reports/synthetic_assumptions.md).
 """
 
+import itertools
 import json
 import time
 from functools import cache
@@ -40,6 +41,7 @@ RELEASE_DUE_DAYS = 14
 ASSUMPTIONS = "ml/reports/synthetic_assumptions.md"
 RELEASE_CHOICES = (7, 14, 21, 30, 45, 60)
 MIN_PRICE_NIGHTS = 60
+MAX_OFFERS = 12
 PRICE_GRID = (0.85, 0.9, 0.95, 1.0, 1.05, 1.1, 1.15)
 
 
@@ -624,11 +626,39 @@ class ModelEngine:
         If the plan already holds a contract on this lot the offer replaces it (one contract per
         lot, as in the optimiser).
         """
+        return self._offer(
+            week_start,
+            instrument,
+            qty_per_night,
+            unit_cost,
+            product_key,
+            destination,
+            product_type,
+            release_days_before,
+            pay_share_upfront,
+            price_multiplier,
+        )[0]
+
+    def _offer(
+        self,
+        week_start,
+        instrument,
+        qty_per_night,
+        unit_cost,
+        product_key=None,
+        destination=None,
+        product_type=None,
+        release_days_before=None,
+        pay_share_upfront=None,
+        price_multiplier=1.0,
+    ) -> tuple[dict, dict | None]:
+        """`evaluate_offer`'s result, plus (unless it is an error) the offer's scenario profits,
+        lot index and capital for `evaluate_offers`."""
         ctx = self.ctx()
         table = ctx["lots"].table
 
-        def error(message: str, **extra) -> dict:
-            return {"source": self.source, "error": message, **extra}
+        def error(message: str, **extra) -> tuple[dict, None]:
+            return {"source": self.source, "error": message, **extra}, None
 
         if qty_per_night < 1 or unit_cost < 0 or price_multiplier <= 0:
             return error("qty_per_night must be >= 1, unit_cost >= 0, price_multiplier > 0")
@@ -713,7 +743,7 @@ class ModelEngine:
         cap_before = float(cands.loc[picks, "capital"].sum()) if picks else 0.0
         cap_after = cap_before - float(cands.loc[replaced, "capital"].sum()) + capital
         b, a = _summary(before), _summary(after)
-        return {
+        result = {
             "source": self.source,
             "position_id": lot["lot_id"],
             "product_key": lot["product_key"],
@@ -754,6 +784,168 @@ class ModelEngine:
             if self.source == "synthetic"
             else "uploaded supplier_terms; whole cost paid at signing (engine/upload.py)",
         }
+        return result, {"profit": profit, "lot": i, "capital": capital}
+
+    def evaluate_offers(self, offers: list[dict]) -> dict:
+        """Score several supplier offers (each a dict of `evaluate_offer` arguments) and choose
+        the subset that adds the most expected profit to the plan within the budget and the
+        CVaR95 limit. At most one contract per lot: an offer replaces the plan's contract on its
+        lot, and two offers on one lot exclude each other. Exhaustive search over subsets, so
+        at most MAX_OFFERS offers.
+
+        Returns `offers[]` (each `evaluate_offer` result with `index` and `chosen`), `chosen`
+        (indexes), and the plan `before` and `after` taking the chosen offers: capital,
+        expected_profit, profit_p50, prob_loss, cvar95_loss, with budget and risk_limit."""
+        start = time.perf_counter()
+        if not 1 <= len(offers) <= MAX_OFFERS:
+            return {"source": self.source, "error": f"send 1 to {MAX_OFFERS} offers"}
+        ctx = self.ctx()
+        scored = [self._offer(**o) for o in offers]
+        picks, cands, profits = self._held(), ctx["cands"], ctx["profits"]
+        n = profits.shape[1]
+        before = profits[picks].sum(axis=0) if picks else np.zeros(n)
+        cap_before = float(cands.loc[picks, "capital"].sum()) if picks else 0.0
+        held = {int(cands.loc[j, "lot"]): j for j in picks}
+        usable = [k for k, (_, x) in enumerate(scored) if x is not None]
+        best = ((), before, cap_before)
+        # ponytail: 2^n subsets, fine for MAX_OFFERS; use plan.optimise for larger batches
+        for size in range(1, len(usable) + 1):
+            for subset in itertools.combinations(usable, size):
+                lots = [scored[k][1]["lot"] for k in subset]
+                if len(set(lots)) < len(lots):
+                    continue
+                gone = [held[i] for i in lots if i in held]
+                total = before - (profits[gone].sum(axis=0) if gone else 0)
+                total = total + sum(scored[k][1]["profit"] for k in subset)
+                cap = (
+                    cap_before
+                    - float(cands.loc[gone, "capital"].sum())
+                    + sum(scored[k][1]["capital"] for k in subset)
+                )
+                if cap > ctx["budget"] + 1e-6 or plan.cvar_loss(total) > ctx["limit"] + 1e-6:
+                    continue
+                if total.mean() > best[1].mean() + 1e-6:
+                    best = (subset, total, cap)
+
+        def state(profit, capital) -> dict:
+            return {"capital": _money(capital), **_summary(profit)}
+
+        return {
+            "source": self.source,
+            "offers": [
+                {"index": k, "chosen": k in best[0], **result}
+                for k, (result, _) in enumerate(scored)
+            ],
+            "chosen": list(best[0]),
+            "before": state(before, cap_before),
+            "after": state(best[1], best[2]),
+            "budget": _money(ctx["budget"]),
+            "risk_limit": _money(ctx["limit"]),
+            "method": "every subset of the offers, at most one contract per lot, scored on the "
+            "same demand scenarios; the subset with the highest expected profit within the "
+            "budget and the CVaR95 limit",
+            "seconds": round(time.perf_counter() - start, 2),
+        }
+
+    # ----- 2c. release advice ------------------------------------------------------------------
+    def release_advice(self, position_id: str) -> dict:
+        """How many units of a held releasable contract to hand back by its release date, given
+        the bookings on the books now (the normal case; `stress` covers events).
+
+        The plan's demand scenarios are re-weighted by how likely each one makes today's
+        bookings: booked-to-date ~ Binomial(scenario weekly demand, share usually booked by
+        now). Each smaller quantity the plan considered for this lot, and returning every unit, is
+        scored on the weighted scenarios; the advice is the quantity with the highest weighted
+        expected profit. Scoring includes the contract's own release rule at the release date
+        (engine/plan.py lot_profit), so "hold" on a releasable contract means waiting keeps the
+        option to return units later and is worth more than returning them now.
+        `effective_scenarios` (1 / sum of squared weights) says how many scenarios still carry
+        the answer: a low number means the bookings sit at the edge of the forecast."""
+        from scipy.stats import binom
+
+        ctx = self.ctx()
+        i = self._lot_index(position_id)
+        held = [j for j in self._held() if i is not None and int(ctx["cands"].loc[j, "lot"]) == i]
+        if not held:
+            return {"source": self.source, "position_id": position_id, "error": "no contract held"}
+        cands, row = ctx["cands"], ctx["cands"].loc[held[0]]
+        lot = ctx["lots"].table.iloc[i]
+        week = pd.Timestamp(lot["week"])
+        terms = ctx["terms_by_lot"][lot["lot_id"]].get(row["option"]) or {}
+        days = terms.get("release_days_before")
+        release_by = None if days is None else week - pd.Timedelta(days=days)
+        share = self._booking_curve(lot["product_type"])((week - self.as_of).days)
+        booked = _on_books(self._week_nights(lot["product_key"], week), self.as_of)
+        weekly = ctx["scen"][:, i, :].sum(axis=1)
+        logw = binom.logpmf(booked, np.round(weekly).astype(int), min(max(share, 1e-6), 1.0))
+        base = {
+            "source": self.source,
+            "position_id": position_id,
+            "instrument": row["option"],
+            "week_start": str(week.date()),
+            "booked_to_date": float(booked),
+            "expected_to_date": {
+                q: round(float(np.quantile(weekly, k)) * share, 1)
+                for q, k in (("p10", 0.1), ("p50", 0.5), ("p90", 0.9))
+            },
+            "release_by": _date(release_by),
+            "days_to_release": None if release_by is None else int((release_by - self.as_of).days),
+            "current_units": int(row["qty"]) * 7,
+        }
+        if not np.isfinite(logw).any():
+            return {
+                **base,
+                "action": "hold",
+                "reason": "Bookings to date are outside every demand scenario; no advice.",
+            }
+        w = np.exp(logw - logw.max())
+        w /= w.sum()
+        qtys = sorted(
+            {int(q) for q in cands[(cands["lot"] == i) & (cands["option"] == row["option"])]["qty"]}
+            | {0, int(row["qty"])}  # 0 = return every unit, sell on free sale
+        )
+        scored = {}
+        for q in (q for q in qtys if q <= row["qty"]):
+            profit = self._lot_profit(i, row["option"], q, row["multiplier"], row["unit_cost"])
+            scored[q] = profit["profit"]
+        keep = max(scored, key=lambda q: float(w @ scored[q]))
+        hold, best = scored[int(row["qty"])], scored[keep]
+        can_release = release_by is not None and release_by > self.as_of
+        if keep < row["qty"] and can_release:
+            action = "release"
+            reason = (
+                f"{booked:.0f} units booked against {base['expected_to_date']['p50']:.0f} usually "
+                f"booked by now. Returning {(int(row['qty']) - keep) * 7} units by "
+                f"{release_by.date()} raises expected profit from {w @ hold:,.0f} to "
+                f"{w @ best:,.0f}."
+            )
+        else:
+            action, keep, best = "hold", int(row["qty"]), hold
+            reason = (
+                "The contract cannot be released (no release date, or it has passed)."
+                if not can_release
+                else "Keeping every unit has the highest expected profit given bookings so far; "
+                f"units can still be returned up to {release_by.date()}, so check again closer "
+                "to that date."
+            )
+        out = {
+            **base,
+            "can_release": bool(can_release),
+            "recommended_units": keep * 7,
+            "release_units": (int(row["qty"]) - keep) * 7,
+            "expected_profit_hold": _money(w @ hold),
+            "expected_profit_recommended": _money(w @ best),
+            "expected_profit_change": _money(w @ best - w @ hold),
+            "prob_loss_hold": round(float(w @ (hold < 0)), 4),
+            "prob_loss_recommended": round(float(w @ (best < 0)), 4),
+            "effective_scenarios": round(float(1 / (w**2).sum()), 1),
+            "action": action,
+            "reason": reason,
+            "method": "plan scenarios re-weighted by the binomial likelihood of bookings to "
+            "date; quantities the plan considered for this lot, scored on the weighted scenarios",
+        }
+        note = self.monitor()["note"]
+        return {**out, "note": note} if note else out
 
     # ----- 3. negotiation brief ----------------------------------------------------------------
     def negotiation(self, position_id: str) -> dict:

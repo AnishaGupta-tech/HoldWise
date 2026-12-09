@@ -569,14 +569,36 @@ class ModelEngine:
                         **_summary(profit),
                     }
                 )
-        rows.append(
-            {
-                "instrument": "direct_contract",
-                "modelled": False,
-                "note": "not modelled: no direct-contract terms exist in the data or the "
-                "synthetic world",
-            }
-        )
+        direct = self._direct_terms(i)
+        if direct is None:
+            rows.append(
+                {
+                    "instrument": "direct_contract",
+                    "modelled": False,
+                    "note": "not modelled: direct contracts are modelled for hotels only, and "
+                    "on uploads only when supplier_terms include one",
+                }
+            )
+        else:
+            profit = self._lot_profit(i, "direct_contract", qty, mult, direct["unit_cost"], direct)[
+                "profit"
+            ]
+            rows.append(
+                {
+                    "instrument": "direct_contract",
+                    "modelled": True,
+                    "unit_cost": _money(direct["unit_cost"]),
+                    "release_days_before": None,
+                    "release_by": None,
+                    "cancellation_terms": "no release; at least "
+                    f"{direct['min_take_share']:.0%} of the committed units are paid even if "
+                    "unsold",
+                    "pay_share_upfront": direct["pay_share_upfront"],
+                    "min_take_share": direct["min_take_share"],
+                    "current_terms": False,
+                    **_summary(profit),
+                }
+            )
         chosen_row = next(r for r in rows if r.get("current_terms"))
         for r in rows:
             if r.get("modelled"):
@@ -592,6 +614,94 @@ class ModelEngine:
             "assumptions": ASSUMPTIONS
             if self.source == "synthetic"
             else "uploaded supplier_terms; whole cost paid at signing (engine/upload.py)",
+        }
+
+    def _direct_terms(self, i: int) -> dict | None:
+        """Direct-contract terms for lot i: hotels only. Synthetic world: ASSUMED
+        (synth.DIRECT_CONTRACT, cost share x the lot's mean list price). Uploads: the uploaded
+        supplier_terms row of type direct_contract, with the ASSUMED minimum take."""
+        ctx = self.ctx()
+        lot = ctx["lots"].table.iloc[i]
+        if lot["product_type"] != "hotel":
+            return None
+        if self.source == "synthetic":
+            cost = synth.DIRECT_CONTRACT["cost_share"] * float(np.mean(ctx["lots"].price[i]))
+            return {**synth.DIRECT_CONTRACT, "unit_cost": cost}
+        uploaded = ctx["terms_by_lot"].get(lot["lot_id"], {}).get("direct_contract")
+        return None if uploaded is None else {**synth.DIRECT_CONTRACT, **uploaded}
+
+    def direct_contract_candidates(self) -> dict:
+        """Lots where a direct contract (volume commitment with a minimum take, no release;
+        terms ASSUMED in ml/reports/synthetic_assumptions.md) beats the lot's current terms:
+        the plan's contract if held, else free sale. For each hotel lot the direct contract is
+        scored at the quantities the plan considers (0.25-1.25 x median nightly demand, and the
+        held quantity) on the plan's scenarios; the best quantity is compared with the current
+        terms. Sorted by the gain in expected profit; `break_even_unit_cost` is the direct unit
+        cost at which the gain is zero (profit is linear in the unit cost)."""
+        start = time.perf_counter()
+        ctx = self.ctx()
+        cands, profits = ctx["cands"], ctx["profits"]
+        held = {int(cands.loc[j, "lot"]): j for j in self._held()}
+        rows = []
+        for i, lot in enumerate(ctx["lots"].table.itertuples()):
+            direct = self._direct_terms(i)
+            if direct is None:
+                continue
+            need = max(1.0, float(np.nanmean(ctx["lots"].p50[i])))
+            qtys = {max(1, round(level * need)) for level in plan.QTY_LEVELS}
+            if i in held:
+                j = held[i]
+                current, mult = profits[j], float(cands.loc[j, "multiplier"])
+                qtys.add(int(cands.loc[j, "qty"]))
+                instrument = cands.loc[j, "option"]
+            else:
+                current, mult, instrument = np.zeros(profits.shape[1]), 1.0, "free_sale"
+            outs = {
+                q: self._lot_profit(i, "direct_contract", q, mult, direct["unit_cost"], direct)
+                for q in sorted(qtys)
+            }
+            scored = {q: out["profit"] for q, out in outs.items()}
+            qty = max(scored, key=lambda q: scored[q].mean())
+            gain = scored[qty].mean() - current.mean()
+            paid = float(outs[qty]["held"].mean())  # units paid: profit falls by this per INR
+            if gain <= 0:
+                continue
+            rows.append(
+                {
+                    "position_id": lot.lot_id,
+                    "product_key": lot.product_key,
+                    "destination": lot.destination,
+                    "week_start": str(lot.week.date()),
+                    "current_instrument": instrument,
+                    "current_expected_profit": _money(current.mean()),
+                    "current_cvar95_loss": _money(plan.cvar_loss(current)),
+                    "direct_qty_per_night": int(qty),
+                    "direct_unit_cost": _money(direct["unit_cost"]),
+                    "min_take_units": int(np.ceil(direct["min_take_share"] * qty)) * 7,
+                    "direct_capital": _money(
+                        direct["unit_cost"] * qty * 7 * direct["pay_share_upfront"]
+                    ),
+                    **{f"direct_{k}": v for k, v in _summary(scored[qty]).items()},
+                    "gain": _money(gain),
+                    "break_even_unit_cost": _money(direct["unit_cost"] + gain / paid),
+                }
+            )
+        rows.sort(key=lambda r: -r["gain"])
+        return {
+            "source": self.source,
+            "synthetic": self.source == "synthetic",
+            "candidates": rows,
+            "lots_checked": int(
+                sum(self._direct_terms(i) is not None for i in range(len(ctx["lots"].table)))
+            ),
+            "terms": {k: v for k, v in synth.DIRECT_CONTRACT.items() if k != "release_days_before"},
+            "note": "Each row compares one lot on its own; the budget and the CVaR95 limit are not "
+            "checked here (evaluate_offers checks them). Gains follow from the ASSUMED terms: "
+            "break_even_unit_cost is the direct unit cost at which the gain is zero.",
+            "assumptions": ASSUMPTIONS
+            if self.source == "synthetic"
+            else "uploaded direct_contract supplier_terms; minimum take ASSUMED",
+            "seconds": round(time.perf_counter() - start, 2),
         }
 
     # ----- 2b. evaluate a supplier offer -------------------------------------------------------

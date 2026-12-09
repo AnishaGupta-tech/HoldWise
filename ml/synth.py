@@ -95,6 +95,17 @@ ASSUMED = {
 
 
 # Harsher world for stress tests (item: risk limit must be able to bind). Overrides ASSUMED.
+# Direct contract (engine only: not used to generate any synthetic data). A volume commitment
+# with the hotel at a lower cost; units below the minimum take are paid even if unsold; no
+# release. ASSUMED, no public source.
+DIRECT_CONTRACT = {
+    "cost_share": 0.74,
+    "min_take_share": 0.8,
+    "release_days_before": None,
+    "refund_after_release": 0.0,
+    "pay_share_upfront": 0.1,
+}
+
 STRESS = {
     "disruptions_per_destination_year": 3.0,
     "disruption_multiplier_range": [0.2, 0.6],
@@ -563,6 +574,19 @@ def assumptions_markdown(fit: dict, seed: int, tables: dict) -> str:
             "| Parameter | Value |",
             "|---|---|",
             *[f"| {k} | `{json.dumps(v)}` |" for k, v in ASSUMED.items()],
+            "",
+            "## Assumed for the engine only (not used to generate data)",
+            "",
+            "| Parameter | Value |",
+            "|---|---|",
+            f"| direct_contract | `{json.dumps(DIRECT_CONTRACT)}` |",
+            "",
+            (
+                "A direct contract is a volume commitment with the hotel: `cost_share` x list price "
+                "per unit, units below `min_take_share` of the commitment are paid even if unsold, "
+                "no release, `pay_share_upfront` paid at signing. Used by `term_value` and "
+                "`direct_contract_candidates` in `engine/service.py`."
+            ),
             "",
             f"## Generated (seed {seed})",
             "",

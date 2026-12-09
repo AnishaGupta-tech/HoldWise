@@ -301,3 +301,46 @@ def test_release_advice_releases_when_nothing_is_booked(engine, monkeypatch):
     assert empty["release_units"] > 0 and empty["expected_profit_change"] > 0
     assert "error" in engine.release_advice("nope")
     json.dumps(empty)
+
+
+def test_direct_contract_pays_the_minimum_take_when_nothing_sells():
+    import numpy as np
+
+    from engine import plan
+    from ml import synth
+
+    zero = np.zeros((3, 7))
+    price = np.full(7, 100.0)
+    out = plan.lot_profit(
+        zero,
+        price,
+        10,
+        -1.0,
+        "direct_contract",
+        10,
+        1.0,
+        50.0,
+        None,
+        np.random.default_rng(0),
+    )
+    paid = np.ceil(synth.DIRECT_CONTRACT["min_take_share"] * 10) * 7
+    assert np.allclose(out["profit"], -50.0 * paid) and np.allclose(out["held"], paid)
+
+
+def test_direct_contracts_are_scored_and_listed(engine):
+    positions = engine.portfolio()["positions"]
+    hotel = next(p for p in positions if p["product"] == "hotel")
+    air = next(p for p in positions if p["product"] == "air")
+    direct = next(
+        o for o in engine.term_value(hotel["id"])["options"] if o["instrument"] == "direct_contract"
+    )
+    assert direct["modelled"] and direct["min_take_share"] > 0
+    assert not next(
+        o for o in engine.term_value(air["id"])["options"] if o["instrument"] == "direct_contract"
+    )["modelled"]
+    result = engine.direct_contract_candidates()
+    gains = [c["gain"] for c in result["candidates"]]
+    assert gains == sorted(gains, reverse=True) and all(g > 0 for g in gains)
+    for c in result["candidates"]:
+        assert c["break_even_unit_cost"] > c["direct_unit_cost"]
+    json.dumps(result)

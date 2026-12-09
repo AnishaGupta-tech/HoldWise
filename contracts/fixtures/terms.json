@@ -108,7 +108,7 @@
     {
       "instrument": "direct_contract",
       "modelled": false,
-      "note": "not modelled: no direct-contract terms exist in the data or the synthetic world",
+      "note": "not modelled: direct contracts are modelled for hotels only, and on uploads only when supplier_terms include one",
       "unit_cost": null,
       "release_days_before": null,
       "release_by": null,

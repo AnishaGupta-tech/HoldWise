@@ -315,7 +315,9 @@ def lot_profit(
     Free sale: up to `capacity` units per night at a cost of a fixed share of price. A lot adds
     `qty` guaranteed units per night at `unit_cost`. Releasable contracts return units at the
     release date when bookings so far, grossed up by the usual share booked by then, point to
-    less need; unsold units kept past the release date get `refund_after_release`.
+    less need; unsold units kept past the release date get `refund_after_release`. A
+    "direct_contract" pays `unit_cost` on the units sold from it, and at least on
+    `min_take_share` of `qty` (synth.DIRECT_CONTRACT, ASSUMED), with no release.
     `terms` (this contract's terms) and `fs_share` come from the world being planned
     (synth.params); without them the base assumptions are used.
     """
@@ -332,6 +334,20 @@ def lot_profit(
             "held": zeros,
             "unsold": zeros,
             "missed": (d - sold_fs).sum(axis=1),
+            "demand": d.sum(axis=1),
+        }
+    if option == "direct_contract":  # committed volume, minimum take paid even if unsold
+        terms = {**synth.DIRECT_CONTRACT, **(terms or {})}
+        sold_lot = np.minimum(d, qty)
+        sold_fs = np.minimum(d - sold_lot, capacity)
+        paid = np.maximum(sold_lot, np.ceil(terms["min_take_share"] * qty))
+        revenue = price * multiplier * (sold_lot + sold_fs)
+        cost = unit_cost * paid + fs_cost * sold_fs
+        return {
+            "profit": (revenue - cost).sum(axis=1) - baseline,
+            "held": paid.sum(axis=1),
+            "unsold": (paid - sold_lot).sum(axis=1),
+            "missed": (d - sold_lot - sold_fs).sum(axis=1),
             "demand": d.sum(axis=1),
         }
     terms = terms or synth.ASSUMED["terms"][option]

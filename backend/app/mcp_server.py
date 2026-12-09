@@ -93,6 +93,36 @@ def create_server(http: httpx.Client | None = None) -> MCPServer:
         return call("GET", f"/api/positions/{lot(position_id)}/negotiation")
 
     @server.tool()
+    def evaluate_offer(
+        week_start: str,
+        instrument: Literal["releasable_allotment", "guaranteed_block", "air_series"],
+        qty_per_night: int,
+        unit_cost: float,
+        destination: str | None = None,
+        product_type: Literal["hotel", "air"] | None = None,
+        product_key: str | None = None,
+        release_days_before: int | None = None,
+        pay_share_upfront: float | None = None,
+    ) -> dict:
+        """Should we take a supplier's offer? Scores it against free sale and the current plan:
+        value in INR, walk-away unit cost, take/decline, and the plan's capital and tail loss
+        before and after. Name the product by `product_key` or by `destination` plus
+        `product_type`. If the answer has an `error`, it lists the valid choices. Commits
+        nothing."""
+        body = {
+            "week_start": week_start,
+            "instrument": instrument,
+            "qty_per_night": qty_per_night,
+            "unit_cost": unit_cost,
+            "destination": destination,
+            "product_type": product_type,
+            "product_key": product_key,
+            "release_days_before": release_days_before,
+            "pay_share_upfront": pay_share_upfront,
+        }
+        return call("POST", "/api/offers/evaluate", json=body)
+
+    @server.tool()
     def get_price_grid(position_id: str) -> dict:
         """Expected units and profit at each selling price. Elasticity is validated on
         synthetic data only: pass on the `caution` field."""

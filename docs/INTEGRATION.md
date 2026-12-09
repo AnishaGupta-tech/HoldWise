@@ -36,7 +36,7 @@ make mock    # mock service on :8100, invented bookings
 
 ## Assistants (Model Context Protocol)
 
-Ten tools: portfolio, position, opportunities, allocation plan, decision ledger, position monitor, disruption stress test, contract terms, negotiation brief, price grid. None records a decision or changes data. The token's role applies; the last five need `ENGINE=model`.
+Eleven tools: portfolio, position, opportunities, allocation plan, decision ledger, position monitor, disruption stress test, contract terms, supplier-offer evaluation, negotiation brief, price grid. None records a decision or changes data. The token's role applies; the last six need `ENGINE=model`.
 
 ```bash
 make user NAME=assistant ROLE=viewer

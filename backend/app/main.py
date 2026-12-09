@@ -24,6 +24,8 @@ from app.models import (
     LoginRequest,
     Monitor,
     NegotiationBrief,
+    OfferEvaluation,
+    OfferRequest,
     OpportunityMap,
     Portfolio,
     PositionDetail,
@@ -233,6 +235,11 @@ def create_app(
     )
     def negotiation(position_id: str) -> NegotiationBrief:
         return found(engine.negotiation(position_id))
+
+    @app.post("/api/offers/evaluate", operation_id="evaluateOffer", dependencies=read)
+    def evaluate_offer(request: OfferRequest) -> OfferEvaluation:
+        """Score a supplier's offer against free sale and the current plan. Changes nothing."""
+        return engine.evaluate_offer(request)
 
     @app.get("/api/positions/{position_id}/pricing", operation_id="getPricing", dependencies=read)
     def pricing(position_id: str) -> Pricing:

@@ -50,6 +50,10 @@ class FixtureEngine:
     def negotiation(self, position_id):
         return self._lot("negotiation", models.NegotiationBrief, position_id)
 
+    def evaluate_offer(self, request):
+        self.calls.append(("offer", request))
+        return models.OfferEvaluation.model_validate(fixture("offer"))
+
     def pricing(self, position_id):
         return self._lot("pricing", models.Pricing, position_id)
 
@@ -106,6 +110,8 @@ def app(tmp_path, engine):
         ("terms", models.TermValue),
         ("negotiation", models.NegotiationBrief),
         ("pricing", models.Pricing),
+        ("offer", models.OfferEvaluation),
+        ("offer_unclear", models.OfferEvaluation),
         ("monitor", models.Monitor),
         ("ingest", models.Ingest),
         ("ingest_rejected", models.Ingest),
@@ -191,6 +197,7 @@ def test_sample_engine_says_the_desks_need_the_model_engine(tmp_path):
     response = viewer.get("/api/monitor")
     assert response.status_code == 503 and "ENGINE=model" in response.json()["detail"]
     assert viewer.post("/api/stress", json=STRESS).status_code == 503
+    assert viewer.post("/api/offers/evaluate", json=OFFER).status_code == 503
 
 
 def test_report_notes_are_served_by_name_only(app):
@@ -199,3 +206,36 @@ def test_report_notes_are_served_by_name_only(app):
     assert note.status_code == 200 and note.text
     assert viewer.get("/api/reports/..%2Fpyproject.toml").status_code == 404
     assert viewer.get("/api/reports/missing.md").status_code == 404
+
+
+OFFER = {
+    "week_start": "2026-06-22",
+    "instrument": "releasable_allotment",
+    "qty_per_night": 12,
+    "unit_cost": 5200,
+    "destination": "Dubai",
+    "product_type": "hotel",
+}
+
+
+def test_offer_is_scored_and_checked(app, engine):
+    viewer = sign_in(app, "viewer")
+    body = viewer.post("/api/offers/evaluate", json=OFFER).json()
+    assert (
+        body["verdict"] in ("take", "decline") and body["plan_impact"]["within_budget"] is not None
+    )
+    _, request = engine.calls[-1]
+    assert request.qty_per_night == 12 and request.destination == "Dubai"
+    for bad in (
+        {"qty_per_night": 0},
+        {"unit_cost": -1},
+        {"instrument": "free_sale_x"},
+        {"pay_share_upfront": 1.5},
+    ):
+        assert viewer.post("/api/offers/evaluate", json={**OFFER, **bad}).status_code == 422
+
+
+def test_unclear_offer_lists_the_choices():
+    unclear = fixture("offer_unclear")
+    assert unclear["error"] and unclear["verdict"] is None
+    assert unclear["product_keys"] or unclear["weeks"] or unclear["instruments"]

@@ -288,6 +288,81 @@ class NegotiationBrief(BaseModel):
     assumptions: str | None = None
 
 
+# ----- supplier offer ------------------------------------------------------------------------
+class OfferRequest(BaseModel):
+    """A supplier's offer: X units a night at cost C on terms T for the week of W."""
+
+    week_start: date = Field(description="Any date in the week the offer covers")
+    instrument: Instrument
+    qty_per_night: int = Field(ge=1, le=100_000)
+    unit_cost: float = Field(ge=0, le=1e9)
+    product_key: str | None = Field(default=None, max_length=120)
+    destination: str | None = Field(default=None, max_length=80)
+    product_type: Product | None = None
+    release_days_before: int | None = Field(default=None, ge=0, le=730)
+    pay_share_upfront: float | None = Field(default=None, ge=0, le=1)
+    price_multiplier: float = Field(default=1.0, gt=0, le=5)
+
+
+class OfferVerdict(StrEnum):
+    take = "take"
+    decline = "decline"
+
+
+class PlanImpact(BaseModel):
+    replaces: Instrument | None = Field(
+        default=None, description="The contract on this lot that the offer would replace"
+    )
+    capital_before: float
+    capital_after: float
+    budget: float
+    within_budget: bool
+    expected_profit_before: float
+    expected_profit_after: float
+    cvar95_loss_before: float
+    cvar95_loss_after: float
+    cvar95_change: float
+    risk_limit: float
+    within_risk_limit: bool
+
+
+class OfferEvaluation(BaseModel):
+    source: DataSource
+    error: str | None = Field(default=None, description="Why the offer could not be scored")
+    product_keys: list[str] = Field(default=[], description="Choices when the product is unclear")
+    weeks: list[date] = Field(default=[], description="Weeks that can be planned")
+    instruments: list[Instrument] = Field(default=[], description="Contracts modelled here")
+    position_id: str | None = None
+    product_key: str | None = None
+    destination: str | None = None
+    product: Product | None = None
+    week_start: date | None = None
+    instrument: Instrument | None = None
+    qty_per_night: int | None = None
+    units: int | None = None
+    unit_cost: float | None = None
+    price_multiplier: float | None = None
+    release_days_before: int | None = None
+    release_by: date | None = None
+    refund_after_release: float | None = None
+    pay_share_upfront: float | None = None
+    capital: float | None = None
+    expected_profit: float | None = None
+    profit_p50: float | None = None
+    prob_loss: float | None = None
+    cvar95_loss: float | None = None
+    value_vs_free_sale: float | None = Field(
+        default=None, description="Expected profit of the offer minus free sale, INR"
+    )
+    walk_away_unit_cost: float | None = Field(
+        default=None, description="Unit cost at which the offer is worth exactly free sale"
+    )
+    verdict: OfferVerdict | None = None
+    plan_impact: PlanImpact | None = None
+    scenarios: int | None = None
+    assumptions: str | None = None
+
+
 # ----- pricing -------------------------------------------------------------------------------
 class Elasticity(BaseModel):
     estimate: float

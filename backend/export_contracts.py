@@ -13,7 +13,7 @@ from pathlib import Path
 import yaml
 from app.engine import ModelEngine, SampleEngine
 from app.main import create_app
-from app.models import Product, StressRequest
+from app.models import OfferRequest, Product, StressRequest
 
 OUT = Path(__file__).resolve().parents[1] / "contracts"
 FIXTURES = OUT / "fixtures"
@@ -49,6 +49,24 @@ def live() -> None:
         ),
     )
     write("terms", engine.term_value(lot.id))
+    key = engine.impl.ctx()["lots"].table.set_index("lot_id").loc[lot.id, "product_key"]
+    offer = {
+        "week_start": lot.travel_start,
+        "instrument": lot.instrument,
+        "qty_per_night": max(1, lot.units // 7),
+        "unit_cost": lot.unit_cost,
+    }
+    write("offer", engine.evaluate_offer(OfferRequest(**offer, product_key=key)))
+    write(
+        "offer_unclear",
+        engine.evaluate_offer(
+            OfferRequest(
+                **offer,
+                destination=lot.destination,
+                product_type="air" if lot.product == Product.air else "hotel",
+            ).model_copy(update={"week_start": lot.travel_start.replace(year=2001)})
+        ),
+    )
     write("negotiation", engine.negotiation(lot.id))
     write("pricing", engine.pricing(lot.id))
     write("monitor", engine.monitor())

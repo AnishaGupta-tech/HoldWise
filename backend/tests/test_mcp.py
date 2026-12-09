@@ -37,6 +37,7 @@ def test_only_read_and_plan_tools_are_exposed(tmp_path):
         "get_contract_terms",
         "get_negotiation_brief",
         "get_price_grid",
+        "evaluate_offer",
     }
 
 

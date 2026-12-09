@@ -12,6 +12,8 @@ from app.models import (
     Ingest,
     Monitor,
     NegotiationBrief,
+    OfferEvaluation,
+    OfferRequest,
     OpportunityMap,
     Portfolio,
     PositionDetail,
@@ -37,6 +39,7 @@ class Engine(Protocol):
     def stress(self, request: StressRequest) -> StressResult: ...
     def term_value(self, position_id: str) -> TermValue | None: ...
     def negotiation(self, position_id: str) -> NegotiationBrief | None: ...
+    def evaluate_offer(self, request: OfferRequest) -> OfferEvaluation: ...
     def pricing(self, position_id: str) -> Pricing | None: ...
     def monitor(self) -> Monitor: ...
     def ingest(self, path: str, kind: str, dataset_id: str | None) -> Ingest: ...
@@ -112,6 +115,21 @@ class ModelEngine:
         raw = _known(self.impl.negotiation(position_id))
         return None if raw is None else NegotiationBrief.model_validate(raw)
 
+    def evaluate_offer(self, request: OfferRequest) -> OfferEvaluation:
+        raw = self.impl.evaluate_offer(
+            week_start=request.week_start.isoformat(),
+            instrument=request.instrument.value,
+            qty_per_night=request.qty_per_night,
+            unit_cost=request.unit_cost,
+            product_key=request.product_key,
+            destination=request.destination,
+            product_type=request.product_type.value if request.product_type else None,
+            release_days_before=request.release_days_before,
+            pay_share_upfront=request.pay_share_upfront,
+            price_multiplier=request.price_multiplier,
+        )
+        return OfferEvaluation.model_validate(raw)
+
     def pricing(self, position_id: str) -> Pricing | None:
         raw = _known(self.impl.pricing(position_id))
         return None if raw is None else Pricing.model_validate(raw)
@@ -146,7 +164,7 @@ class SampleEngine:
     def _none(self, *_args, **_kwargs):
         raise Unavailable("This needs the model engine. Start the API with ENGINE=model")
 
-    stress = term_value = negotiation = pricing = monitor = _none
+    stress = term_value = negotiation = pricing = monitor = evaluate_offer = _none
     ingest = datasets = rebuild = upload_kinds = _none
 
     def portfolio(self) -> Portfolio:

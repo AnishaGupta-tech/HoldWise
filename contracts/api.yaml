@@ -282,6 +282,30 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/offers/evaluate:
+    post:
+      summary: Evaluate Offer
+      description: Score a supplier's offer against free sale and the current plan. Changes nothing.
+      operationId: evaluateOffer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OfferRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OfferEvaluation'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/positions/{position_id}/pricing:
     get:
       summary: Pricing
@@ -1145,6 +1169,236 @@ components:
       - source
       - position_id
       title: NegotiationBrief
+    OfferEvaluation:
+      properties:
+        source:
+          $ref: '#/components/schemas/DataSource'
+        error:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Error
+          description: Why the offer could not be scored
+        product_keys:
+          items:
+            type: string
+          type: array
+          title: Product Keys
+          description: Choices when the product is unclear
+          default: []
+        weeks:
+          items:
+            type: string
+            format: date
+          type: array
+          title: Weeks
+          description: Weeks that can be planned
+          default: []
+        instruments:
+          items:
+            $ref: '#/components/schemas/Instrument'
+          type: array
+          title: Instruments
+          description: Contracts modelled here
+          default: []
+        position_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Position Id
+        product_key:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Product Key
+        destination:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Destination
+        product:
+          anyOf:
+          - $ref: '#/components/schemas/Product'
+          - type: 'null'
+        week_start:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Week Start
+        instrument:
+          anyOf:
+          - $ref: '#/components/schemas/Instrument'
+          - type: 'null'
+        qty_per_night:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Qty Per Night
+        units:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Units
+        unit_cost:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Unit Cost
+        price_multiplier:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Price Multiplier
+        release_days_before:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Release Days Before
+        release_by:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Release By
+        refund_after_release:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Refund After Release
+        pay_share_upfront:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Pay Share Upfront
+        capital:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Capital
+        expected_profit:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Expected Profit
+        profit_p50:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Profit P50
+        prob_loss:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Prob Loss
+        cvar95_loss:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Cvar95 Loss
+        value_vs_free_sale:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Value Vs Free Sale
+          description: Expected profit of the offer minus free sale, INR
+        walk_away_unit_cost:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Walk Away Unit Cost
+          description: Unit cost at which the offer is worth exactly free sale
+        verdict:
+          anyOf:
+          - $ref: '#/components/schemas/OfferVerdict'
+          - type: 'null'
+        plan_impact:
+          anyOf:
+          - $ref: '#/components/schemas/PlanImpact'
+          - type: 'null'
+        scenarios:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Scenarios
+        assumptions:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Assumptions
+      type: object
+      required:
+      - source
+      title: OfferEvaluation
+    OfferRequest:
+      properties:
+        week_start:
+          type: string
+          format: date
+          title: Week Start
+          description: Any date in the week the offer covers
+        instrument:
+          $ref: '#/components/schemas/Instrument'
+        qty_per_night:
+          type: integer
+          maximum: 100000.0
+          minimum: 1.0
+          title: Qty Per Night
+        unit_cost:
+          type: number
+          maximum: 1000000000.0
+          minimum: 0.0
+          title: Unit Cost
+        product_key:
+          anyOf:
+          - type: string
+            maxLength: 120
+          - type: 'null'
+          title: Product Key
+        destination:
+          anyOf:
+          - type: string
+            maxLength: 80
+          - type: 'null'
+          title: Destination
+        product_type:
+          anyOf:
+          - $ref: '#/components/schemas/Product'
+          - type: 'null'
+        release_days_before:
+          anyOf:
+          - type: integer
+            maximum: 730.0
+            minimum: 0.0
+          - type: 'null'
+          title: Release Days Before
+        pay_share_upfront:
+          anyOf:
+          - type: number
+            maximum: 1.0
+            minimum: 0.0
+          - type: 'null'
+          title: Pay Share Upfront
+        price_multiplier:
+          type: number
+          maximum: 5.0
+          exclusiveMinimum: 0.0
+          title: Price Multiplier
+          default: 1.0
+      type: object
+      required:
+      - week_start
+      - instrument
+      - qty_per_night
+      - unit_cost
+      title: OfferRequest
+      description: 'A supplier''s offer: X units a night at cost C on terms T for the week of W.'
+    OfferVerdict:
+      type: string
+      enum:
+      - take
+      - decline
+      title: OfferVerdict
     OpportunityCell:
       properties:
         destination:
@@ -1241,6 +1495,60 @@ components:
       - on_track
       - ahead
       title: PaceStatus
+    PlanImpact:
+      properties:
+        replaces:
+          anyOf:
+          - $ref: '#/components/schemas/Instrument'
+          - type: 'null'
+          description: The contract on this lot that the offer would replace
+        capital_before:
+          type: number
+          title: Capital Before
+        capital_after:
+          type: number
+          title: Capital After
+        budget:
+          type: number
+          title: Budget
+        within_budget:
+          type: boolean
+          title: Within Budget
+        expected_profit_before:
+          type: number
+          title: Expected Profit Before
+        expected_profit_after:
+          type: number
+          title: Expected Profit After
+        cvar95_loss_before:
+          type: number
+          title: Cvar95 Loss Before
+        cvar95_loss_after:
+          type: number
+          title: Cvar95 Loss After
+        cvar95_change:
+          type: number
+          title: Cvar95 Change
+        risk_limit:
+          type: number
+          title: Risk Limit
+        within_risk_limit:
+          type: boolean
+          title: Within Risk Limit
+      type: object
+      required:
+      - capital_before
+      - capital_after
+      - budget
+      - within_budget
+      - expected_profit_before
+      - expected_profit_after
+      - cvar95_loss_before
+      - cvar95_loss_after
+      - cvar95_change
+      - risk_limit
+      - within_risk_limit
+      title: PlanImpact
     PolicyWeek:
       properties:
         cumulative_profit:

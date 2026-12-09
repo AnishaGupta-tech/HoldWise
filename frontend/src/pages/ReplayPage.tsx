@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { type Replay, useApi } from "../api";
 import { BarList, TableView, Tooltip, usePointer } from "../components/charts";
-import { Figures, Load, Notice, Page, Section, Segments } from "../components/ui";
+import { Figures, Load, Notice, Page, Section, Segments, SourceTag } from "../components/ui";
 import { day, niceTicks, rupees, rupeesShort } from "../format";
 
 const W = 760, H = 320, L = 60, R = 20, T = 14, B = 28;
@@ -117,7 +117,7 @@ export function ReplayPage() {
   const { data, error, reload } = useApi<Replay>("/replay");
   const [measure, setMeasure] = useState<Measure>("cumulative_profit");
   return (
-    <Page title="Season replay" eyebrow="Evidence"
+    <Page title="Season replay" eyebrow={<>Evidence <SourceTag source={data?.synthetic === false ? "uploaded" : "synthetic"} /></>}
       lead="Five buying policies run through the same simulated season. Profit is counted over what free sale would have earned.">
       <Load data={data} error={error} retry={reload}>
         {(replay) => {

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { type OpportunityMap, useApi } from "../api";
 import { BarList, type Tip, Tooltip, usePointer } from "../components/charts";
-import { Figures, Load, Page, Section, Segments } from "../components/ui";
+import { Figures, Load, Page, Section, Segments, SourceTag } from "../components/ui";
 
 type Cell = OpportunityMap["cells"][number];
 
@@ -50,7 +50,7 @@ export function RadarPage() {
   const [product, setProduct] = useState<"hotel" | "air">("hotel");
   const { data, error, reload } = useApi<OpportunityMap>(`/opportunities?product=${product}`);
   return (
-    <Page title="Opportunity radar" eyebrow="Decide" lead="Where demand is expected to outrun bookable supply, week by week."
+    <Page title="Opportunity radar" eyebrow={<>Decide {data && <SourceTag source={data.source} />}</>} lead="Where demand is expected to outrun bookable supply, week by week."
       actions={<Segments label="Product" value={product} onChange={setProduct} options={[["hotel", "Hotels"], ["air", "Air"]]} />}>
       <Load data={data?.product === product ? data : undefined} error={error} retry={reload}>
         {(map) => {

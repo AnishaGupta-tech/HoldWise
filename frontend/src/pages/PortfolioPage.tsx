@@ -4,7 +4,7 @@ import { type Instrument, type Monitor, type Portfolio, type Position, useApi } 
 import { Inbox } from "../components/Inbox";
 import { Icon } from "../components/brand";
 import { BarList, Donut, type Slice } from "../components/charts";
-import { CsvButton, Empty, Figures, Load, Page, Section, Segments, Terms } from "../components/ui";
+import { CsvButton, Empty, Figures, Load, Page, Section, Segments, SourceTag, Terms } from "../components/ui";
 import { day, daysBetween, downloadCsv, instrumentColor, instrumentName, rupees, share } from "../format";
 
 const placeColors = ["var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--series-4)"];
@@ -133,7 +133,7 @@ function Today() {
 export function PortfolioPage() {
   const { data, error, reload } = useApi<Portfolio>("/portfolio");
   return (
-    <Page title="Portfolio" eyebrow="Overview" lead={data ? `Your inventory positions against the budget, as of ${day(data.as_of)}.` : "Inventory positions against the budget"}
+    <Page title="Portfolio" eyebrow={<>Overview {data && <SourceTag source={data.source} />}</>} lead={data ? `Your inventory positions against the budget, as of ${day(data.as_of)}.` : "Inventory positions against the budget"}
       actions={<><Link className="button" to="/radar"><Icon name="radar" size={15} />Find opportunities</Link><Link className="button primary" to="/allocator"><Icon name="allocator" size={15} />Plan a budget</Link></>}>
       <Load data={data} error={error} retry={reload}>
         {(portfolio) => (

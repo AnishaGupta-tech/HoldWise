@@ -42,6 +42,11 @@ ASSUMPTIONS = "ml/reports/synthetic_assumptions.md"
 RELEASE_CHOICES = (7, 14, 21, 30, 45, 60)
 MIN_PRICE_NIGHTS = 60
 MAX_OFFERS = 12
+SENSITIVITY_PARAMETERS = {
+    "unit_cost": "contract unit costs",
+    "free_sale_cost_share": "free-sale cost share",
+    "release_days": "release days before travel",
+}
 PRICE_GRID = (0.85, 0.9, 0.95, 1.0, 1.05, 1.1, 1.15)
 
 
@@ -108,7 +113,16 @@ class ModelEngine:
         return self._ctx
 
     def _lot_profit(
-        self, i, option, qty, multiplier, unit_cost, terms=None, scen=None, elasticity=None
+        self,
+        i,
+        option,
+        qty,
+        multiplier,
+        unit_cost,
+        terms=None,
+        scen=None,
+        elasticity=None,
+        fs_share=None,
     ) -> dict:
         ctx = self.ctx()
         lot = ctx["lots"].table.iloc[i]
@@ -130,7 +144,7 @@ class ModelEngine:
             share,
             np.random.default_rng(i),
             terms,
-            ctx["fs_share"],
+            ctx["fs_share"] if fs_share is None else fs_share,
         )
 
     def _held(self) -> list[int]:
@@ -1056,6 +1070,87 @@ class ModelEngine:
         }
         note = self.monitor()["note"]
         return {**out, "note": note} if note else out
+
+    # ----- 2d. live sensitivity ----------------------------------------------------------------
+    def sensitivity(self, position_id: str | None = None, changes: dict | None = None) -> dict:
+        """Re-score the held portfolio (or one held lot) when an input moves, one at a time.
+
+        `changes` maps a parameter to a list of relative changes (0.05 = +5%):
+          "unit_cost": every contract's unit cost,
+          "free_sale_cost_share": the cost of free sale as a share of price (the baseline the
+            profit is measured against moves with it),
+          "release_days": every releasable contract's release days before travel.
+        Default: each by -10% and +10%. Positions, quantities and prices stay as planned (this
+        is not a re-optimisation; the static table in synthetic_assumptions.md re-plans).
+        Rows match that table: expected profit, change against the baseline, CVaR95 loss and
+        probability of a loss, on the plan's scenarios."""
+        start = time.perf_counter()
+        changes = changes or {k: [-0.1, 0.1] for k in SENSITIVITY_PARAMETERS}
+        unknown = set(changes) - set(SENSITIVITY_PARAMETERS)
+        if unknown:
+            return {
+                "source": self.source,
+                "error": f"unknown parameters: {sorted(unknown)}",
+                "parameters": list(SENSITIVITY_PARAMETERS),
+            }
+        ctx = self.ctx()
+        cands = ctx["cands"]
+        held = self._held()
+        if position_id is not None:
+            i = self._lot_index(position_id)
+            held = [j for j in held if i is not None and int(cands.loc[j, "lot"]) == i]
+            if not held:
+                return {"source": self.source, "position_id": position_id, "error": "not held"}
+
+        def total(cost=0.0, fs=0.0, days=0.0) -> np.ndarray:
+            out = np.zeros(ctx["profits"].shape[1])
+            for j in held:
+                row = cands.loc[j]
+                i = int(row["lot"])
+                terms = dict(ctx["terms_by_lot"][row["lot_id"]].get(row["option"]) or {})
+                if days and terms.get("release_days_before") is not None:
+                    terms["release_days_before"] = max(
+                        1, round(terms["release_days_before"] * (1 + days))
+                    )
+                out += self._lot_profit(
+                    i,
+                    row["option"],
+                    row["qty"],
+                    row["multiplier"],
+                    row["unit_cost"] * (1 + cost),
+                    terms or None,
+                    fs_share=ctx["fs_share"] * (1 + fs),
+                )["profit"]
+            return out
+
+        base = total()
+        rows = [{"parameter": "baseline", "change": 0.0, **_summary(base)}]
+        for name, values in changes.items():
+            for c in values:
+                arg = {"unit_cost": "cost", "free_sale_cost_share": "fs", "release_days": "days"}
+                profit = total(**{arg[name]: float(c)})
+                rows.append({"parameter": name, "change": float(c), **_summary(profit)})
+        for r in rows:
+            r["change_vs_baseline"] = (
+                round(r["expected_profit"] / rows[0]["expected_profit"] - 1, 4)
+                if rows[0]["expected_profit"]
+                else None
+            )
+            r["label"] = (
+                "baseline"
+                if r["parameter"] == "baseline"
+                else f"{SENSITIVITY_PARAMETERS[r['parameter']]} {r['change']:+.0%}"
+            )
+        return {
+            "source": self.source,
+            "synthetic": self.source == "synthetic",
+            "position_id": position_id,
+            "positions": len(held),
+            "rows": rows,
+            "method": "held positions re-scored on the plan's demand scenarios with one input "
+            "changed at a time; quantities and prices fixed (no re-optimisation)",
+            "seconds": round(time.perf_counter() - start, 2),
+        }
 
     # ----- 3. negotiation brief ----------------------------------------------------------------
     def negotiation(self, position_id: str) -> dict:

@@ -344,3 +344,20 @@ def test_direct_contracts_are_scored_and_listed(engine):
     for c in result["candidates"]:
         assert c["break_even_unit_cost"] > c["direct_unit_cost"]
     json.dumps(result)
+
+
+def test_sensitivity_baseline_is_the_plan_and_costs_move_profit_the_right_way(engine, lot):
+    result = engine.sensitivity()
+    base = result["rows"][0]
+    assert base["label"] == "baseline"
+    assert abs(base["expected_profit"] - engine.unit["planned_expected_profit"]) < 1.0
+    by = {(r["parameter"], r["change"]): r["expected_profit"] for r in result["rows"]}
+    assert by[("unit_cost", 0.1)] < base["expected_profit"] < by[("unit_cost", -0.1)]
+    assert by[("free_sale_cost_share", -0.1)] < base["expected_profit"]
+    one = engine.sensitivity(lot, {"unit_cost": [0.05]})
+    assert (
+        one["positions"] == 1
+        and one["rows"][1]["expected_profit"] < one["rows"][0]["expected_profit"]
+    )
+    assert "error" in engine.sensitivity(changes={"weather": [0.1]})
+    json.dumps(result)

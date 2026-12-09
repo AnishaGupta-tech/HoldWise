@@ -361,3 +361,17 @@ def test_sensitivity_baseline_is_the_plan_and_costs_move_profit_the_right_way(en
     )
     assert "error" in engine.sensitivity(changes={"weather": [0.1]})
     json.dumps(result)
+
+
+def test_track_record_is_labelled_and_compares_plans_with_outcomes(engine):
+    result = engine.track_record()
+    if "error" in result:
+        pytest.skip(result["error"])
+    assert result["source"] == "reports"
+    forecasts = result["forecasts"]
+    assert forecasts["label"] == "SYNTHETIC"
+    for row in forecasts["by_destination"]:
+        assert 0 <= row["coverage_p10_p90"] <= 1 and row["wape"] >= 0
+    real = result["profits"]["real_hotels"]
+    assert real["label"].startswith("REAL DATA")
+    assert len({p["origin"] for p in real["plans"]}) == len(real["plans"])  # one row per plan

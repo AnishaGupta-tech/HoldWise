@@ -1152,6 +1152,19 @@ class ModelEngine:
             "seconds": round(time.perf_counter() - start, 2),
         }
 
+    # ----- 2e. track record --------------------------------------------------------------------
+    def track_record(self) -> dict:
+        """Forecasts and profits against what happened, from ml/reports/track_record.json
+        (engine/track_record.py): per destination and per week ahead, p10-p90 coverage, bias and
+        WAPE of the planner's band against the demand path that occurred (SYNTHETIC worlds 0-2,
+        both backtest planning dates), with `on_target` (coverage 75-85% and |bias| <= 10%);
+        and planned against realised profit per plan, SYNTHETIC and REAL DATA (Portugal
+        hotels, contract terms ASSUMED). Each section carries its own label."""
+        path = REPORTS / "track_record.json"
+        if not path.exists():
+            return {"source": "reports", "error": "run `uv run python -m engine.track_record`"}
+        return {"source": "reports", **json.loads(path.read_text())}
+
     # ----- 3. negotiation brief ----------------------------------------------------------------
     def negotiation(self, position_id: str) -> dict:
         """Negotiation brief for one lot, plain text fields only.

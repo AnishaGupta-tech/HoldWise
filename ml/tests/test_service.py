@@ -407,3 +407,20 @@ def test_risk_events_are_past_known_and_usable_as_stress_presets(engine, demo):
     shocked = engine.stress(preset["destination"], start, end, preset["demand_shock"])
     assert shocked["event"]["demand_shock"] == preset["demand_shock"]
     assert demo.risk_events()["events"] == [] and demo.risk_events()["note"]
+
+
+def test_fare_outlook_bands_are_ordered_and_labelled(engine):
+    from ml.data import aviation
+
+    try:
+        aviation.load_us_daily_min()
+    except FileNotFoundError:
+        pytest.skip("US fares not downloaded")
+    result = engine.fare_outlook("DFW-ORD")
+    assert result["source"] == "real data" and "not TBO" in result["data"]
+    assert result["currency"] == "USD" and result["departures"]
+    for d in result["departures"]:
+        assert 0 <= d["p10"] <= d["p50"] <= d["p90"]
+        assert d["departure_date"] > result["as_of"]
+    assert "routes" in engine.fare_outlook("NOWHERE")
+    json.dumps(result)

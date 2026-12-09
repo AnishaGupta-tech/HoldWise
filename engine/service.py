@@ -42,6 +42,7 @@ ASSUMPTIONS = "ml/reports/synthetic_assumptions.md"
 RELEASE_CHOICES = (7, 14, 21, 30, 45, 60)
 MIN_PRICE_NIGHTS = 60
 MAX_OFFERS = 12
+FARE_MOVE = 0.03  # median fare move that counts as a rise or fall
 EXPLAIN_GROUPS = {
     "calendar": ("Season and day of week", ("dow", "month", "doy")),
     "holidays": ("Public holidays near these nights", ("holiday",)),
@@ -1334,6 +1335,76 @@ class ModelEngine:
             "method": "demand ratio: requests per day during the event over the 28 days either "
             "side; weekly probability: disrupted days per destination-year before the as-of "
             "date, as the planner uses it",
+        }
+
+    # ----- 2h. air fare outlook --------------------------------------------------------------
+    def fare_outlook(self, route: str) -> dict:
+        """Market fare 7 days ahead for each flight on `route` (e.g. "DFW-ORD"), from the chosen
+        fares model (lightgbm_cqr, ml/reports/fares_us.md) on the US airfares data: REAL DATA,
+        public, research and education use only, not TBO data, fares in USD. Per departure:
+        today's cheapest fare and the p10/p50/p90 fare 7 search days later, with a hint; and
+        an overall hint for an air series on the route: when market fares are expected to rise,
+        seats locked now are worth more (buy now); when they are expected to fall, waiting a
+        week is cheaper. Threshold: a median move of FARE_MOVE either way."""
+        from ml.tasks import fares
+
+        start = time.perf_counter()
+        model = fares.outlook_model("us")
+        routes = sorted(model["latest"]["route"].astype(str).unique())
+        if route not in routes:
+            return {"source": "real data", "error": "unknown route", "routes": routes}
+        frame = fares.outlook(route)
+
+        def hint(fare, p10, p50, p90) -> str:
+            if p10 > fare:
+                return "buy now: even the low end is above today's fare"
+            if p90 < fare:
+                return "wait: even the high end is below today's fare"
+            if p50 > fare * (1 + FARE_MOVE):
+                return "likely to rise"
+            if p50 < fare * (1 - FARE_MOVE):
+                return "likely to fall"
+            return "no clear move"
+
+        departures = [
+            {
+                "departure_date": _date(r.departure_date),
+                "days_before": int(r.days_before),
+                "fare": _money(r.fare),
+                "p10": _money(r.p10),
+                "p50": _money(r.p50),
+                "p90": _money(r.p90),
+                "change_p50": round(float(r.p50 / r.fare - 1), 4),
+                "hint": hint(r.fare, r.p10, r.p50, r.p90),
+            }
+            for r in frame.itertuples()
+        ]
+        median = float(np.median([d["change_p50"] for d in departures]))
+        if median > FARE_MOVE:
+            overall = (
+                "Fares on this route are expected to rise over the next week: locking series "
+                "seats now is favoured."
+            )
+        elif median < -FARE_MOVE:
+            overall = (
+                "Fares on this route are expected to fall over the next week: waiting is favoured."
+            )
+        else:
+            overall = "No clear fare move expected over the next week."
+        return {
+            "source": "real data",
+            "data": "US airfares 2026 (public; research and education use only; not TBO data)",
+            "currency": "USD",
+            "route": route,
+            "as_of": _date(model["as_of"]),
+            "horizon_days": fares.STEP,
+            "median_change_p50": round(median, 4),
+            "share_rising": round(float(np.mean([d["change_p50"] > 0 for d in departures])), 4),
+            "hint": overall,
+            "departures": departures,
+            "model": "lightgbm_cqr, the model chosen in ml/reports/fares_us.md (p10-p90 coverage "
+            "75.8% out of sample), refitted on every row with a known 7-day-later fare",
+            "seconds": round(time.perf_counter() - start, 2),
         }
 
     # ----- 3. negotiation brief ----------------------------------------------------------------

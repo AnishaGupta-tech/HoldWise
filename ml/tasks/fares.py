@@ -10,6 +10,7 @@ the origin). Monthly origins by search date; the first tunes LightGBM and is not
 
 import json
 import sys
+from functools import cache
 from pathlib import Path
 
 import numpy as np
@@ -28,7 +29,9 @@ GRID = [
 ]
 
 
-def rows(kind: str) -> tuple[pd.DataFrame, list[str], pd.DatetimeIndex]:
+def rows(kind: str, labelled_only: bool = True) -> tuple[pd.DataFrame, list[str], pd.DatetimeIndex]:
+    """Rows with features; `labelled_only=False` also keeps the latest search days, whose fare
+    7 days later is not known yet (for the outlook)."""
     if kind == "us":
         frame = aviation.load_us_daily_min().rename(columns={"min_fare": "fare"})
         key = ["route", "departure_date"]
@@ -45,7 +48,9 @@ def rows(kind: str) -> tuple[pd.DataFrame, list[str], pd.DatetimeIndex]:
     on = [*key, "search_date"]
     frame = frame.merge(later.rename(columns={"fare": "y"}), on=on, how="left")
     frame = frame.merge(earlier.rename(columns={"fare": "fare_prev"}), on=on, how="left")
-    frame = frame.dropna(subset=["y"]).reset_index(drop=True)
+    if labelled_only:
+        frame = frame.dropna(subset=["y"])
+    frame = frame.reset_index(drop=True)
     frame["change_7d"] = np.log(frame["fare"] / frame["fare_prev"])
     frame["dow_departure"] = frame["departure_date"].dt.day_of_week
     frame["dow_search"] = frame["search_date"].dt.day_of_week
@@ -113,6 +118,68 @@ def lightgbm_cqr(train, test, features, params, p50):
     adjust = demand._conformal_quantile(np.maximum(lo_c - y, y - hi_c))
     stacked = np.sort(np.clip(np.vstack([lo - adjust, p50, hi + adjust]), 0, None), axis=0)
     return stacked
+
+
+@cache
+def outlook_model(kind: str = "us") -> dict:
+    """The chosen fares model (lightgbm_cqr, tuned settings from the task report) fitted on every
+    row whose fare 7 days later is known at the latest search date, for `outlook`."""
+    import lightgbm as lgb
+
+    from ml.tasks import demand
+
+    frame, features, _ = rows(kind, labelled_only=False)
+    as_of = frame["search_date"].max()
+    train = frame[frame["y"].notna()].copy()
+    latest = frame[frame["search_date"] == as_of].copy()
+    add_route_level(train, latest)
+    report = bench.REPORTS / f"fares_{kind}.json"
+    params = json.loads(report.read_text())["tuning"]["chosen"] if report.exists() else GRID[0]
+    cutoff = train["search_date"].max() - pd.Timedelta(days=CAL_DAYS)
+    proper, cal = train[train["search_date"] <= cutoff], train[train["search_date"] > cutoff]
+
+    def fit(frame, q):
+        model = lgb.LGBMRegressor(
+            objective="quantile", alpha=q, random_state=0, verbose=-1, **params
+        )
+        return model.fit(frame[features], np.log(frame["y"] / frame["fare"]))
+
+    lo, hi = fit(proper, 0.1), fit(proper, 0.9)
+    y = cal["y"].to_numpy()
+    fare = cal["fare"].to_numpy()
+    misses = np.maximum(
+        fare * np.exp(lo.predict(cal[features])) - y, y - fare * np.exp(hi.predict(cal[features]))
+    )
+    return {
+        "kind": kind,
+        "as_of": as_of,
+        "latest": latest,
+        "features": features,
+        "models": (lo, fit(train, 0.5), hi),
+        "adjust": float(demand._conformal_quantile(misses)),
+        "params": params,
+        "train_rows": len(train),
+    }
+
+
+def outlook(route: str, kind: str = "us") -> pd.DataFrame:
+    """Fare 7 search days ahead (p10, p50, p90) for every flight on `route` searchable on the
+    latest search date, from `outlook_model`: one row per departure date."""
+    m = outlook_model(kind)
+    part = m["latest"][m["latest"]["route"].astype(str) == route]
+    fare = part["fare"].to_numpy()
+    lo, mid, hi = (fare * np.exp(model.predict(part[m["features"]])) for model in m["models"])
+    band = np.sort(np.clip(np.vstack([lo - m["adjust"], mid, hi + m["adjust"]]), 0, None), axis=0)
+    return pd.DataFrame(
+        {
+            "departure_date": part["departure_date"].to_numpy(),
+            "days_before": part["days_before"].to_numpy(),
+            "fare": fare,
+            "p10": band[0],
+            "p50": band[1],
+            "p90": band[2],
+        }
+    ).sort_values("departure_date", ignore_index=True)
 
 
 def run(kind: str) -> dict:

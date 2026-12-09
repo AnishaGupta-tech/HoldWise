@@ -41,7 +41,7 @@ Rows used against rows available, model by model: `ml/reports/datasets.md` (gene
 |---|---|---|
 | Hotel bookings (Portugal) | Demand, cancellation, sold-out correction (capped), real-demand decision backtest, unseen-data proof, synthetic-world parameters | - |
 | Expedia flight prices | Fare movement, every route (`scripts/build_expedia_legs.py`) | - |
-| US airfares 2026 | Fare movement (second dataset) | - |
+| US airfares 2026 | Fare movement (second dataset); the fare outlook in the product (`fare_outlook`, labelled REAL DATA, public, research and education use only, not TBO data) | Expedia is not used for the outlook: its search dates end in 2022, too old for a forward view |
 | DGCA domestic | Air demand backtest (demand_air); market seasonality of the synthetic world | - |
 | DGCA international | Growth rate of the synthetic world | Quarterly, so not modelled as a forecast target |
 | EaseMyTrip India fares | Exploration: price level by route and days left (`ml/reports/eda.json`) | One snapshot per flight and no search date, so no rolling-origin evaluation and no fare movement is possible |

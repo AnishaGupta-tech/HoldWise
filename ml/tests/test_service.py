@@ -424,3 +424,17 @@ def test_fare_outlook_bands_are_ordered_and_labelled(engine):
         assert d["departure_date"] > result["as_of"]
     assert "routes" in engine.fare_outlook("NOWHERE")
     json.dumps(result)
+
+
+def test_replan_report_compares_both_policies_on_the_same_plans(engine):
+    result = engine.replan()
+    if "error" in result:
+        pytest.skip(result["error"])
+    low, high = result["gain_ci95"]
+    assert low <= result["mean_gain_true_expected_profit"] <= high
+    for unit in result["units"]:
+        kept, topped = unit["milp_cvar"], unit["milp_cvar_weekly_topup"]
+        assert topped["capital"] >= kept["capital"]
+        assert unit["top_ups"] == len(unit["log"])
+    weeks = engine.replay()["weeks"]
+    assert any("milp_cvar_weekly_topup" in w["policies"] for w in weeks)

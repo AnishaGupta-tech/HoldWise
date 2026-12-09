@@ -18,6 +18,7 @@ Everything here runs from the repository root with `uv`. Results are written to 
 | 8 Stress backtest | `uv run python -m engine.backtest stress` | 1.5-2 h (4 worker processes) | `allocation_stress.*` |
 | 9 Decision backtest (real hotels) | `uv run python -m engine.real_backtest` | a few minutes | `allocation_real_hotels.*` |
 | 9b Track record | `uv run python -m engine.track_record` | about 2 min | `track_record.*` |
+| 9c Weekly re-plan | `uv run python -m engine.replan` | about 15 min | `replan.*`, adds a policy to `replay.json` |
 | 10 Unseen-data proof | `uv run --group chronos python -m ml.unseen` | 15-25 min | `unseen.*`, a new synthetic world `unseen42` |
 | 11 Dataset use table | `uv run python -m ml.datasets_report` | seconds | `datasets.json`, `datasets.md` |
 | 12 Index for the Model lab | `uv run python -m ml.bench` | seconds | `index.json` |

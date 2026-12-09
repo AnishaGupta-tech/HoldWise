@@ -353,10 +353,22 @@ class ModelEngine:
         "policies": {<policy>: {"cumulative_profit" (INR, incremental over free sale,
         recognised in the travel week), "units_held", "units_released", "units_unsold",
         "capital_committed" (INR), "releases_due_next_2_weeks"}}}]}. Policies:
-        last_year_growth, mean_forecast, greedy, newsvendor, milp_cvar.
+        last_year_growth, mean_forecast, greedy, newsvendor, milp_cvar, and
+        milp_cvar_weekly_topup (engine/replan.py: milp_cvar plus weekly top-ups) once
+        `uv run python -m engine.replan` has run.
         """
         data = json.loads((REPORTS / "replay.json").read_text())
         return {"source": "synthetic", **{k: v for k, v in data.items() if k != "synthetic"}}
+
+    def replan(self) -> dict:
+        """Does re-planning each week pay? From ml/reports/replan.json (engine/replan.py):
+        per world and planning date, the optimiser's plan kept against the same plan with weekly
+        top-ups as bookings arrive, on the true process and on the path that occurred, with
+        the mean gain and its 95% bootstrap interval. SYNTHETIC."""
+        path = REPORTS / "replan.json"
+        if not path.exists():
+            return {"source": "synthetic", "error": "run `uv run python -m engine.replan`"}
+        return {"source": "synthetic", **json.loads(path.read_text())}
 
     def models(self) -> dict:
         """Leaderboards from the selection step (ml/reports/leaderboard.json), one per task and

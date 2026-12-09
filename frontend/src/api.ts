@@ -23,6 +23,8 @@ export type Monitor = S["Monitor"];
 export type Ingest = S["Ingest"];
 export type UploadedDatasets = S["UploadedDatasets"];
 export type Rebuild = S["Rebuild"];
+export type OfferEvaluation = S["OfferEvaluation"];
+export type OfferRequest = S["OfferRequest"];
 
 /** A written note from ml/reports, opened as text in a new tab. */
 export const note = (name: string) => `/api/reports/${name}`;

@@ -88,7 +88,7 @@ export function DataHubPage() {
       <Load data={data} error={error} retry={reload}>
         {(hub) => (
           <>
-            <Section title="Upload a table" note="CSV or Parquet, at most 50 MB. Files are read as data only.">
+            <Section title="Upload a table" note={<>CSV or Parquet, at most 50 MB. Files are read as data only. To try it: run <code>PYTHONPATH=. uv run python scripts/demo_upload.py</code>, upload <code>data/processed/demo/resort_bookings.csv</code> as <b>bookings</b> and <code>ml/demo/resort_supplier_terms.csv</code> as <b>supplier terms</b> under one dataset, then rebuild. The supplier terms are assumed, not real.</>}>
               {!canUpload ? <p className="muted">Uploading needs the buyer or approver role.</p> : (
                 <form className="drop" onSubmit={upload}>
                   <div className="drop-head"><span className="ico"><Icon name="upload" /></span><div><b>Add a CSV or Parquet file</b><small>Every row is checked against the published layout before anything changes.</small></div></div>

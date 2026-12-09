@@ -265,6 +265,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/offers/evaluate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Evaluate Offer
+         * @description Score a supplier's offer against free sale and the current plan. Changes nothing.
+         */
+        post: operations["evaluateOffer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/positions/{position_id}/pricing": {
         parameters: {
             query?: never;
@@ -755,6 +775,121 @@ export interface components {
             /** Assumptions */
             assumptions?: string | null;
         };
+        /** OfferEvaluation */
+        OfferEvaluation: {
+            source: components["schemas"]["DataSource"];
+            /**
+             * Error
+             * @description Why the offer could not be scored
+             */
+            error?: string | null;
+            /**
+             * Product Keys
+             * @description Choices when the product is unclear
+             * @default []
+             */
+            product_keys: string[];
+            /**
+             * Weeks
+             * @description Weeks that can be planned
+             * @default []
+             */
+            weeks: string[];
+            /**
+             * Instruments
+             * @description Contracts modelled here
+             * @default []
+             */
+            instruments: components["schemas"]["Instrument"][];
+            /** Position Id */
+            position_id?: string | null;
+            /** Product Key */
+            product_key?: string | null;
+            /** Destination */
+            destination?: string | null;
+            product?: components["schemas"]["Product"] | null;
+            /** Week Start */
+            week_start?: string | null;
+            instrument?: components["schemas"]["Instrument"] | null;
+            /** Qty Per Night */
+            qty_per_night?: number | null;
+            /** Units */
+            units?: number | null;
+            /** Unit Cost */
+            unit_cost?: number | null;
+            /** Price Multiplier */
+            price_multiplier?: number | null;
+            /** Release Days Before */
+            release_days_before?: number | null;
+            /** Release By */
+            release_by?: string | null;
+            /** Refund After Release */
+            refund_after_release?: number | null;
+            /** Pay Share Upfront */
+            pay_share_upfront?: number | null;
+            /** Capital */
+            capital?: number | null;
+            /** Expected Profit */
+            expected_profit?: number | null;
+            /** Profit P50 */
+            profit_p50?: number | null;
+            /** Prob Loss */
+            prob_loss?: number | null;
+            /** Cvar95 Loss */
+            cvar95_loss?: number | null;
+            /**
+             * Value Vs Free Sale
+             * @description Expected profit of the offer minus free sale, INR
+             */
+            value_vs_free_sale?: number | null;
+            /**
+             * Walk Away Unit Cost
+             * @description Unit cost at which the offer is worth exactly free sale
+             */
+            walk_away_unit_cost?: number | null;
+            verdict?: components["schemas"]["OfferVerdict"] | null;
+            plan_impact?: components["schemas"]["PlanImpact"] | null;
+            /** Scenarios */
+            scenarios?: number | null;
+            /** Assumptions */
+            assumptions?: string | null;
+        };
+        /**
+         * OfferRequest
+         * @description A supplier's offer: X units a night at cost C on terms T for the week of W.
+         */
+        OfferRequest: {
+            /**
+             * Week Start
+             * Format: date
+             * @description Any date in the week the offer covers
+             */
+            week_start: string;
+            instrument: components["schemas"]["Instrument"];
+            /** Qty Per Night */
+            qty_per_night: number;
+            /** Unit Cost */
+            unit_cost: number;
+            /** Product Key */
+            product_key?: string | null;
+            /** Destination */
+            destination?: string | null;
+            product_type?: components["schemas"]["Product"] | null;
+            /** Release Days Before */
+            release_days_before?: number | null;
+            /** Pay Share Upfront */
+            pay_share_upfront?: number | null;
+            /**
+             * Price Multiplier
+             * @default 1
+             */
+            price_multiplier: number;
+        };
+        /**
+         * OfferVerdict
+         * @enum {string}
+         */
+        OfferVerdict: "take" | "decline";
         /** OpportunityCell */
         OpportunityCell: {
             /** Destination */
@@ -812,6 +947,33 @@ export interface components {
          * @enum {string}
          */
         PaceStatus: "behind" | "on_track" | "ahead";
+        /** PlanImpact */
+        PlanImpact: {
+            /** @description The contract on this lot that the offer would replace */
+            replaces?: components["schemas"]["Instrument"] | null;
+            /** Capital Before */
+            capital_before: number;
+            /** Capital After */
+            capital_after: number;
+            /** Budget */
+            budget: number;
+            /** Within Budget */
+            within_budget: boolean;
+            /** Expected Profit Before */
+            expected_profit_before: number;
+            /** Expected Profit After */
+            expected_profit_after: number;
+            /** Cvar95 Loss Before */
+            cvar95_loss_before: number;
+            /** Cvar95 Loss After */
+            cvar95_loss_after: number;
+            /** Cvar95 Change */
+            cvar95_change: number;
+            /** Risk Limit */
+            risk_limit: number;
+            /** Within Risk Limit */
+            within_risk_limit: boolean;
+        };
         /** PolicyWeek */
         PolicyWeek: {
             /** Cumulative Profit */
@@ -1752,6 +1914,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NegotiationBrief"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    evaluateOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfferRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfferEvaluation"];
                 };
             };
             /** @description Validation Error */

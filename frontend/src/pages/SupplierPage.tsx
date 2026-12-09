@@ -1,5 +1,6 @@
+import { type FormEvent, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { type NegotiationBrief, note, type Portfolio, type TermValue, useApi } from "../api";
+import { type Instrument, type NegotiationBrief, note, type OfferEvaluation, type OfferRequest, type Portfolio, request, type TermValue, useApi } from "../api";
 import { BarList } from "../components/charts";
 import { CsvButton, Figures, Load, Notice, Page, PositionPicker, Section, SourceTag, Terms, Waiting } from "../components/ui";
 import { day, downloadCsv, instrumentColor, instrumentName, rupees } from "../format";
@@ -71,6 +72,109 @@ function Brief({ b }: { b: NegotiationBrief }) {
   );
 }
 
+const offerKinds: Record<"hotel" | "air", Instrument[]> = {
+  hotel: ["releasable_allotment", "guaranteed_block"],
+  air: ["air_series", "guaranteed_block"],
+};
+
+function Verdict({ r }: { r: OfferEvaluation }) {
+  const i = r.plan_impact!;
+  const take = r.verdict === "take";
+  const unit = (v?: number | null) => (v == null ? "–" : rupees(v));
+  return (
+    <>
+      <Notice tone={take ? "good" : "warn"} role="status">
+        <b>{take ? "Take it" : "Decline"}.</b> {take
+          ? `Worth ${signed(r.value_vs_free_sale)} more than selling the same units on free sale.`
+          : `Worth ${signed(r.value_vs_free_sale)} against free sale: waiting is better at this price.`}
+        {r.walk_away_unit_cost != null && <> Walk away above {rupees(r.walk_away_unit_cost)} a unit (the offer is {rupees(r.unit_cost ?? 0)}).</>}
+      </Notice>
+      <Figures items={[
+        { label: "Expected profit", value: unit(r.expected_profit), note: `Median ${unit(r.profit_p50)} · chance of a loss ${percent(r.prob_loss)}`, tone: "good" },
+        { label: "Worst 5% (CVaR95)", value: unit(r.cvar95_loss), note: r.cvar95_loss != null && r.cvar95_loss < 0 ? "Negative is a profit even then" : "Average loss in the worst 5%" },
+        { label: "Paid up front", value: unit(r.capital), note: `${percent(r.pay_share_upfront)} of ${r.units} units` },
+        { label: "Release by", value: r.release_by ? day(r.release_by) : "No release", note: r.release_days_before != null ? `${r.release_days_before} days before travel` : "Every unit is paid" },
+      ]} />
+      <Section flush title="Effect on the plan" note={i.replaces ? `Replaces the current ${instrumentName[i.replaces]} contract on this lot` : "Added to the plan; this lot has no contract today"}>
+        <table className="plain"><thead><tr><th /><th className="num">Before</th><th className="num">After</th><th className="num">Change</th></tr></thead><tbody>
+          <tr><td>Capital committed</td><td className="num">{rupees(i.capital_before)}</td><td className="num">{rupees(i.capital_after)}</td><td className="num">{signed(i.capital_after - i.capital_before)}</td></tr>
+          <tr><td>Expected profit</td><td className="num">{rupees(i.expected_profit_before)}</td><td className="num">{rupees(i.expected_profit_after)}</td><td className="num">{signed(i.expected_profit_after - i.expected_profit_before)}</td></tr>
+          <tr><td>Worst 5% (CVaR95)</td><td className="num">{rupees(i.cvar95_loss_before)}</td><td className="num">{rupees(i.cvar95_loss_after)}</td><td className="num">{signed(i.cvar95_change)}</td></tr>
+        </tbody></table>
+        <p className="muted pad">
+          {i.within_budget ? `Within the ${rupees(i.budget)} budget.` : `Over the ${rupees(i.budget)} budget.`}{" "}
+          {i.within_risk_limit ? `Within the ${rupees(i.risk_limit)} tail-loss limit.` : `Breaks the ${rupees(i.risk_limit)} tail-loss limit.`}{" "}
+          Scored on {r.scenarios} demand scenarios. This is a screening limit, not proof of risk control.
+        </p>
+      </Section>
+      {r.assumptions && <p className="muted">Terms not given come from: {r.assumptions.startsWith("ml/") ? <a href={note(r.assumptions.split("/").pop()!)} target="_blank" rel="noreferrer">{r.assumptions}</a> : r.assumptions}</p>}
+    </>
+  );
+}
+
+function OfferDesk({ portfolio, lot }: { portfolio: Portfolio; lot: string }) {
+  const p = portfolio.positions.find((x) => x.id === lot);
+  const [form, setForm] = useState<Record<string, string>>({});
+  const [result, setResult] = useState<OfferEvaluation>();
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  if (!p) return null;
+  const product = p.product;
+  const value = (k: string, fallback: string) => form[k] ?? fallback;
+  const set = (k: string) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
+
+  async function run(event?: FormEvent, productKey?: string) {
+    event?.preventDefault();
+    setBusy(true); setError(undefined); setResult(undefined);
+    const body: OfferRequest = {
+      week_start: value("week", p!.travel_start),
+      instrument: value("instrument", p!.instrument) as Instrument,
+      qty_per_night: Number(value("qty", String(Math.max(1, Math.round(p!.units / 7))))),
+      unit_cost: Number(value("cost", String(p!.unit_cost))),
+      price_multiplier: Number(value("price", "100")) / 100,
+      ...(productKey ? { product_key: productKey } : { destination: p!.destination, product_type: product }),
+      ...(value("days", "") !== "" ? { release_days_before: Number(value("days", "")) } : {}),
+      ...(value("upfront", "") !== "" ? { pay_share_upfront: Number(value("upfront", "")) / 100 } : {}),
+    };
+    try {
+      setResult(await request<OfferEvaluation>("/offers/evaluate", body));
+    } catch (failure) {
+      setError((failure as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <Section title="Evaluate a supplier offer" note="A supplier offers units at a price on terms. Is it better than free sale, and what does it do to the plan? Starts from this position; change anything the supplier changed.">
+        <form className="fields" onSubmit={run}>
+          <label>Week (any date in it)<input type="date" required value={value("week", p.travel_start)} onChange={set("week")} /></label>
+          <label>Contract<select value={value("instrument", p.instrument)} onChange={set("instrument")}>
+            {offerKinds[product].map((k) => <option key={k} value={k}>{instrumentName[k]}</option>)}</select></label>
+          <label>Units per night<input type="number" min={1} required value={value("qty", String(Math.max(1, Math.round(p.units / 7))))} onChange={set("qty")} /></label>
+          <label>Unit cost (₹)<input type="number" min={0} step="any" required value={value("cost", String(p.unit_cost))} onChange={set("cost")} /></label>
+          <label>Release days before<input type="number" min={0} placeholder="current terms" value={value("days", "")} onChange={set("days")} /></label>
+          <label>Paid up front (%)<input type="number" min={0} max={100} placeholder="current terms" value={value("upfront", "")} onChange={set("upfront")} /></label>
+          <label>Selling price (% of list)<input type="number" min={1} max={500} required value={value("price", "100")} onChange={set("price")} /></label>
+          <button className="button primary" disabled={busy}>{busy ? "Scoring…" : "Score the offer"}</button>
+        </form>
+      </Section>
+      {busy && <Waiting text="Scoring the offer on the demand scenarios…" />}
+      {error && <Notice tone="bad" role="alert">{error}</Notice>}
+      {result?.error && (
+        <Notice tone="warn" role="alert">
+          {result.error}.
+          {result.product_keys.length > 0 && <> Choose the product: {result.product_keys.map((k) => <button key={k} type="button" className="button small" onClick={() => run(undefined, k)}>{k}</button>)}</>}
+          {result.weeks.length > 0 && <> Planned weeks: {result.weeks.map((w) => day(w)).join(", ")}.</>}
+          {result.instruments.length > 0 && <> Modelled here: {result.instruments.map((k) => instrumentName[k]).join(", ")}.</>}
+        </Notice>
+      )}
+      {result && !result.error && result.plan_impact && <Verdict r={result} />}
+    </>
+  );
+}
+
 export function SupplierPage() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
@@ -83,11 +187,12 @@ export function SupplierPage() {
   const b = brief.data?.position_id === lot ? brief.data : undefined;
   return (
     <Page title="Supplier desk" eyebrow="Negotiate"
-      lead="What each set of contract terms is worth on one position, and a brief for the supplier conversation."
+      lead="What each set of contract terms is worth on one position, whether to take a supplier's offer, and a brief for the conversation."
       actions={lot && <Link className="button" to={`/positions/${lot}`}>Open position</Link>}>
       <PositionPicker value={lot} onChange={(next) => navigate(`/supplier/${next}`)} />
       {t && <Assumed source={t.source} />}
       {lot && <Load data={t} error={terms.error} retry={terms.reload}>{(value) => <Options t={value} />}</Load>}
+      {lot && portfolio.data && <OfferDesk key={lot} portfolio={portfolio.data} lot={lot} />}
       {lot && !b && !brief.error && <Waiting text="Writing the brief. The first one can take about 10 seconds…" />}
       {lot && (b || brief.error) && <Load data={b} error={brief.error} retry={brief.reload}>{(value) => <Brief b={value} />}</Load>}
     </Page>

@@ -1,0 +1,29 @@
+{
+  "source": "synthetic",
+  "position_id": "A-DEL-IST-2026-06-22",
+  "error": null,
+  "instrument": "air_series",
+  "week_start": "2026-06-22",
+  "booked_to_date": 557.0,
+  "expected_to_date": {
+    "p10": 397.1,
+    "p50": 515.2,
+    "p90": 626.1
+  },
+  "release_by": "2026-05-23",
+  "days_to_release": 19,
+  "current_units": 903,
+  "can_release": true,
+  "recommended_units": 903,
+  "release_units": 0,
+  "expected_profit_hold": 4492502.32,
+  "expected_profit_recommended": 4492502.32,
+  "expected_profit_change": 0.0,
+  "prob_loss_hold": 0.0,
+  "prob_loss_recommended": 0.0,
+  "effective_scenarios": 48.5,
+  "action": "hold",
+  "reason": "Keeping every unit has the highest expected profit given bookings so far; units can still be returned up to 2026-05-23, so check again closer to that date.",
+  "method": "plan scenarios re-weighted by the binomial likelihood of bookings to date; quantities the plan considered for this lot, scored on the weighted scenarios",
+  "note": null
+}

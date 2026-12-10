@@ -8,7 +8,9 @@ Writes:
     type's median rate per night over the last 365 days of bookings. Not real supplier terms.
   data/processed/demo/resort_bookings.csv (not committed: derived from the raw hotel dataset):
     the Resort Hotel's bookings as the canonical `bookings` table.
-Upload both in the Data hub (kinds `bookings` and `supplier_terms`, same dataset id), then
+  data/processed/demo/resort_bookings.csv and resort_supplier_terms_inr.csv are in rupees, at
+    an ASSUMED fixed rate of INR_PER_EUR, because the app shows money in rupees only.
+Upload the two files in data/processed/demo in the Data hub (kinds `bookings` and `supplier_terms`, same dataset id), then
 rebuild: the plan then buys contracts on uploaded data instead of "cannot recommend".
 """
 
@@ -22,6 +24,12 @@ from ml.data import canonical, hotel
 ROOT = Path(__file__).resolve().parents[1]
 TERMS = ROOT / "ml" / "demo" / "resort_supplier_terms.csv"
 BOOKINGS = ROOT / "data" / "processed" / "demo" / "resort_bookings.csv"
+TERMS_INR = BOOKINGS.with_name("resort_supplier_terms_inr.csv")
+INR_PER_EUR = 100.0  # ASSUMED fixed rate for the demo; frontend/src/format.ts uses the same
+
+
+def in_rupees(table: pd.DataFrame, money: str) -> pd.DataFrame:
+    return table.assign(**{money: (table[money] * INR_PER_EUR).round(2), "currency": "INR"})
 
 
 def supplier_terms(bookings: pd.DataFrame) -> pd.DataFrame:
@@ -65,8 +73,9 @@ def main() -> None:
     TERMS.parent.mkdir(parents=True, exist_ok=True)
     BOOKINGS.parent.mkdir(parents=True, exist_ok=True)
     terms.to_csv(TERMS, index=False)
-    bookings.to_csv(BOOKINGS, index=False)
-    print(f"{len(terms)} terms -> {TERMS}\n{len(bookings)} bookings -> {BOOKINGS}")
+    in_rupees(bookings, "sell_price").to_csv(BOOKINGS, index=False)
+    in_rupees(terms, "unit_cost").to_csv(TERMS_INR, index=False)
+    print(f"{len(terms)} terms -> {TERMS_INR}\n{len(bookings)} bookings -> {BOOKINGS}")
 
 
 if __name__ == "__main__":

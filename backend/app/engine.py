@@ -1,28 +1,42 @@
 """Boundary between the product and the models. The ML track implements `Engine`."""
 
 import threading
+import time
 from datetime import date
+from pathlib import Path
 from typing import Protocol
+
+import pandas as pd
 
 from app import sample
 from app.models import (
     Allocation,
     Dataset,
     DataSource,
+    DirectCandidates,
+    Explanation,
+    FareOutlook,
     Ingest,
     Monitor,
     NegotiationBrief,
+    OfferComparison,
     OfferEvaluation,
     OfferRequest,
     OpportunityMap,
+    Pledges,
     Portfolio,
     PositionDetail,
     Pricing,
     Product,
     Rebuild,
+    ReleaseAdvice,
+    Replan,
+    RiskEvents,
+    Sensitivity,
     StressRequest,
     StressResult,
     TermValue,
+    TrackRecord,
     Verdict,
 )
 
@@ -40,6 +54,16 @@ class Engine(Protocol):
     def term_value(self, position_id: str) -> TermValue | None: ...
     def negotiation(self, position_id: str) -> NegotiationBrief | None: ...
     def evaluate_offer(self, request: OfferRequest) -> OfferEvaluation: ...
+    def evaluate_offers(self, requests: list[OfferRequest]) -> OfferComparison: ...
+    def release_advice(self, position_id: str) -> ReleaseAdvice | None: ...
+    def direct_contract_candidates(self) -> DirectCandidates: ...
+    def sensitivity(self, position_id: str | None) -> Sensitivity: ...
+    def explain(self, position_id: str) -> Explanation | None: ...
+    def risk_events(self) -> RiskEvents: ...
+    def fare_outlook(self, route: str) -> FareOutlook: ...
+    def track_record(self) -> TrackRecord: ...
+    def replan(self) -> Replan: ...
+    def pledges(self) -> Pledges: ...
     def pricing(self, position_id: str) -> Pricing | None: ...
     def monitor(self) -> Monitor: ...
     def ingest(self, path: str, kind: str, dataset_id: str | None) -> Ingest: ...
@@ -53,6 +77,27 @@ def _known(raw: dict) -> dict | None:
     return None if raw.get("error") == "unknown lot" else raw
 
 
+# Other canonical tables are checked on upload but nothing is built from them.
+UPLOAD_KINDS = ["bookings", "inventory_snapshots", "supplier_terms"]
+
+
+def _offer_arguments(request: OfferRequest) -> dict:
+    return request.model_dump(mode="json")
+
+
+def _foreign_currencies(path: str) -> list[str]:
+    """Currency codes other than INR in the file: every screen shows money in rupees."""
+    try:
+        if path.lower().endswith(".csv"):
+            table = pd.read_csv(path, usecols=lambda c: c == "currency")
+        else:
+            table = pd.read_parquet(path, columns=["currency"])
+        codes = table["currency"].dropna().astype(str).str.strip().str.upper()
+    except (ValueError, KeyError, OSError):  # no column or unreadable: the engine reports it
+        return []
+    return sorted(set(codes) - {"INR", ""})[:5]
+
+
 class ModelEngine:
     """The ML track's engine (engine/service.py) behind the same interface."""
 
@@ -61,6 +106,7 @@ class ModelEngine:
 
         self.impl = Impl()
         self.lock = threading.Lock()  # the optimiser is heavy: one solve at a time
+        self.fares_lock = threading.Lock()  # separate: fares do not touch the planning inputs
         self._monitor: Monitor | None = None  # same as-of date and data give the same answer
 
     def warm_up(self) -> None:
@@ -116,19 +162,45 @@ class ModelEngine:
         return None if raw is None else NegotiationBrief.model_validate(raw)
 
     def evaluate_offer(self, request: OfferRequest) -> OfferEvaluation:
-        raw = self.impl.evaluate_offer(
-            week_start=request.week_start.isoformat(),
-            instrument=request.instrument.value,
-            qty_per_night=request.qty_per_night,
-            unit_cost=request.unit_cost,
-            product_key=request.product_key,
-            destination=request.destination,
-            product_type=request.product_type.value if request.product_type else None,
-            release_days_before=request.release_days_before,
-            pay_share_upfront=request.pay_share_upfront,
-            price_multiplier=request.price_multiplier,
+        return OfferEvaluation.model_validate(
+            self.impl.evaluate_offer(**_offer_arguments(request))
         )
-        return OfferEvaluation.model_validate(raw)
+
+    def evaluate_offers(self, requests: list[OfferRequest]) -> OfferComparison:
+        raw = self.impl.evaluate_offers([_offer_arguments(r) for r in requests])
+        return OfferComparison.model_validate(raw)
+
+    def release_advice(self, position_id: str) -> ReleaseAdvice | None:
+        if self.impl.position(position_id) is None:
+            return None
+        return ReleaseAdvice.model_validate(self.impl.release_advice(position_id))
+
+    def direct_contract_candidates(self) -> DirectCandidates:
+        return DirectCandidates.model_validate(self.impl.direct_contract_candidates())
+
+    def sensitivity(self, position_id: str | None) -> Sensitivity:
+        return Sensitivity.model_validate(self.impl.sensitivity(position_id))
+
+    def explain(self, position_id: str) -> Explanation | None:
+        with self.lock:  # the first call fits a model
+            raw = _known(self.impl.explain(position_id))
+        return None if raw is None else Explanation.model_validate(raw)
+
+    def risk_events(self) -> RiskEvents:
+        return RiskEvents.model_validate(self.impl.risk_events())
+
+    def fare_outlook(self, route: str) -> FareOutlook:
+        with self.fares_lock:  # the first call fits a model on 1.6 m rows
+            return FareOutlook.model_validate(self.impl.fare_outlook(route))
+
+    def track_record(self) -> TrackRecord:
+        return TrackRecord.model_validate(self.impl.track_record())
+
+    def replan(self) -> Replan:
+        return Replan.model_validate(self.impl.replan())
+
+    def pledges(self) -> Pledges:
+        return Pledges.model_validate(self.impl.pledges())
 
     def pricing(self, position_id: str) -> Pricing | None:
         raw = _known(self.impl.pricing(position_id))
@@ -140,21 +212,33 @@ class ModelEngine:
         return self._monitor
 
     def ingest(self, path: str, kind: str, dataset_id: str | None) -> Ingest:
+        if other := _foreign_currencies(path):
+            return Ingest(
+                source=DataSource.uploaded,
+                accepted=False,
+                kind=kind,
+                file=Path(path).name,
+                errors=[f"Amounts must be in rupees (INR). This file has {', '.join(other)}"],
+            )
         return Ingest.model_validate(self.impl.ingest(path, kind, dataset_id))
 
     def datasets(self) -> list[Dataset]:
         return [Dataset.model_validate(d) for d in self.impl.datasets()]
 
     def rebuild(self, dataset_id: str) -> Rebuild:
+        start = time.perf_counter()
         with self.lock:  # swaps the planning inputs: no solve may run meanwhile
             result = Rebuild.model_validate(self.impl.rebuild(dataset_id))
             self._monitor = None
-            return result
+        # What the user waited, including any wait for the warm-up or a solve to finish.
+        if result.seconds is not None:
+            result.seconds = round(time.perf_counter() - start, 1)
+        return result
 
     def upload_kinds(self) -> list[str]:
         from ml.data import canonical
 
-        return sorted(canonical.tables())
+        return [k for k in UPLOAD_KINDS if k in canonical.tables()]
 
 
 class SampleEngine:
@@ -165,6 +249,8 @@ class SampleEngine:
         raise Unavailable("This needs the model engine. Start the API with ENGINE=model")
 
     stress = term_value = negotiation = pricing = monitor = evaluate_offer = _none
+    evaluate_offers = release_advice = direct_contract_candidates = sensitivity = _none
+    explain = risk_events = fare_outlook = track_record = replan = pledges = _none
     ingest = datasets = rebuild = upload_kinds = _none
 
     def portfolio(self) -> Portfolio:

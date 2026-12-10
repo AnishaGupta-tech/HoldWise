@@ -70,6 +70,16 @@ def live() -> None:
     write("negotiation", engine.negotiation(lot.id))
     write("pricing", engine.pricing(lot.id))
     write("monitor", engine.monitor())
+    write("offers", engine.evaluate_offers([OfferRequest(**offer, product_key=key)]))
+    write("release_advice", engine.release_advice(lot.id))
+    write("direct_contracts", engine.direct_contract_candidates())
+    write("sensitivity", engine.sensitivity(None))
+    write("explanation", engine.explain(lot.id))
+    write("risk_events", engine.risk_events())
+    write("fare_outlook", engine.fare_outlook("DFW-ORD"))
+    write("track_record", engine.track_record())
+    write("replan", engine.replan())
+    write("pledges", engine.pledges())
     with tempfile.TemporaryDirectory() as scratch:
         service.UPLOADS = Path(scratch) / "uploads"
         frame = hotel.load()

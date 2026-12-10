@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { type Instrument, type NegotiationBrief, note, type OfferEvaluation, type OfferRequest, type Portfolio, request, type TermValue, useApi } from "../api";
+import { type Instrument, type NegotiationBrief, note, type OfferComparison, type OfferEvaluation, type OfferRequest, type Portfolio, request, type TermValue, useApi } from "../api";
 import { BarList } from "../components/charts";
 import { CsvButton, Figures, Load, Notice, Page, PositionPicker, Section, SourceTag, Terms, Waiting } from "../components/ui";
 import { day, downloadCsv, instrumentColor, instrumentName, rupees } from "../format";
@@ -87,6 +87,7 @@ function Verdict({ r }: { r: OfferEvaluation }) {
         <b>{take ? "Take it" : "Decline"}.</b> {take
           ? `Worth ${signed(r.value_vs_free_sale)} more than selling the same units on free sale.`
           : `Worth ${signed(r.value_vs_free_sale)} against free sale: waiting is better at this price.`}
+        {r.target_unit_cost != null && <> Aim for {rupees(r.target_unit_cost)} a unit, where even the worst 5% breaks even.</>}
         {r.walk_away_unit_cost != null && <> Walk away above {rupees(r.walk_away_unit_cost)} a unit (the offer is {rupees(r.unit_cost ?? 0)}).</>}
       </Notice>
       <Figures items={[
@@ -118,16 +119,16 @@ function OfferDesk({ portfolio, lot }: { portfolio: Portfolio; lot: string }) {
   const [result, setResult] = useState<OfferEvaluation>();
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const [basket, setBasket] = useState<OfferRequest[]>([]);
+  const [comparison, setComparison] = useState<OfferComparison>();
   if (!p) return null;
   const product = p.product;
   const value = (k: string, fallback: string) => form[k] ?? fallback;
   const set = (k: string) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
 
-  async function run(event?: FormEvent, productKey?: string) {
-    event?.preventDefault();
-    setBusy(true); setError(undefined); setResult(undefined);
-    const body: OfferRequest = {
-      week_start: value("week", p!.travel_start),
+  function offer(productKey = p!.product_key): OfferRequest {
+    return {
+      week_start: value("week", p!.week_start ?? p!.travel_start),
       instrument: value("instrument", p!.instrument) as Instrument,
       qty_per_night: Number(value("qty", String(Math.max(1, Math.round(p!.units / 7))))),
       unit_cost: Number(value("cost", String(p!.unit_cost))),
@@ -136,6 +137,23 @@ function OfferDesk({ portfolio, lot }: { portfolio: Portfolio; lot: string }) {
       ...(value("days", "") !== "" ? { release_days_before: Number(value("days", "")) } : {}),
       ...(value("upfront", "") !== "" ? { pay_share_upfront: Number(value("upfront", "")) / 100 } : {}),
     };
+  }
+
+  async function compare() {
+    setBusy(true); setError(undefined); setComparison(undefined);
+    try {
+      setComparison(await request<OfferComparison>("/offers/compare", { offers: basket }));
+    } catch (failure) {
+      setError((failure as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function run(event?: FormEvent, productKey?: string) {
+    event?.preventDefault();
+    setBusy(true); setError(undefined); setResult(undefined);
+    const body = offer(productKey);
     try {
       setResult(await request<OfferEvaluation>("/offers/evaluate", body));
     } catch (failure) {
@@ -149,7 +167,7 @@ function OfferDesk({ portfolio, lot }: { portfolio: Portfolio; lot: string }) {
     <>
       <Section title="Evaluate a supplier offer" note="A supplier offers units at a price on terms. Is it better than free sale, and what does it do to the plan? Starts from this position; change anything the supplier changed.">
         <form className="fields" onSubmit={run}>
-          <label>Week (any date in it)<input type="date" required value={value("week", p.travel_start)} onChange={set("week")} /></label>
+          <label>Week (any date in it)<input type="date" required value={value("week", p.week_start ?? p.travel_start)} onChange={set("week")} /></label>
           <label>Contract<select value={value("instrument", p.instrument)} onChange={set("instrument")}>
             {offerKinds[product].map((k) => <option key={k} value={k}>{instrumentName[k]}</option>)}</select></label>
           <label>Units per night<input type="number" min={1} required value={value("qty", String(Math.max(1, Math.round(p.units / 7))))} onChange={set("qty")} /></label>
@@ -158,6 +176,8 @@ function OfferDesk({ portfolio, lot }: { portfolio: Portfolio; lot: string }) {
           <label>Paid up front (%)<input type="number" min={0} max={100} placeholder="current terms" value={value("upfront", "")} onChange={set("upfront")} /></label>
           <label>Selling price (% of list)<input type="number" min={1} max={500} required value={value("price", "100")} onChange={set("price")} /></label>
           <button className="button primary" disabled={busy}>{busy ? "Scoring…" : "Score the offer"}</button>
+          <button type="button" className="button" disabled={busy || basket.length >= 12}
+            onClick={() => { setBasket([...basket, offer()]); setComparison(undefined); }}>Add to comparison</button>
         </form>
       </Section>
       {busy && <Waiting text="Scoring the offer on the demand scenarios…" />}
@@ -171,6 +191,32 @@ function OfferDesk({ portfolio, lot }: { portfolio: Portfolio; lot: string }) {
         </Notice>
       )}
       {result && !result.error && result.plan_impact && <Verdict r={result} />}
+      {basket.length > 0 && (
+        <Section flush title={`Compare offers (${basket.length} of 12)`} note="Picks the set that earns most within the budget and tail-loss limit, with at most one contract per lot."
+          aside={<div className="toolbar">{comparison && <SourceTag source={comparison.source} />}
+            <button type="button" className="button small" onClick={() => { setBasket([]); setComparison(undefined); }}>Clear</button>
+            <button type="button" className="button small primary" disabled={busy} onClick={compare}>Choose the best set</button></div>}>
+          <div className="scroll"><table>
+            <thead><tr><th>Offer</th><th className="num">Units a night</th><th className="num">Unit cost</th><th className="num">Expected profit</th><th>Choice</th></tr></thead>
+            <tbody>{basket.map((o, n) => {
+              const scored = comparison?.offers.find((x) => x.index === n);
+              return (
+                <tr key={n} className={scored?.chosen ? "current" : undefined}>
+                  <td><Terms instrument={o.instrument} /><small>{o.product_key ?? o.destination} · week of {day(o.week_start)}</small></td>
+                  <td className="num">{o.qty_per_night}</td>
+                  <td className="num">{rupees(o.unit_cost)}</td>
+                  <td className="num">{scored?.expected_profit == null ? "–" : rupees(scored.expected_profit)}</td>
+                  <td>{!scored ? "–" : scored.error ? <span className="muted">{scored.error}</span> : scored.chosen ? "Take" : "Leave"}</td>
+                </tr>
+              );
+            })}</tbody>
+          </table></div>
+          {comparison?.error && <p className="muted pad">{comparison.error}</p>}
+          {comparison?.before && comparison.after && <p className="muted pad">
+            Plan expected profit {rupees(comparison.before.expected_profit)} → {rupees(comparison.after.expected_profit)}; capital {rupees(comparison.before.capital)} → {rupees(comparison.after.capital)} (budget {rupees(comparison.budget ?? 0)}).
+          </p>}
+        </Section>
+      )}
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { type ModelLab, type TaskReport, useApi } from "../api";
 import { BarList } from "../components/charts";
+import { PledgesCard, TrackRecordCard } from "../components/evidence";
 import { Figures, Load, Notice, Page, Section, SourceTag } from "../components/ui";
 
 type Score = TaskReport["models"][number];
@@ -96,6 +97,8 @@ export function ModelLabPage() {
                 <div className="lab-detail"><h2 className="lab-title">{task.title} <SourceTag source={task.source} /></h2><Detail task={task} /></div>
               </div>
               <Section title="Choice rule" note="Written once, applied to every task"><p className="rule">{lab.rule}</p></Section>
+              <TrackRecordCard />
+              <PledgesCard />
             </>
           );
         }}

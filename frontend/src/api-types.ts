@@ -285,6 +285,179 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/offers/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Compare Offers
+         * @description Score up to 12 offers and pick the best set within budget and risk limit.
+         */
+        post: operations["compareOffers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/positions/{position_id}/release-advice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Release Advice */
+        get: operations["getReleaseAdvice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/positions/{position_id}/explanation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Explanation */
+        get: operations["getExplanation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/direct-contracts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Direct Contracts */
+        get: operations["getDirectContracts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sensitivity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sensitivity */
+        get: operations["getSensitivity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/risk-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Risk Events */
+        get: operations["getRiskEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/fares/{route}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fare Outlook */
+        get: operations["getFareOutlook"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/track-record": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Track Record */
+        get: operations["getTrackRecord"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/replan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Replan */
+        get: operations["getReplan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pledges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pledges */
+        get: operations["getPledges"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/positions/{position_id}/pricing": {
         parameters: {
             query?: never;
@@ -392,6 +565,17 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Accuracy */
+        Accuracy: {
+            /** Lot Nights */
+            lot_nights: number;
+            /** Coverage P10 P90 */
+            coverage_p10_p90: number;
+            /** Bias */
+            bias: number;
+            /** Wape */
+            wape: number;
+        };
         /** Allocation */
         Allocation: {
             source: components["schemas"]["DataSource"];
@@ -567,6 +751,105 @@ export interface components {
             /** Units */
             units?: number | null;
         };
+        /** DestinationAccuracy */
+        DestinationAccuracy: {
+            /** Lot Nights */
+            lot_nights: number;
+            /** Coverage P10 P90 */
+            coverage_p10_p90: number;
+            /** Bias */
+            bias: number;
+            /** Wape */
+            wape: number;
+            /** Destination */
+            destination: string;
+            /** On Target */
+            on_target: boolean;
+        };
+        /** DestinationRisk */
+        DestinationRisk: {
+            /** Destination */
+            destination: string;
+            /** Weekly Probability */
+            weekly_probability: number;
+            /** Past Disruptions */
+            past_disruptions: number;
+            /** Median Demand Ratio */
+            median_demand_ratio?: number | null;
+        };
+        /** DirectCandidate */
+        DirectCandidate: {
+            /** Position Id */
+            position_id: string;
+            /** Product Key */
+            product_key: string;
+            /** Destination */
+            destination: string;
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
+            current_instrument: components["schemas"]["Instrument"];
+            /** Current Expected Profit */
+            current_expected_profit: number;
+            /** Current Cvar95 Loss */
+            current_cvar95_loss: number;
+            /** Direct Qty Per Night */
+            direct_qty_per_night: number;
+            /** Direct Unit Cost */
+            direct_unit_cost: number;
+            /** Min Take Units */
+            min_take_units: number;
+            /** Direct Capital */
+            direct_capital: number;
+            /** Direct Expected Profit */
+            direct_expected_profit: number;
+            /** Direct Profit P50 */
+            direct_profit_p50: number;
+            /** Direct Prob Loss */
+            direct_prob_loss: number;
+            /** Direct Cvar95 Loss */
+            direct_cvar95_loss: number;
+            /** Gain */
+            gain: number;
+            /** Break Even Unit Cost */
+            break_even_unit_cost: number;
+        };
+        /** DirectCandidates */
+        DirectCandidates: {
+            source: components["schemas"]["DataSource"];
+            /** Synthetic */
+            synthetic: boolean;
+            /** Candidates */
+            candidates: components["schemas"]["DirectCandidate"][];
+            /** Lots Checked */
+            lots_checked: number;
+            /** Terms */
+            terms: {
+                [key: string]: number;
+            };
+            /** Note */
+            note: string;
+            /** Assumptions */
+            assumptions: string;
+        };
+        /** Driver */
+        Driver: {
+            /** Driver */
+            driver: string;
+            /** Label */
+            label: string;
+            /** Effect */
+            effect: number;
+            /** Effect Share Of Average */
+            effect_share_of_average?: number | null;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "up" | "down" | "none";
+        };
         /** Elasticity */
         Elasticity: {
             /** Estimate */
@@ -580,6 +863,112 @@ export interface components {
             method: string;
             /** Nights */
             nights: number;
+        };
+        /** EventPreset */
+        EventPreset: {
+            /** Destination */
+            destination: string;
+            /** Demand Shock */
+            demand_shock: number;
+            /** Days */
+            days: number;
+            /** Kind */
+            kind: string;
+        };
+        /** Explanation */
+        Explanation: {
+            source: components["schemas"]["DataSource"];
+            /** Position Id */
+            position_id: string;
+            /** Error */
+            error?: string | null;
+            /** Series */
+            series?: string | null;
+            /** Unit */
+            unit?: string | null;
+            /** Average Week */
+            average_week?: number | null;
+            /** Series Forecast P50 */
+            series_forecast_p50?: number | null;
+            /** Lot Demand P50 */
+            lot_demand_p50?: number | null;
+            /**
+             * Drivers
+             * @default []
+             */
+            drivers: components["schemas"]["Driver"][];
+            /**
+             * Text
+             * @default []
+             */
+            text: string[];
+            /** Method */
+            method?: string | null;
+        };
+        /** FareDeparture */
+        FareDeparture: {
+            /**
+             * Departure Date
+             * Format: date
+             */
+            departure_date: string;
+            /** Days Before */
+            days_before: number;
+            /** Fare */
+            fare: number;
+            /** P10 */
+            p10: number;
+            /** P50 */
+            p50: number;
+            /** P90 */
+            p90: number;
+            /** Change P50 */
+            change_p50: number;
+            /** Hint */
+            hint: string;
+        };
+        /** FareOutlook */
+        FareOutlook: {
+            source: components["schemas"]["TaskSource"];
+            /** Error */
+            error?: string | null;
+            /**
+             * Routes
+             * @description Choices when the route is unknown
+             * @default []
+             */
+            routes: string[];
+            /** Data */
+            data?: string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Route */
+            route?: string | null;
+            /** As Of */
+            as_of?: string | null;
+            /** Horizon Days */
+            horizon_days?: number | null;
+            /** Median Change P50 */
+            median_change_p50?: number | null;
+            /** Share Rising */
+            share_rising?: number | null;
+            /** Hint */
+            hint?: string | null;
+            /**
+             * Departures
+             * @default []
+             */
+            departures: components["schemas"]["FareDeparture"][];
+            /** Model */
+            model?: string | null;
+        };
+        /** ForecastRecord */
+        ForecastRecord: {
+            /** Label */
+            label: string;
+            overall: components["schemas"]["Accuracy"];
+            /** By Destination */
+            by_destination: components["schemas"]["DestinationAccuracy"][];
         };
         /** FrontierPoint */
         FrontierPoint: {
@@ -713,6 +1102,11 @@ export interface components {
              * Format: date
              */
             as_of: string;
+            /**
+             * Note
+             * @description Show above the table when set
+             */
+            note?: string | null;
             /** Positions */
             positions: components["schemas"]["MonitoredPosition"][];
             counts: components["schemas"]["StatusCounts"];
@@ -774,6 +1168,32 @@ export interface components {
             risks: string[];
             /** Assumptions */
             assumptions?: string | null;
+        };
+        /** OfferComparison */
+        OfferComparison: {
+            source: components["schemas"]["DataSource"];
+            /** Error */
+            error?: string | null;
+            /**
+             * Offers
+             * @default []
+             */
+            offers: components["schemas"]["ScoredOffer"][];
+            /**
+             * Chosen
+             * @default []
+             */
+            chosen: number[];
+            before?: components["schemas"]["PlanState"] | null;
+            after?: components["schemas"]["PlanState"] | null;
+            /** Budget */
+            budget?: number | null;
+            /** Risk Limit */
+            risk_limit?: number | null;
+            /** Method */
+            method?: string | null;
+            /** Seconds */
+            seconds?: number | null;
         };
         /** OfferEvaluation */
         OfferEvaluation: {
@@ -847,6 +1267,11 @@ export interface components {
              * @description Unit cost at which the offer is worth exactly free sale
              */
             walk_away_unit_cost?: number | null;
+            /**
+             * Target Unit Cost
+             * @description Unit cost at which the worst 5% breaks even against free sale
+             */
+            target_unit_cost?: number | null;
             verdict?: components["schemas"]["OfferVerdict"] | null;
             plan_impact?: components["schemas"]["PlanImpact"] | null;
             /** Scenarios */
@@ -890,6 +1315,11 @@ export interface components {
          * @enum {string}
          */
         OfferVerdict: "take" | "decline";
+        /** OffersRequest */
+        OffersRequest: {
+            /** Offers */
+            offers: components["schemas"]["OfferRequest"][];
+        };
         /** OpportunityCell */
         OpportunityCell: {
             /** Destination */
@@ -947,6 +1377,34 @@ export interface components {
          * @enum {string}
          */
         PaceStatus: "behind" | "on_track" | "ahead";
+        /** PastEvent */
+        PastEvent: {
+            /** Event Id */
+            event_id: string;
+            /** Kind */
+            kind: string;
+            /** Name */
+            name: string;
+            /** Destination */
+            destination: string;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /** Days */
+            days: number;
+            /** Demand Ratio */
+            demand_ratio: number;
+            /** Demand Change */
+            demand_change: number;
+            preset: components["schemas"]["EventPreset"];
+        };
         /** PlanImpact */
         PlanImpact: {
             /** @description The contract on this lot that the offer would replace */
@@ -973,6 +1431,53 @@ export interface components {
             risk_limit: number;
             /** Within Risk Limit */
             within_risk_limit: boolean;
+        };
+        /** PlanState */
+        PlanState: {
+            /** Expected Profit */
+            expected_profit: number;
+            /** Profit P50 */
+            profit_p50: number;
+            /** Prob Loss */
+            prob_loss: number;
+            /**
+             * Cvar95 Loss
+             * @description Average loss in the worst 5%; negative is a profit
+             */
+            cvar95_loss: number;
+            /** Capital */
+            capital: number;
+        };
+        /** PledgeResult */
+        PledgeResult: {
+            /** Scope */
+            scope: string;
+            /** Units */
+            units: number;
+            /** Pinball Without */
+            pinball_without: number;
+            /** Pinball With */
+            pinball_with: number;
+            /** Change */
+            change: number;
+            /** Difference Ci95 */
+            difference_ci95: [
+                number,
+                number
+            ];
+            /** Significant */
+            significant: boolean;
+        };
+        /** Pledges */
+        Pledges: {
+            source: components["schemas"]["DataSource"];
+            /** Error */
+            error?: string | null;
+            /**
+             * Results
+             * @default []
+             */
+            results: components["schemas"]["PledgeResult"][];
         };
         /** PolicyWeek */
         PolicyWeek: {
@@ -1061,6 +1566,16 @@ export interface components {
              * @default []
              */
             missing_data: string[];
+            /**
+             * Product Key
+             * @description Pass to the offer evaluator
+             */
+            product_key?: string | null;
+            /**
+             * Week Start
+             * @description Pass to the offer evaluator
+             */
+            week_start?: string | null;
         };
         /** PositionDetail */
         PositionDetail: {
@@ -1123,6 +1638,11 @@ export interface components {
          * @enum {string}
          */
         Product: "hotel" | "air";
+        /** ProfitRecord */
+        ProfitRecord: {
+            synthetic: components["schemas"]["SyntheticProfits"];
+            real_hotels: components["schemas"]["RealProfits"];
+        };
         /** Quantiles */
         Quantiles: {
             /** P10 */
@@ -1131,6 +1651,37 @@ export interface components {
             p50: number;
             /** P90 */
             p90: number;
+        };
+        /** RealPlan */
+        RealPlan: {
+            /**
+             * Origin
+             * Format: date
+             */
+            origin: string;
+            /** Hotels */
+            hotels: string[];
+            /** Planned Expected Profit */
+            planned_expected_profit: number;
+            /** Realised Profit */
+            realised_profit: number;
+            /** Forecast Coverage P10 P90 */
+            forecast_coverage_p10_p90: {
+                [key: string]: number;
+            };
+        };
+        /** RealProfits */
+        RealProfits: {
+            /** Label */
+            label: string;
+            /** Currency */
+            currency: string;
+            /** Plans */
+            plans: components["schemas"]["RealPlan"][];
+            /** Realised Over Planned */
+            realised_over_planned: number;
+            /** Plans With Realised Below Planned */
+            plans_with_realised_below_planned: number;
         };
         /** Rebuild */
         Rebuild: {
@@ -1154,6 +1705,79 @@ export interface components {
             positions?: number | null;
             /** Seconds */
             seconds?: number | null;
+        };
+        /** ReleaseAdvice */
+        ReleaseAdvice: {
+            source: components["schemas"]["DataSource"];
+            /** Position Id */
+            position_id: string;
+            /**
+             * Error
+             * @description Set when no contract is held
+             */
+            error?: string | null;
+            instrument?: components["schemas"]["Instrument"] | null;
+            /** Week Start */
+            week_start?: string | null;
+            /** Booked To Date */
+            booked_to_date?: number | null;
+            expected_to_date?: components["schemas"]["Quantiles"] | null;
+            /** Release By */
+            release_by?: string | null;
+            /** Days To Release */
+            days_to_release?: number | null;
+            /** Current Units */
+            current_units?: number | null;
+            /** Can Release */
+            can_release?: boolean | null;
+            /** Recommended Units */
+            recommended_units?: number | null;
+            /** Release Units */
+            release_units?: number | null;
+            /** Expected Profit Hold */
+            expected_profit_hold?: number | null;
+            /** Expected Profit Recommended */
+            expected_profit_recommended?: number | null;
+            /** Expected Profit Change */
+            expected_profit_change?: number | null;
+            /** Prob Loss Hold */
+            prob_loss_hold?: number | null;
+            /** Prob Loss Recommended */
+            prob_loss_recommended?: number | null;
+            /** Effective Scenarios */
+            effective_scenarios?: number | null;
+            /** Action */
+            action?: ("release" | "hold") | null;
+            /** Reason */
+            reason?: string | null;
+            /** Method */
+            method?: string | null;
+            /** Note */
+            note?: string | null;
+        };
+        /** Replan */
+        Replan: {
+            source: components["schemas"]["DataSource"];
+            /** Error */
+            error?: string | null;
+            /**
+             * Units
+             * @default []
+             */
+            units: {
+                [key: string]: unknown;
+            }[];
+            /** Mean Gain True Expected Profit */
+            mean_gain_true_expected_profit?: number | null;
+            /** Gain Ci95 */
+            gain_ci95?: [
+                number,
+                number
+            ] | null;
+            /** Units With Gain */
+            units_with_gain?: number | null;
+            /** Mean Gain Actual Path */
+            mean_gain_actual_path?: number | null;
         };
         /** Replay */
         Replay: {
@@ -1190,6 +1814,16 @@ export interface components {
                 [key: string]: components["schemas"]["PolicyWeek"];
             };
         };
+        /** RiskEvents */
+        RiskEvents: {
+            source: components["schemas"]["DataSource"];
+            /** Events */
+            events: components["schemas"]["PastEvent"][];
+            /** Destinations */
+            destinations: components["schemas"]["DestinationRisk"][];
+            /** Note */
+            note?: string | null;
+        };
         /**
          * Role
          * @enum {string}
@@ -1208,6 +1842,133 @@ export interface components {
             check: string;
             /** Value */
             value?: string | null;
+        };
+        /** ScoredOffer */
+        ScoredOffer: {
+            source: components["schemas"]["DataSource"];
+            /**
+             * Error
+             * @description Why the offer could not be scored
+             */
+            error?: string | null;
+            /**
+             * Product Keys
+             * @description Choices when the product is unclear
+             * @default []
+             */
+            product_keys: string[];
+            /**
+             * Weeks
+             * @description Weeks that can be planned
+             * @default []
+             */
+            weeks: string[];
+            /**
+             * Instruments
+             * @description Contracts modelled here
+             * @default []
+             */
+            instruments: components["schemas"]["Instrument"][];
+            /** Position Id */
+            position_id?: string | null;
+            /** Product Key */
+            product_key?: string | null;
+            /** Destination */
+            destination?: string | null;
+            product?: components["schemas"]["Product"] | null;
+            /** Week Start */
+            week_start?: string | null;
+            instrument?: components["schemas"]["Instrument"] | null;
+            /** Qty Per Night */
+            qty_per_night?: number | null;
+            /** Units */
+            units?: number | null;
+            /** Unit Cost */
+            unit_cost?: number | null;
+            /** Price Multiplier */
+            price_multiplier?: number | null;
+            /** Release Days Before */
+            release_days_before?: number | null;
+            /** Release By */
+            release_by?: string | null;
+            /** Refund After Release */
+            refund_after_release?: number | null;
+            /** Pay Share Upfront */
+            pay_share_upfront?: number | null;
+            /** Capital */
+            capital?: number | null;
+            /** Expected Profit */
+            expected_profit?: number | null;
+            /** Profit P50 */
+            profit_p50?: number | null;
+            /** Prob Loss */
+            prob_loss?: number | null;
+            /** Cvar95 Loss */
+            cvar95_loss?: number | null;
+            /**
+             * Value Vs Free Sale
+             * @description Expected profit of the offer minus free sale, INR
+             */
+            value_vs_free_sale?: number | null;
+            /**
+             * Walk Away Unit Cost
+             * @description Unit cost at which the offer is worth exactly free sale
+             */
+            walk_away_unit_cost?: number | null;
+            /**
+             * Target Unit Cost
+             * @description Unit cost at which the worst 5% breaks even against free sale
+             */
+            target_unit_cost?: number | null;
+            verdict?: components["schemas"]["OfferVerdict"] | null;
+            plan_impact?: components["schemas"]["PlanImpact"] | null;
+            /** Scenarios */
+            scenarios?: number | null;
+            /** Assumptions */
+            assumptions?: string | null;
+            /** Index */
+            index: number;
+            /** Chosen */
+            chosen: boolean;
+        };
+        /** Sensitivity */
+        Sensitivity: {
+            source: components["schemas"]["DataSource"];
+            /** Error */
+            error?: string | null;
+            /** Position Id */
+            position_id?: string | null;
+            /** Positions */
+            positions?: number | null;
+            /**
+             * Rows
+             * @default []
+             */
+            rows: components["schemas"]["SensitivityRow"][];
+            /** Method */
+            method?: string | null;
+        };
+        /** SensitivityRow */
+        SensitivityRow: {
+            /** Expected Profit */
+            expected_profit: number;
+            /** Profit P50 */
+            profit_p50: number;
+            /** Prob Loss */
+            prob_loss: number;
+            /**
+             * Cvar95 Loss
+             * @description Average loss in the worst 5%; negative is a profit
+             */
+            cvar95_loss: number;
+            /** Parameter */
+            parameter: string;
+            /** Change */
+            change: number;
+            /** Label */
+            label: string;
+            /** Change Vs Baseline */
+            change_vs_baseline?: number | null;
         };
         /** SignupRequest */
         SignupRequest: {
@@ -1360,6 +2121,35 @@ export interface components {
             /** Seconds */
             seconds: number;
         };
+        /** SyntheticPlan */
+        SyntheticPlan: {
+            /** World */
+            world: string;
+            /**
+             * Origin
+             * Format: date
+             */
+            origin: string;
+            /** Planned Expected Profit */
+            planned_expected_profit: number;
+            /** True Expected Profit */
+            true_expected_profit: number;
+            /** Actual Path Profit */
+            actual_path_profit: number;
+        };
+        /** SyntheticProfits */
+        SyntheticProfits: {
+            /** Label */
+            label: string;
+            /** Plans */
+            plans: components["schemas"]["SyntheticPlan"][];
+            /** True Over Planned */
+            true_over_planned: number;
+            /** Actual Over Planned */
+            actual_over_planned: number;
+            /** Plans With Actual Below Planned */
+            plans_with_actual_below_planned: number;
+        };
         /** TaskReport */
         TaskReport: {
             /** Task */
@@ -1440,6 +2230,11 @@ export interface components {
              * @default false
              */
             current_terms: boolean;
+            /**
+             * Min Take Share
+             * @description Direct contracts: share of units paid even if unsold
+             */
+            min_take_share?: number | null;
             /** Expected Profit */
             expected_profit?: number | null;
             /** Profit P50 */
@@ -1476,6 +2271,14 @@ export interface components {
              * @description Where the contract-term assumptions are written down
              */
             assumptions: string;
+        };
+        /** TrackRecord */
+        TrackRecord: {
+            source: components["schemas"]["DataSource"];
+            /** Error */
+            error?: string | null;
+            forecasts?: components["schemas"]["ForecastRecord"] | null;
+            profits?: components["schemas"]["ProfitRecord"] | null;
         };
         /** UploadedDatasets */
         UploadedDatasets: {
@@ -1956,6 +2759,263 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    compareOffers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OffersRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfferComparison"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getReleaseAdvice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                position_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReleaseAdvice"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getExplanation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                position_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Explanation"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getDirectContracts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectCandidates"];
+                };
+            };
+        };
+    };
+    getSensitivity: {
+        parameters: {
+            query?: {
+                position_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sensitivity"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getRiskEvents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiskEvents"];
+                };
+            };
+        };
+    };
+    getFareOutlook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                route: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FareOutlook"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getTrackRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackRecord"];
+                };
+            };
+        };
+    };
+    getReplan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Replan"];
+                };
+            };
+        };
+    };
+    getPledges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pledges"];
                 };
             };
         };

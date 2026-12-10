@@ -306,6 +306,183 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/offers/compare:
+    post:
+      summary: Compare Offers
+      description: Score up to 12 offers and pick the best set within budget and risk limit.
+      operationId: compareOffers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OffersRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OfferComparison'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/positions/{position_id}/release-advice:
+    get:
+      summary: Release Advice
+      operationId: getReleaseAdvice
+      parameters:
+      - name: position_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Position Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReleaseAdvice'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/positions/{position_id}/explanation:
+    get:
+      summary: Explanation
+      operationId: getExplanation
+      parameters:
+      - name: position_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Position Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Explanation'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/direct-contracts:
+    get:
+      summary: Direct Contracts
+      operationId: getDirectContracts
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DirectCandidates'
+  /api/sensitivity:
+    get:
+      summary: Sensitivity
+      operationId: getSensitivity
+      parameters:
+      - name: position_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Position Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sensitivity'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/risk-events:
+    get:
+      summary: Risk Events
+      operationId: getRiskEvents
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiskEvents'
+  /api/fares/{route}:
+    get:
+      summary: Fare Outlook
+      operationId: getFareOutlook
+      parameters:
+      - name: route
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Route
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FareOutlook'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/track-record:
+    get:
+      summary: Track Record
+      operationId: getTrackRecord
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackRecord'
+  /api/replan:
+    get:
+      summary: Replan
+      operationId: getReplan
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Replan'
+  /api/pledges:
+    get:
+      summary: Pledges
+      operationId: getPledges
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pledges'
   /api/positions/{position_id}/pricing:
     get:
       summary: Pricing
@@ -441,6 +618,27 @@ paths:
                 $ref: '#/components/schemas/Ledger'
 components:
   schemas:
+    Accuracy:
+      properties:
+        lot_nights:
+          type: integer
+          title: Lot Nights
+        coverage_p10_p90:
+          type: number
+          title: Coverage P10 P90
+        bias:
+          type: number
+          title: Bias
+        wape:
+          type: number
+          title: Wape
+      type: object
+      required:
+      - lot_nights
+      - coverage_p10_p90
+      - bias
+      - wape
+      title: Accuracy
     Allocation:
       properties:
         source:
@@ -766,6 +964,196 @@ components:
       - action
       - reason
       title: DecisionRequest
+    DestinationAccuracy:
+      properties:
+        lot_nights:
+          type: integer
+          title: Lot Nights
+        coverage_p10_p90:
+          type: number
+          title: Coverage P10 P90
+        bias:
+          type: number
+          title: Bias
+        wape:
+          type: number
+          title: Wape
+        destination:
+          type: string
+          title: Destination
+        on_target:
+          type: boolean
+          title: On Target
+      type: object
+      required:
+      - lot_nights
+      - coverage_p10_p90
+      - bias
+      - wape
+      - destination
+      - on_target
+      title: DestinationAccuracy
+    DestinationRisk:
+      properties:
+        destination:
+          type: string
+          title: Destination
+        weekly_probability:
+          type: number
+          title: Weekly Probability
+        past_disruptions:
+          type: integer
+          title: Past Disruptions
+        median_demand_ratio:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Median Demand Ratio
+      type: object
+      required:
+      - destination
+      - weekly_probability
+      - past_disruptions
+      title: DestinationRisk
+    DirectCandidate:
+      properties:
+        position_id:
+          type: string
+          title: Position Id
+        product_key:
+          type: string
+          title: Product Key
+        destination:
+          type: string
+          title: Destination
+        week_start:
+          type: string
+          format: date
+          title: Week Start
+        current_instrument:
+          $ref: '#/components/schemas/Instrument'
+        current_expected_profit:
+          type: number
+          title: Current Expected Profit
+        current_cvar95_loss:
+          type: number
+          title: Current Cvar95 Loss
+        direct_qty_per_night:
+          type: integer
+          title: Direct Qty Per Night
+        direct_unit_cost:
+          type: number
+          title: Direct Unit Cost
+        min_take_units:
+          type: integer
+          title: Min Take Units
+        direct_capital:
+          type: number
+          title: Direct Capital
+        direct_expected_profit:
+          type: number
+          title: Direct Expected Profit
+        direct_profit_p50:
+          type: number
+          title: Direct Profit P50
+        direct_prob_loss:
+          type: number
+          title: Direct Prob Loss
+        direct_cvar95_loss:
+          type: number
+          title: Direct Cvar95 Loss
+        gain:
+          type: number
+          title: Gain
+        break_even_unit_cost:
+          type: number
+          title: Break Even Unit Cost
+      type: object
+      required:
+      - position_id
+      - product_key
+      - destination
+      - week_start
+      - current_instrument
+      - current_expected_profit
+      - current_cvar95_loss
+      - direct_qty_per_night
+      - direct_unit_cost
+      - min_take_units
+      - direct_capital
+      - direct_expected_profit
+      - direct_profit_p50
+      - direct_prob_loss
+      - direct_cvar95_loss
+      - gain
+      - break_even_unit_cost
+      title: DirectCandidate
+    DirectCandidates:
+      properties:
+        source:
+          $ref: '#/components/schemas/DataSource'
+        synthetic:
+          type: boolean
+          title: Synthetic
+        candidates:
+          items:
+            $ref: '#/components/schemas/DirectCandidate'
+          type: array
+          title: Candidates
+        lots_checked:
+          type: integer
+          title: Lots Checked
+        terms:
+          additionalProperties:
+            type: number
+          type: object
+          title: Terms
+        note:
+          type: string
+          title: Note
+        assumptions:
+          type: string
+          title: Assumptions
+      type: object
+      required:
+      - source
+      - synthetic
+      - candidates
+      - lots_checked
+      - terms
+      - note
+      - assumptions
+      title: DirectCandidates
+    Driver:
+      properties:
+        driver:
+          type: string
+          title: Driver
+        label:
+          type: string
+          title: Label
+        effect:
+          type: number
+          title: Effect
+        effect_share_of_average:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Effect Share Of Average
+        direction:
+          type: string
+          enum:
+          - up
+          - down
+          - none
+          title: Direction
+      type: object
+      required:
+      - driver
+      - label
+      - effect
+      - direction
+      title: Driver
     Elasticity:
       properties:
         estimate:
@@ -792,6 +1180,214 @@ components:
       - method
       - nights
       title: Elasticity
+    EventPreset:
+      properties:
+        destination:
+          type: string
+          title: Destination
+        demand_shock:
+          type: number
+          title: Demand Shock
+        days:
+          type: integer
+          title: Days
+        kind:
+          type: string
+          title: Kind
+      type: object
+      required:
+      - destination
+      - demand_shock
+      - days
+      - kind
+      title: EventPreset
+    Explanation:
+      properties:
+        source:
+          $ref: '#/components/schemas/DataSource'
+        position_id:
+          type: string
+          title: Position Id
+        error:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Error
+        series:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Series
+        unit:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Unit
+        average_week:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Average Week
+        series_forecast_p50:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Series Forecast P50
+        lot_demand_p50:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Lot Demand P50
+        drivers:
+          items:
+            $ref: '#/components/schemas/Driver'
+          type: array
+          title: Drivers
+          default: []
+        text:
+          items:
+            type: string
+          type: array
+          title: Text
+          default: []
+        method:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Method
+      type: object
+      required:
+      - source
+      - position_id
+      title: Explanation
+    FareDeparture:
+      properties:
+        departure_date:
+          type: string
+          format: date
+          title: Departure Date
+        days_before:
+          type: integer
+          title: Days Before
+        fare:
+          type: number
+          title: Fare
+        p10:
+          type: number
+          title: P10
+        p50:
+          type: number
+          title: P50
+        p90:
+          type: number
+          title: P90
+        change_p50:
+          type: number
+          title: Change P50
+        hint:
+          type: string
+          title: Hint
+      type: object
+      required:
+      - departure_date
+      - days_before
+      - fare
+      - p10
+      - p50
+      - p90
+      - change_p50
+      - hint
+      title: FareDeparture
+    FareOutlook:
+      properties:
+        source:
+          $ref: '#/components/schemas/TaskSource'
+        error:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Error
+        routes:
+          items:
+            type: string
+          type: array
+          title: Routes
+          description: Choices when the route is unknown
+          default: []
+        data:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Data
+        currency:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Currency
+        route:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Route
+        as_of:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: As Of
+        horizon_days:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Horizon Days
+        median_change_p50:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Median Change P50
+        share_rising:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Share Rising
+        hint:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Hint
+        departures:
+          items:
+            $ref: '#/components/schemas/FareDeparture'
+          type: array
+          title: Departures
+          default: []
+        model:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Model
+      type: object
+      required:
+      - source
+      title: FareOutlook
+    ForecastRecord:
+      properties:
+        label:
+          type: string
+          title: Label
+        overall:
+          $ref: '#/components/schemas/Accuracy'
+        by_destination:
+          items:
+            $ref: '#/components/schemas/DestinationAccuracy'
+          type: array
+          title: By Destination
+      type: object
+      required:
+      - label
+      - overall
+      - by_destination
+      title: ForecastRecord
     FrontierPoint:
       properties:
         budget:
@@ -1042,6 +1638,12 @@ components:
           type: string
           format: date
           title: As Of
+        note:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Note
+          description: Show above the table when set
         positions:
           items:
             $ref: '#/components/schemas/MonitoredPosition'
@@ -1169,6 +1771,59 @@ components:
       - source
       - position_id
       title: NegotiationBrief
+    OfferComparison:
+      properties:
+        source:
+          $ref: '#/components/schemas/DataSource'
+        error:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Error
+        offers:
+          items:
+            $ref: '#/components/schemas/ScoredOffer'
+          type: array
+          title: Offers
+          default: []
+        chosen:
+          items:
+            type: integer
+          type: array
+          title: Chosen
+          default: []
+        before:
+          anyOf:
+          - $ref: '#/components/schemas/PlanState'
+          - type: 'null'
+        after:
+          anyOf:
+          - $ref: '#/components/schemas/PlanState'
+          - type: 'null'
+        budget:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Budget
+        risk_limit:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Risk Limit
+        method:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Method
+        seconds:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Seconds
+      type: object
+      required:
+      - source
+      title: OfferComparison
     OfferEvaluation:
       properties:
         source:
@@ -1308,6 +1963,12 @@ components:
           - type: 'null'
           title: Walk Away Unit Cost
           description: Unit cost at which the offer is worth exactly free sale
+        target_unit_cost:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Target Unit Cost
+          description: Unit cost at which the worst 5% breaks even against free sale
         verdict:
           anyOf:
           - $ref: '#/components/schemas/OfferVerdict'
@@ -1399,6 +2060,19 @@ components:
       - take
       - decline
       title: OfferVerdict
+    OffersRequest:
+      properties:
+        offers:
+          items:
+            $ref: '#/components/schemas/OfferRequest'
+          type: array
+          maxItems: 12
+          minItems: 1
+          title: Offers
+      type: object
+      required:
+      - offers
+      title: OffersRequest
     OpportunityCell:
       properties:
         destination:
@@ -1495,6 +2169,52 @@ components:
       - on_track
       - ahead
       title: PaceStatus
+    PastEvent:
+      properties:
+        event_id:
+          type: string
+          title: Event Id
+        kind:
+          type: string
+          title: Kind
+        name:
+          type: string
+          title: Name
+        destination:
+          type: string
+          title: Destination
+        starts_on:
+          type: string
+          format: date
+          title: Starts On
+        ends_on:
+          type: string
+          format: date
+          title: Ends On
+        days:
+          type: integer
+          title: Days
+        demand_ratio:
+          type: number
+          title: Demand Ratio
+        demand_change:
+          type: number
+          title: Demand Change
+        preset:
+          $ref: '#/components/schemas/EventPreset'
+      type: object
+      required:
+      - event_id
+      - kind
+      - name
+      - destination
+      - starts_on
+      - ends_on
+      - days
+      - demand_ratio
+      - demand_change
+      - preset
+      title: PastEvent
     PlanImpact:
       properties:
         replaces:
@@ -1549,6 +2269,91 @@ components:
       - risk_limit
       - within_risk_limit
       title: PlanImpact
+    PlanState:
+      properties:
+        expected_profit:
+          type: number
+          title: Expected Profit
+        profit_p50:
+          type: number
+          title: Profit P50
+        prob_loss:
+          type: number
+          maximum: 1.0
+          minimum: 0.0
+          title: Prob Loss
+        cvar95_loss:
+          type: number
+          title: Cvar95 Loss
+          description: Average loss in the worst 5%; negative is a profit
+        capital:
+          type: number
+          title: Capital
+      type: object
+      required:
+      - expected_profit
+      - profit_p50
+      - prob_loss
+      - cvar95_loss
+      - capital
+      title: PlanState
+    PledgeResult:
+      properties:
+        scope:
+          type: string
+          title: Scope
+        units:
+          type: integer
+          title: Units
+        pinball_without:
+          type: number
+          title: Pinball Without
+        pinball_with:
+          type: number
+          title: Pinball With
+        change:
+          type: number
+          title: Change
+        difference_ci95:
+          prefixItems:
+          - type: number
+          - type: number
+          type: array
+          maxItems: 2
+          minItems: 2
+          title: Difference Ci95
+        significant:
+          type: boolean
+          title: Significant
+      type: object
+      required:
+      - scope
+      - units
+      - pinball_without
+      - pinball_with
+      - change
+      - difference_ci95
+      - significant
+      title: PledgeResult
+    Pledges:
+      properties:
+        source:
+          $ref: '#/components/schemas/DataSource'
+        error:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Error
+        results:
+          items:
+            $ref: '#/components/schemas/PledgeResult'
+          type: array
+          title: Results
+          default: []
+      type: object
+      required:
+      - source
+      title: Pledges
     PolicyWeek:
       properties:
         cumulative_profit:
@@ -1681,6 +2486,19 @@ components:
           type: array
           title: Missing Data
           default: []
+        product_key:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Product Key
+          description: Pass to the offer evaluator
+        week_start:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Week Start
+          description: Pass to the offer evaluator
       type: object
       required:
       - id
@@ -1820,6 +2638,17 @@ components:
       - hotel
       - air
       title: Product
+    ProfitRecord:
+      properties:
+        synthetic:
+          $ref: '#/components/schemas/SyntheticProfits'
+        real_hotels:
+          $ref: '#/components/schemas/RealProfits'
+      type: object
+      required:
+      - synthetic
+      - real_hotels
+      title: ProfitRecord
     Quantiles:
       properties:
         p10:
@@ -1840,6 +2669,63 @@ components:
       - p50
       - p90
       title: Quantiles
+    RealPlan:
+      properties:
+        origin:
+          type: string
+          format: date
+          title: Origin
+        hotels:
+          items:
+            type: string
+          type: array
+          title: Hotels
+        planned_expected_profit:
+          type: number
+          title: Planned Expected Profit
+        realised_profit:
+          type: number
+          title: Realised Profit
+        forecast_coverage_p10_p90:
+          additionalProperties:
+            type: number
+          type: object
+          title: Forecast Coverage P10 P90
+      type: object
+      required:
+      - origin
+      - hotels
+      - planned_expected_profit
+      - realised_profit
+      - forecast_coverage_p10_p90
+      title: RealPlan
+    RealProfits:
+      properties:
+        label:
+          type: string
+          title: Label
+        currency:
+          type: string
+          title: Currency
+        plans:
+          items:
+            $ref: '#/components/schemas/RealPlan'
+          type: array
+          title: Plans
+        realised_over_planned:
+          type: number
+          title: Realised Over Planned
+        plans_with_realised_below_planned:
+          type: integer
+          title: Plans With Realised Below Planned
+      type: object
+      required:
+      - label
+      - currency
+      - plans
+      - realised_over_planned
+      - plans_with_realised_below_planned
+      title: RealProfits
     Rebuild:
       properties:
         source:
@@ -1887,6 +2773,172 @@ components:
       - switched
       - verdict
       title: Rebuild
+    ReleaseAdvice:
+      properties:
+        source:
+          $ref: '#/components/schemas/DataSource'
+        position_id:
+          type: string
+          title: Position Id
+        error:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Error
+          description: Set when no contract is held
+        instrument:
+          anyOf:
+          - $ref: '#/components/schemas/Instrument'
+          - type: 'null'
+        week_start:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Week Start
+        booked_to_date:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Booked To Date
+        expected_to_date:
+          anyOf:
+          - $ref: '#/components/schemas/Quantiles'
+          - type: 'null'
+        release_by:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Release By
+        days_to_release:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Days To Release
+        current_units:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Current Units
+        can_release:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Can Release
+        recommended_units:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Recommended Units
+        release_units:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Release Units
+        expected_profit_hold:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Expected Profit Hold
+        expected_profit_recommended:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Expected Profit Recommended
+        expected_profit_change:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Expected Profit Change
+        prob_loss_hold:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Prob Loss Hold
+        prob_loss_recommended:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Prob Loss Recommended
+        effective_scenarios:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Effective Scenarios
+        action:
+          anyOf:
+          - type: string
+            enum:
+            - release
+            - hold
+          - type: 'null'
+          title: Action
+        reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Reason
+        method:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Method
+        note:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Note
+      type: object
+      required:
+      - source
+      - position_id
+      title: ReleaseAdvice
+    Replan:
+      properties:
+        source:
+          $ref: '#/components/schemas/DataSource'
+        error:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Error
+        units:
+          items:
+            additionalProperties: true
+            type: object
+          type: array
+          title: Units
+          default: []
+        mean_gain_true_expected_profit:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Mean Gain True Expected Profit
+        gain_ci95:
+          anyOf:
+          - prefixItems:
+            - type: number
+            - type: number
+            type: array
+            maxItems: 2
+            minItems: 2
+          - type: 'null'
+          title: Gain Ci95
+        units_with_gain:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Units With Gain
+        mean_gain_actual_path:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Mean Gain Actual Path
+      type: object
+      required:
+      - source
+      title: Replan
     Replay:
       properties:
         synthetic:
@@ -1958,6 +3010,31 @@ components:
       - events
       - policies
       title: ReplayWeek
+    RiskEvents:
+      properties:
+        source:
+          $ref: '#/components/schemas/DataSource'
+        events:
+          items:
+            $ref: '#/components/schemas/PastEvent'
+          type: array
+          title: Events
+        destinations:
+          items:
+            $ref: '#/components/schemas/DestinationRisk'
+          type: array
+          title: Destinations
+        note:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Note
+      type: object
+      required:
+      - source
+      - events
+      - destinations
+      title: RiskEvents
     Role:
       type: string
       enum:
@@ -1990,6 +3067,256 @@ components:
       required:
       - check
       title: RowError
+    ScoredOffer:
+      properties:
+        source:
+          $ref: '#/components/schemas/DataSource'
+        error:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Error
+          description: Why the offer could not be scored
+        product_keys:
+          items:
+            type: string
+          type: array
+          title: Product Keys
+          description: Choices when the product is unclear
+          default: []
+        weeks:
+          items:
+            type: string
+            format: date
+          type: array
+          title: Weeks
+          description: Weeks that can be planned
+          default: []
+        instruments:
+          items:
+            $ref: '#/components/schemas/Instrument'
+          type: array
+          title: Instruments
+          description: Contracts modelled here
+          default: []
+        position_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Position Id
+        product_key:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Product Key
+        destination:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Destination
+        product:
+          anyOf:
+          - $ref: '#/components/schemas/Product'
+          - type: 'null'
+        week_start:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Week Start
+        instrument:
+          anyOf:
+          - $ref: '#/components/schemas/Instrument'
+          - type: 'null'
+        qty_per_night:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Qty Per Night
+        units:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Units
+        unit_cost:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Unit Cost
+        price_multiplier:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Price Multiplier
+        release_days_before:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Release Days Before
+        release_by:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Release By
+        refund_after_release:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Refund After Release
+        pay_share_upfront:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Pay Share Upfront
+        capital:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Capital
+        expected_profit:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Expected Profit
+        profit_p50:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Profit P50
+        prob_loss:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Prob Loss
+        cvar95_loss:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Cvar95 Loss
+        value_vs_free_sale:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Value Vs Free Sale
+          description: Expected profit of the offer minus free sale, INR
+        walk_away_unit_cost:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Walk Away Unit Cost
+          description: Unit cost at which the offer is worth exactly free sale
+        target_unit_cost:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Target Unit Cost
+          description: Unit cost at which the worst 5% breaks even against free sale
+        verdict:
+          anyOf:
+          - $ref: '#/components/schemas/OfferVerdict'
+          - type: 'null'
+        plan_impact:
+          anyOf:
+          - $ref: '#/components/schemas/PlanImpact'
+          - type: 'null'
+        scenarios:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Scenarios
+        assumptions:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Assumptions
+        index:
+          type: integer
+          title: Index
+        chosen:
+          type: boolean
+          title: Chosen
+      type: object
+      required:
+      - source
+      - index
+      - chosen
+      title: ScoredOffer
+    Sensitivity:
+      properties:
+        source:
+          $ref: '#/components/schemas/DataSource'
+        error:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Error
+        position_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Position Id
+        positions:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Positions
+        rows:
+          items:
+            $ref: '#/components/schemas/SensitivityRow'
+          type: array
+          title: Rows
+          default: []
+        method:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Method
+      type: object
+      required:
+      - source
+      title: Sensitivity
+    SensitivityRow:
+      properties:
+        expected_profit:
+          type: number
+          title: Expected Profit
+        profit_p50:
+          type: number
+          title: Profit P50
+        prob_loss:
+          type: number
+          maximum: 1.0
+          minimum: 0.0
+          title: Prob Loss
+        cvar95_loss:
+          type: number
+          title: Cvar95 Loss
+          description: Average loss in the worst 5%; negative is a profit
+        parameter:
+          type: string
+          title: Parameter
+        change:
+          type: number
+          title: Change
+        label:
+          type: string
+          title: Label
+        change_vs_baseline:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Change Vs Baseline
+      type: object
+      required:
+      - expected_profit
+      - profit_p50
+      - prob_loss
+      - cvar95_loss
+      - parameter
+      - change
+      - label
+      title: SensitivityRow
     SignupRequest:
       properties:
         name:
@@ -2253,6 +3580,59 @@ components:
       - cvar95_change
       - seconds
       title: StressResult
+    SyntheticPlan:
+      properties:
+        world:
+          type: string
+          title: World
+        origin:
+          type: string
+          format: date
+          title: Origin
+        planned_expected_profit:
+          type: number
+          title: Planned Expected Profit
+        true_expected_profit:
+          type: number
+          title: True Expected Profit
+        actual_path_profit:
+          type: number
+          title: Actual Path Profit
+      type: object
+      required:
+      - world
+      - origin
+      - planned_expected_profit
+      - true_expected_profit
+      - actual_path_profit
+      title: SyntheticPlan
+    SyntheticProfits:
+      properties:
+        label:
+          type: string
+          title: Label
+        plans:
+          items:
+            $ref: '#/components/schemas/SyntheticPlan'
+          type: array
+          title: Plans
+        true_over_planned:
+          type: number
+          title: True Over Planned
+        actual_over_planned:
+          type: number
+          title: Actual Over Planned
+        plans_with_actual_below_planned:
+          type: integer
+          title: Plans With Actual Below Planned
+      type: object
+      required:
+      - label
+      - plans
+      - true_over_planned
+      - actual_over_planned
+      - plans_with_actual_below_planned
+      title: SyntheticProfits
     TaskReport:
       properties:
         task:
@@ -2411,6 +3791,12 @@ components:
           type: boolean
           title: Current Terms
           default: false
+        min_take_share:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Min Take Share
+          description: 'Direct contracts: share of units paid even if unsold'
         expected_profit:
           anyOf:
           - type: number
@@ -2481,6 +3867,27 @@ components:
       - options
       - assumptions
       title: TermValue
+    TrackRecord:
+      properties:
+        source:
+          $ref: '#/components/schemas/DataSource'
+        error:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Error
+        forecasts:
+          anyOf:
+          - $ref: '#/components/schemas/ForecastRecord'
+          - type: 'null'
+        profits:
+          anyOf:
+          - $ref: '#/components/schemas/ProfitRecord'
+          - type: 'null'
+      type: object
+      required:
+      - source
+      title: TrackRecord
     UploadedDatasets:
       properties:
         kinds:

@@ -17,7 +17,7 @@ def create_server(http: httpx.Client | None = None) -> MCPServer:
         http = httpx.Client(
             base_url=os.getenv("INVENTORY_API", "http://127.0.0.1:8000"),
             headers={"Authorization": f"Bearer {os.environ['INVENTORY_TOKEN']}"},
-            timeout=30,
+            timeout=60,  # the first fare outlook fits a model
         )
 
     def call(method: str, path: str, **kwargs) -> Any:
@@ -127,6 +127,53 @@ def create_server(http: httpx.Client | None = None) -> MCPServer:
         """Expected units and profit at each selling price. Elasticity is validated on
         synthetic data only: pass on the `caution` field."""
         return call("GET", f"/api/positions/{lot(position_id)}/pricing")
+
+    @server.tool()
+    def compare_offers(offers: list[dict]) -> dict:
+        """Pick the best set of 1 to 12 supplier offers within budget and risk limit. Each offer
+        takes the same fields as `evaluate_offer`. Commits nothing."""
+        return call("POST", "/api/offers/compare", json={"offers": offers})
+
+    @server.tool()
+    def get_release_advice(position_id: str) -> dict:
+        """Whether to hand units back on a held contract, given bookings to date."""
+        return call("GET", f"/api/positions/{lot(position_id)}/release-advice")
+
+    @server.tool()
+    def explain_forecast(position_id: str) -> dict:
+        """What drives the demand forecast for one position."""
+        return call("GET", f"/api/positions/{lot(position_id)}/explanation")
+
+    @server.tool()
+    def get_direct_contract_candidates() -> dict:
+        """Hotel lots where a direct contract would pay. Its terms are ASSUMED: pass on the
+        `note` and each row's `break_even_unit_cost`."""
+        return call("GET", "/api/direct-contracts")
+
+    @server.tool()
+    def get_sensitivity(position_id: str | None = None) -> dict:
+        """Profit when unit cost, free-sale cost or release days move by 10%, for one position
+        or the whole portfolio."""
+        params = {"position_id": lot(position_id)} if position_id else {}
+        return call("GET", "/api/sensitivity", params=params)
+
+    @server.tool()
+    def get_past_events() -> dict:
+        """Past disruptions and festivals with their measured demand change (simulated)."""
+        return call("GET", "/api/risk-events")
+
+    @server.tool()
+    def get_fare_outlook(route: str) -> dict:
+        """Fares seven days ahead on a US route such as DFW-ORD, in US dollars. REAL DATA,
+        public, research and education use only, not TBO data."""
+        if not route.replace("-", "").isalnum():
+            raise ToolError("invalid route")
+        return call("GET", f"/api/fares/{route}")
+
+    @server.tool()
+    def get_track_record() -> dict:
+        """How past forecasts and planned profits compare with what happened."""
+        return call("GET", "/api/track-record")
 
     @server.tool()
     def get_decisions() -> dict:

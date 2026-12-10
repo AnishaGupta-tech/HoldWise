@@ -1,0 +1,406 @@
+{
+  "source": "synthetic",
+  "events": [
+    {
+      "event_id": "SIN-festival-5",
+      "kind": "festival",
+      "name": "Synthetic festival SIN 5",
+      "destination": "SIN",
+      "starts_on": "2026-04-09",
+      "ends_on": "2026-04-15",
+      "days": 7,
+      "demand_ratio": 1.353,
+      "demand_change": 0.353,
+      "preset": {
+        "destination": "SIN",
+        "demand_shock": 1.35,
+        "days": 7,
+        "kind": "festival"
+      }
+    },
+    {
+      "event_id": "SIN-festival-4",
+      "kind": "festival",
+      "name": "Synthetic festival SIN 4",
+      "destination": "SIN",
+      "starts_on": "2026-02-26",
+      "ends_on": "2026-03-04",
+      "days": 7,
+      "demand_ratio": 0.705,
+      "demand_change": -0.295,
+      "preset": {
+        "destination": "SIN",
+        "demand_shock": 0.7,
+        "days": 7,
+        "kind": "festival"
+      }
+    },
+    {
+      "event_id": "SIN-disruption-2",
+      "kind": "disruption",
+      "name": "Synthetic disruption SIN 2",
+      "destination": "SIN",
+      "starts_on": "2026-02-17",
+      "ends_on": "2026-03-14",
+      "days": 26,
+      "demand_ratio": 0.459,
+      "demand_change": -0.541,
+      "preset": {
+        "destination": "SIN",
+        "demand_shock": 0.46,
+        "days": 26,
+        "kind": "disruption"
+      }
+    },
+    {
+      "event_id": "DXB-disruption-0",
+      "kind": "disruption",
+      "name": "Synthetic disruption DXB 0",
+      "destination": "DXB",
+      "starts_on": "2026-01-06",
+      "ends_on": "2026-01-24",
+      "days": 19,
+      "demand_ratio": 0.653,
+      "demand_change": -0.347,
+      "preset": {
+        "destination": "DXB",
+        "demand_shock": 0.65,
+        "days": 19,
+        "kind": "disruption"
+      }
+    },
+    {
+      "event_id": "BKK-festival-1",
+      "kind": "festival",
+      "name": "Synthetic festival BKK 1",
+      "destination": "BKK",
+      "starts_on": "2025-11-19",
+      "ends_on": "2025-11-25",
+      "days": 7,
+      "demand_ratio": 1.572,
+      "demand_change": 0.572,
+      "preset": {
+        "destination": "BKK",
+        "demand_shock": 1.57,
+        "days": 7,
+        "kind": "festival"
+      }
+    },
+    {
+      "event_id": "DXB-disruption-3",
+      "kind": "disruption",
+      "name": "Synthetic disruption DXB 3",
+      "destination": "DXB",
+      "starts_on": "2025-11-13",
+      "ends_on": "2025-11-20",
+      "days": 8,
+      "demand_ratio": 0.999,
+      "demand_change": -0.001,
+      "preset": {
+        "destination": "DXB",
+        "demand_shock": 1.0,
+        "days": 8,
+        "kind": "disruption"
+      }
+    },
+    {
+      "event_id": "SIN-festival-3",
+      "kind": "festival",
+      "name": "Synthetic festival SIN 3",
+      "destination": "SIN",
+      "starts_on": "2025-11-03",
+      "ends_on": "2025-11-09",
+      "days": 7,
+      "demand_ratio": 1.301,
+      "demand_change": 0.301,
+      "preset": {
+        "destination": "SIN",
+        "demand_shock": 1.3,
+        "days": 7,
+        "kind": "festival"
+      }
+    },
+    {
+      "event_id": "DXB-disruption-1",
+      "kind": "disruption",
+      "name": "Synthetic disruption DXB 1",
+      "destination": "DXB",
+      "starts_on": "2025-10-12",
+      "ends_on": "2025-10-28",
+      "days": 17,
+      "demand_ratio": 0.538,
+      "demand_change": -0.462,
+      "preset": {
+        "destination": "DXB",
+        "demand_shock": 0.54,
+        "days": 17,
+        "kind": "disruption"
+      }
+    },
+    {
+      "event_id": "SIN-disruption-0",
+      "kind": "disruption",
+      "name": "Synthetic disruption SIN 0",
+      "destination": "SIN",
+      "starts_on": "2025-07-01",
+      "ends_on": "2025-07-15",
+      "days": 15,
+      "demand_ratio": 0.738,
+      "demand_change": -0.262,
+      "preset": {
+        "destination": "SIN",
+        "demand_shock": 0.74,
+        "days": 15,
+        "kind": "disruption"
+      }
+    },
+    {
+      "event_id": "BKK-disruption-0",
+      "kind": "disruption",
+      "name": "Synthetic disruption BKK 0",
+      "destination": "BKK",
+      "starts_on": "2025-05-08",
+      "ends_on": "2025-05-25",
+      "days": 18,
+      "demand_ratio": 0.455,
+      "demand_change": -0.545,
+      "preset": {
+        "destination": "BKK",
+        "demand_shock": 0.45,
+        "days": 18,
+        "kind": "disruption"
+      }
+    },
+    {
+      "event_id": "SIN-festival-1",
+      "kind": "festival",
+      "name": "Synthetic festival SIN 1",
+      "destination": "SIN",
+      "starts_on": "2025-04-29",
+      "ends_on": "2025-05-05",
+      "days": 7,
+      "demand_ratio": 1.493,
+      "demand_change": 0.493,
+      "preset": {
+        "destination": "SIN",
+        "demand_shock": 1.49,
+        "days": 7,
+        "kind": "festival"
+      }
+    },
+    {
+      "event_id": "BKK-festival-2",
+      "kind": "festival",
+      "name": "Synthetic festival BKK 2",
+      "destination": "BKK",
+      "starts_on": "2025-04-27",
+      "ends_on": "2025-05-03",
+      "days": 7,
+      "demand_ratio": 1.748,
+      "demand_change": 0.748,
+      "preset": {
+        "destination": "BKK",
+        "demand_shock": 1.75,
+        "days": 7,
+        "kind": "festival"
+      }
+    },
+    {
+      "event_id": "DXB-disruption-4",
+      "kind": "disruption",
+      "name": "Synthetic disruption DXB 4",
+      "destination": "DXB",
+      "starts_on": "2025-03-14",
+      "ends_on": "2025-04-05",
+      "days": 23,
+      "demand_ratio": 0.467,
+      "demand_change": -0.533,
+      "preset": {
+        "destination": "DXB",
+        "demand_shock": 0.47,
+        "days": 23,
+        "kind": "disruption"
+      }
+    },
+    {
+      "event_id": "DXB-disruption-2",
+      "kind": "disruption",
+      "name": "Synthetic disruption DXB 2",
+      "destination": "DXB",
+      "starts_on": "2024-12-25",
+      "ends_on": "2025-01-18",
+      "days": 25,
+      "demand_ratio": 0.478,
+      "demand_change": -0.522,
+      "preset": {
+        "destination": "DXB",
+        "demand_shock": 0.48,
+        "days": 25,
+        "kind": "disruption"
+      }
+    },
+    {
+      "event_id": "BKK-festival-0",
+      "kind": "festival",
+      "name": "Synthetic festival BKK 0",
+      "destination": "BKK",
+      "starts_on": "2024-11-23",
+      "ends_on": "2024-11-29",
+      "days": 7,
+      "demand_ratio": 1.372,
+      "demand_change": 0.372,
+      "preset": {
+        "destination": "BKK",
+        "demand_shock": 1.37,
+        "days": 7,
+        "kind": "festival"
+      }
+    },
+    {
+      "event_id": "IST-festival-0",
+      "kind": "festival",
+      "name": "Synthetic festival IST 0",
+      "destination": "IST",
+      "starts_on": "2024-08-17",
+      "ends_on": "2024-08-23",
+      "days": 7,
+      "demand_ratio": 1.221,
+      "demand_change": 0.221,
+      "preset": {
+        "destination": "IST",
+        "demand_shock": 1.22,
+        "days": 7,
+        "kind": "festival"
+      }
+    },
+    {
+      "event_id": "SIN-festival-0",
+      "kind": "festival",
+      "name": "Synthetic festival SIN 0",
+      "destination": "SIN",
+      "starts_on": "2024-06-11",
+      "ends_on": "2024-06-17",
+      "days": 7,
+      "demand_ratio": 1.567,
+      "demand_change": 0.567,
+      "preset": {
+        "destination": "SIN",
+        "demand_shock": 1.57,
+        "days": 7,
+        "kind": "festival"
+      }
+    },
+    {
+      "event_id": "SIN-disruption-3",
+      "kind": "disruption",
+      "name": "Synthetic disruption SIN 3",
+      "destination": "SIN",
+      "starts_on": "2024-05-24",
+      "ends_on": "2024-06-14",
+      "days": 22,
+      "demand_ratio": 0.859,
+      "demand_change": -0.141,
+      "preset": {
+        "destination": "SIN",
+        "demand_shock": 0.86,
+        "days": 22,
+        "kind": "disruption"
+      }
+    },
+    {
+      "event_id": "IST-festival-1",
+      "kind": "festival",
+      "name": "Synthetic festival IST 1",
+      "destination": "IST",
+      "starts_on": "2024-05-17",
+      "ends_on": "2024-05-23",
+      "days": 7,
+      "demand_ratio": 1.452,
+      "demand_change": 0.452,
+      "preset": {
+        "destination": "IST",
+        "demand_shock": 1.45,
+        "days": 7,
+        "kind": "festival"
+      }
+    },
+    {
+      "event_id": "SIN-disruption-5",
+      "kind": "disruption",
+      "name": "Synthetic disruption SIN 5",
+      "destination": "SIN",
+      "starts_on": "2024-03-31",
+      "ends_on": "2024-04-26",
+      "days": 27,
+      "demand_ratio": 0.712,
+      "demand_change": -0.288,
+      "preset": {
+        "destination": "SIN",
+        "demand_shock": 0.71,
+        "days": 27,
+        "kind": "disruption"
+      }
+    },
+    {
+      "event_id": "SIN-disruption-1",
+      "kind": "disruption",
+      "name": "Synthetic disruption SIN 1",
+      "destination": "SIN",
+      "starts_on": "2024-03-26",
+      "ends_on": "2024-04-09",
+      "days": 15,
+      "demand_ratio": 0.631,
+      "demand_change": -0.369,
+      "preset": {
+        "destination": "SIN",
+        "demand_shock": 0.63,
+        "days": 15,
+        "kind": "disruption"
+      }
+    },
+    {
+      "event_id": "SIN-festival-2",
+      "kind": "festival",
+      "name": "Synthetic festival SIN 2",
+      "destination": "SIN",
+      "starts_on": "2024-02-14",
+      "ends_on": "2024-02-20",
+      "days": 7,
+      "demand_ratio": 1.515,
+      "demand_change": 0.515,
+      "preset": {
+        "destination": "SIN",
+        "demand_shock": 1.52,
+        "days": 7,
+        "kind": "festival"
+      }
+    }
+  ],
+  "destinations": [
+    {
+      "destination": "BKK",
+      "weekly_probability": 0.0211,
+      "past_disruptions": 1,
+      "median_demand_ratio": 0.455
+    },
+    {
+      "destination": "DXB",
+      "weekly_probability": 0.1077,
+      "past_disruptions": 5,
+      "median_demand_ratio": 0.538
+    },
+    {
+      "destination": "IST",
+      "weekly_probability": 0.0,
+      "past_disruptions": 0,
+      "median_demand_ratio": null
+    },
+    {
+      "destination": "SIN",
+      "weekly_probability": 0.123,
+      "past_disruptions": 5,
+      "median_demand_ratio": 0.712
+    }
+  ],
+  "note": null
+}

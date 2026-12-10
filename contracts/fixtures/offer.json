@@ -25,6 +25,7 @@
   "cvar95_loss": -1976454.65,
   "value_vs_free_sale": 2828148.85,
   "walk_away_unit_cost": 24547.72,
+  "target_unit_cost": 23944.25,
   "verdict": "take",
   "plan_impact": {
     "replaces": "air_series",

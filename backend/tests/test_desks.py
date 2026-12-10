@@ -117,6 +117,16 @@ def app(tmp_path, engine):
         ("ingest_rejected", models.Ingest),
         ("rebuild", models.Rebuild),
         ("allocation_model", models.Allocation),
+        ("offers", models.OfferComparison),
+        ("release_advice", models.ReleaseAdvice),
+        ("direct_contracts", models.DirectCandidates),
+        ("sensitivity", models.Sensitivity),
+        ("explanation", models.Explanation),
+        ("risk_events", models.RiskEvents),
+        ("fare_outlook", models.FareOutlook),
+        ("track_record", models.TrackRecord),
+        ("replan", models.Replan),
+        ("pledges", models.Pledges),
     ],
 )
 def test_fixtures_match_the_contract(name, model):
@@ -239,3 +249,44 @@ def test_unclear_offer_lists_the_choices():
     unclear = fixture("offer_unclear")
     assert unclear["error"] and unclear["verdict"] is None
     assert unclear["product_keys"] or unclear["weeks"] or unclear["instruments"]
+
+
+NEW_READS = {
+    "direct-contracts": ("direct_contract_candidates", "direct_contracts", models.DirectCandidates),
+    "risk-events": ("risk_events", "risk_events", models.RiskEvents),
+    "track-record": ("track_record", "track_record", models.TrackRecord),
+    "replan": ("replan", "replan", models.Replan),
+    "pledges": ("pledges", "pledges", models.Pledges),
+}
+
+
+@pytest.mark.parametrize("path", NEW_READS)
+def test_new_reads_serve_the_engine(app, engine, path):
+    method, name, model = NEW_READS[path]
+    setattr(engine, method, lambda: model.model_validate(fixture(name)))
+    assert sign_in(app, "viewer").get(f"/api/{path}").status_code == 200
+
+
+def test_offer_comparison_takes_one_to_twelve(app, engine):
+    engine.evaluate_offers = lambda offers: models.OfferComparison.model_validate(fixture("offers"))
+    viewer = sign_in(app, "viewer")
+    assert viewer.post("/api/offers/compare", json={"offers": [OFFER]}).status_code == 200
+    for count in (0, 13):
+        body = {"offers": [OFFER] * count}
+        assert viewer.post("/api/offers/compare", json=body).status_code == 422
+
+
+def test_only_tables_that_are_used_can_be_uploaded():
+    from app.engine import ModelEngine
+
+    kinds = ModelEngine.upload_kinds(None)
+    assert kinds == ["bookings", "inventory_snapshots", "supplier_terms"]
+
+
+def test_only_rupee_files_are_accepted(tmp_path):
+    from app.engine import ModelEngine
+
+    path = tmp_path / "bookings.csv"
+    path.write_text("booking_id,currency\n1,EUR\n")
+    result = ModelEngine.ingest(None, str(path), "bookings", None)
+    assert not result.accepted and "EUR" in result.errors[0]

@@ -31,7 +31,9 @@
         "Median demand is above the allotment",
         "Most of the block can be returned by release date"
       ],
-      "missing_data": []
+      "missing_data": [],
+      "product_key": null,
+      "week_start": null
     },
     {
       "id": "HTL-BKK-02",
@@ -58,7 +60,9 @@
         "Low case still covers most of the block",
         "Guaranteed rate is below the free sale rate"
       ],
-      "missing_data": []
+      "missing_data": [],
+      "product_key": null,
+      "week_start": null
     },
     {
       "id": "AIR-DEL-DXB-03",
@@ -85,7 +89,9 @@
         "Deposit limits money at risk",
         "Thin margin, so exposure is kept small"
       ],
-      "missing_data": []
+      "missing_data": [],
+      "product_key": null,
+      "week_start": null
     },
     {
       "id": "HTL-IST-04",
@@ -112,7 +118,9 @@
         "Demand range is too wide to justify committing",
         "Free sale keeps the margin without risk"
       ],
-      "missing_data": []
+      "missing_data": [],
+      "product_key": null,
+      "week_start": null
     },
     {
       "id": "HTL-SIN-05",
@@ -139,7 +147,9 @@
         "Supply tightens around the travel week",
         "Release terms cap the loss"
       ],
-      "missing_data": []
+      "missing_data": [],
+      "product_key": null,
+      "week_start": null
     },
     {
       "id": "HTL-BKK-06",
@@ -168,7 +178,9 @@
       "missing_data": [
         "booking history",
         "sold-out dates"
-      ]
+      ],
+      "product_key": null,
+      "week_start": null
     }
   ]
 }

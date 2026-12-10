@@ -19,23 +19,34 @@ from app.models import (
     DecisionAction,
     DecisionRecord,
     DecisionRequest,
+    DirectCandidates,
+    Explanation,
+    FareOutlook,
     Ingest,
     Ledger,
     LoginRequest,
     Monitor,
     NegotiationBrief,
+    OfferComparison,
     OfferEvaluation,
     OfferRequest,
+    OffersRequest,
     OpportunityMap,
+    Pledges,
     Portfolio,
     PositionDetail,
     Pricing,
     Product,
     Rebuild,
+    ReleaseAdvice,
+    Replan,
+    RiskEvents,
+    Sensitivity,
     SignupRequest,
     StressRequest,
     StressResult,
     TermValue,
+    TrackRecord,
     UploadedDatasets,
     Verdict,
 )
@@ -240,6 +251,55 @@ def create_app(
     def evaluate_offer(request: OfferRequest) -> OfferEvaluation:
         """Score a supplier's offer against free sale and the current plan. Changes nothing."""
         return engine.evaluate_offer(request)
+
+    @app.post("/api/offers/compare", operation_id="compareOffers", dependencies=read)
+    def compare_offers(request: OffersRequest) -> OfferComparison:
+        """Score up to 12 offers and pick the best set within budget and risk limit."""
+        return engine.evaluate_offers(request.offers)
+
+    @app.get(
+        "/api/positions/{position_id}/release-advice",
+        operation_id="getReleaseAdvice",
+        dependencies=read,
+    )
+    def release_advice(position_id: str) -> ReleaseAdvice:
+        return found(engine.release_advice(position_id))
+
+    @app.get(
+        "/api/positions/{position_id}/explanation",
+        operation_id="getExplanation",
+        dependencies=read,
+    )
+    def explanation(position_id: str) -> Explanation:
+        return found(engine.explain(position_id))
+
+    @app.get("/api/direct-contracts", operation_id="getDirectContracts", dependencies=read)
+    def direct_contracts() -> DirectCandidates:
+        return engine.direct_contract_candidates()
+
+    @app.get("/api/sensitivity", operation_id="getSensitivity", dependencies=read)
+    def sensitivity(position_id: str | None = None) -> Sensitivity:
+        return engine.sensitivity(position_id)
+
+    @app.get("/api/risk-events", operation_id="getRiskEvents", dependencies=read)
+    def risk_events() -> RiskEvents:
+        return engine.risk_events()
+
+    @app.get("/api/fares/{route}", operation_id="getFareOutlook", dependencies=read)
+    def fare_outlook(route: str) -> FareOutlook:
+        return engine.fare_outlook(route)
+
+    @app.get("/api/track-record", operation_id="getTrackRecord", dependencies=read)
+    def track_record() -> TrackRecord:
+        return engine.track_record()
+
+    @app.get("/api/replan", operation_id="getReplan", dependencies=read)
+    def replan() -> Replan:
+        return engine.replan()
+
+    @app.get("/api/pledges", operation_id="getPledges", dependencies=read)
+    def pledges() -> Pledges:
+        return engine.pledges()
 
     @app.get("/api/positions/{position_id}/pricing", operation_id="getPricing", dependencies=read)
     def pricing(position_id: str) -> Pricing:

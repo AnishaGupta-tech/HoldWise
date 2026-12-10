@@ -7,6 +7,10 @@ export function rupees(value: number): string {
   return `₹${Math.round(value).toLocaleString("en-IN")}`;
 }
 
+/** ASSUMED fixed rates, for public datasets priced in other currencies. */
+export const INR_PER_USD = 90;
+export const INR_PER_EUR = 100;
+
 export function day(value: string): string {
   return new Date(`${value}T00:00:00`).toLocaleDateString("en-GB", {
     day: "numeric", month: "short", year: "numeric",

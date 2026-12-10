@@ -1,0 +1,79 @@
+{
+  "source": "synthetic",
+  "error": null,
+  "position_id": null,
+  "positions": 151,
+  "rows": [
+    {
+      "expected_profit": 62187220.69,
+      "profit_p50": 62199226.28,
+      "prob_loss": 0.0,
+      "cvar95_loss": -58403013.92,
+      "parameter": "baseline",
+      "change": 0.0,
+      "label": "baseline",
+      "change_vs_baseline": 0.0
+    },
+    {
+      "expected_profit": 87531222.87,
+      "profit_p50": 87544849.73,
+      "prob_loss": 0.0,
+      "cvar95_loss": -83414493.85,
+      "parameter": "unit_cost",
+      "change": -0.1,
+      "label": "contract unit costs -10%",
+      "change_vs_baseline": 0.4075
+    },
+    {
+      "expected_profit": 36843218.51,
+      "profit_p50": 36776881.56,
+      "prob_loss": 0.0,
+      "cvar95_loss": -33351222.11,
+      "parameter": "unit_cost",
+      "change": 0.1,
+      "label": "contract unit costs +10%",
+      "change_vs_baseline": -0.4075
+    },
+    {
+      "expected_profit": 32775618.18,
+      "profit_p50": 32746084.98,
+      "prob_loss": 0.0,
+      "cvar95_loss": -29152802.62,
+      "parameter": "free_sale_cost_share",
+      "change": -0.1,
+      "label": "free-sale cost share -10%",
+      "change_vs_baseline": -0.473
+    },
+    {
+      "expected_profit": 91598823.19,
+      "profit_p50": 91678330.61,
+      "prob_loss": 0.0,
+      "cvar95_loss": -87564835.33,
+      "parameter": "free_sale_cost_share",
+      "change": 0.1,
+      "label": "free-sale cost share +10%",
+      "change_vs_baseline": 0.473
+    },
+    {
+      "expected_profit": 62199008.05,
+      "profit_p50": 62164623.03,
+      "prob_loss": 0.0,
+      "cvar95_loss": -58463060.74,
+      "parameter": "release_days",
+      "change": -0.1,
+      "label": "release days before travel -10%",
+      "change_vs_baseline": 0.0002
+    },
+    {
+      "expected_profit": 62162853.33,
+      "profit_p50": 62065838.38,
+      "prob_loss": 0.0,
+      "cvar95_loss": -58359626.13,
+      "parameter": "release_days",
+      "change": 0.1,
+      "label": "release days before travel +10%",
+      "change_vs_baseline": -0.0004
+    }
+  ],
+  "method": "held positions re-scored on the plan's demand scenarios with one input changed at a time; quantities and prices fixed (no re-optimisation)"
+}

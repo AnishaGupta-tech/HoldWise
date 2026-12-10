@@ -1,0 +1,73 @@
+{
+  "source": "synthetic",
+  "error": null,
+  "offers": [
+    {
+      "source": "synthetic",
+      "error": null,
+      "product_keys": [],
+      "weeks": [],
+      "instruments": [],
+      "position_id": "A-DEL-IST-2026-06-22",
+      "product_key": "A-DEL-IST:economy",
+      "destination": "IST",
+      "product": "air",
+      "week_start": "2026-06-22",
+      "instrument": "air_series",
+      "qty_per_night": 129,
+      "units": 903,
+      "unit_cost": 21320.0,
+      "price_multiplier": 1.0,
+      "release_days_before": 30,
+      "release_by": "2026-05-23",
+      "refund_after_release": 0.5,
+      "pay_share_upfront": 0.25,
+      "capital": 4812990.0,
+      "expected_profit": 2828148.85,
+      "profit_p50": 2871725.76,
+      "prob_loss": 0.0,
+      "cvar95_loss": -1976454.65,
+      "value_vs_free_sale": 2828148.85,
+      "walk_away_unit_cost": 24547.72,
+      "target_unit_cost": 23944.25,
+      "verdict": "take",
+      "plan_impact": {
+        "replaces": "air_series",
+        "capital_before": 60672206.0,
+        "capital_after": 60672206.0,
+        "budget": 60673048.8,
+        "within_budget": true,
+        "expected_profit_before": 62187220.69,
+        "expected_profit_after": 60746553.08,
+        "cvar95_loss_before": -58403013.92,
+        "cvar95_loss_after": -56984958.84,
+        "cvar95_change": 1418055.08,
+        "risk_limit": 3033652.44,
+        "within_risk_limit": true
+      },
+      "scenarios": 200,
+      "assumptions": "ml/reports/synthetic_assumptions.md",
+      "index": 0,
+      "chosen": false
+    }
+  ],
+  "chosen": [],
+  "before": {
+    "expected_profit": 62187220.69,
+    "profit_p50": 62199226.28,
+    "prob_loss": 0.0,
+    "cvar95_loss": -58403013.92,
+    "capital": 60672206.0
+  },
+  "after": {
+    "expected_profit": 62187220.69,
+    "profit_p50": 62199226.28,
+    "prob_loss": 0.0,
+    "cvar95_loss": -58403013.92,
+    "capital": 60672206.0
+  },
+  "budget": 60673048.8,
+  "risk_limit": 3033652.44,
+  "method": "every subset of the offers, at most one contract per lot, scored on the same demand scenarios; the subset with the highest expected profit within the budget and the CVaR95 limit",
+  "seconds": 0.01
+}

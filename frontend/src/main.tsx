@@ -8,6 +8,7 @@ import { AllocatorPage } from "./pages/AllocatorPage";
 import { ContractsPage } from "./pages/ContractsPage";
 import { DataHubPage } from "./pages/DataHubPage";
 import { DisruptionPage } from "./pages/DisruptionPage";
+import { FaresPage } from "./pages/FaresPage";
 import { LedgerPage } from "./pages/LedgerPage";
 import { ModelLabPage } from "./pages/ModelLabPage";
 import { MonitorPage } from "./pages/MonitorPage";
@@ -42,6 +43,7 @@ createRoot(document.getElementById("root")!).render(
             <Route path="/disruption" element={<DisruptionPage />} />
             <Route path="/supplier/:id?" element={<SupplierPage />} />
             <Route path="/pricing/:id?" element={<PricingPage />} />
+            <Route path="/fares" element={<FaresPage />} />
             <Route path="/data" element={<DataHubPage />} />
             <Route path="*" element={<Page title="Page not found"><Empty icon="search">This page does not exist. <Link to="/">Back to the portfolio</Link></Empty></Page>} />
           </Routes>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { type Instrument, type Monitor, type Portfolio, useApi } from "../api";
+import { type DirectCandidates, type Instrument, type Monitor, type Portfolio, useApi } from "../api";
 import { BarList } from "../components/charts";
 import { CsvButton, Figures, Load, Page, Section, Segments, SourceTag, Terms, Waiting } from "../components/ui";
 import { day, downloadCsv, instrumentName, rupees, share } from "../format";
@@ -37,6 +37,39 @@ function Scorecard({ rows }: { rows: Row[] }) {
             <td className="num">{s.behind ? <span className="pill behind">{s.behind}</span> : "–"}</td></tr>
         ))}</tbody>
       </table></div>
+    </Section>
+  );
+}
+
+function DirectContracts() {
+  const { data, error, reload } = useApi<DirectCandidates>("/direct-contracts");
+  const [all, setAll] = useState(false);
+  return (
+    <Section flush title="Where a direct contract would pay" note="Direct-contract terms are ASSUMED, not quoted by any hotel."
+      aside={data && <SourceTag source={data.source} />}>
+      <Load data={data} error={error} retry={reload}>
+        {(d) => d.candidates.length === 0 ? <p className="muted pad">No lot gains from a direct contract. {d.note}</p> : (
+          <>
+            <p className="muted pad">{d.candidates.length} of {d.lots_checked} lots checked gain. {d.note}</p>
+            <div className="scroll"><table>
+              <thead><tr><th>Position</th><th>Current terms</th><th className="num">Units a night</th><th className="num">Direct unit cost</th>
+                <th className="num">Break-even unit cost</th><th className="num">Gain</th><th className="num">Worst 5%: now → direct</th></tr></thead>
+              <tbody>{d.candidates.slice(0, all ? undefined : 10).map((c) => (
+                <tr key={c.position_id}>
+                  <td><Link to={`/supplier/${c.position_id}`}>{c.destination}</Link><small>Week of {day(c.week_start)}</small></td>
+                  <td><Terms instrument={c.current_instrument} /></td>
+                  <td className="num">{c.direct_qty_per_night}<small>at least {c.min_take_units} units paid</small></td>
+                  <td className="num">{rupees(c.direct_unit_cost)}</td>
+                  <td className="num">{rupees(c.break_even_unit_cost)}</td>
+                  <td className="num up">{rupees(c.gain)}</td>
+                  <td className="num">{rupees(c.current_cvar95_loss)} → {rupees(c.direct_cvar95_loss)}</td>
+                </tr>
+              ))}</tbody>
+            </table></div>
+            {d.candidates.length > 10 && <p className="pad"><button type="button" className="button small" onClick={() => setAll(!all)}>{all ? "Show top 10" : `Show all ${d.candidates.length}`}</button></p>}
+          </>
+        )}
+      </Load>
     </Section>
   );
 }
@@ -105,6 +138,7 @@ export function ContractsPage() {
                 </Section>
                 <Scorecard rows={all} />
               </div>
+              {p.source !== "sample" && <DirectContracts />}
             </>
           );
         }}

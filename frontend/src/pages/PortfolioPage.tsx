@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { type Instrument, type Monitor, type Portfolio, type Position, useApi } from "../api";
 import { Inbox } from "../components/Inbox";
+import { SensitivityCard } from "../components/insights";
 import { Icon } from "../components/brand";
 import { BarList, Donut, type Slice } from "../components/charts";
 import { CsvButton, Empty, Figures, Load, Page, Section, Segments, SourceTag, Terms } from "../components/ui";
@@ -156,6 +157,7 @@ export function PortfolioPage() {
               <Releases portfolio={portfolio} />
             </div>
             <Positions positions={portfolio.positions} />
+            {portfolio.source !== "sample" && <SensitivityCard />}
           </>
         )}
       </Load>

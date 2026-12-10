@@ -39,6 +39,7 @@
   "cvar95_loss": null,
   "value_vs_free_sale": null,
   "walk_away_unit_cost": null,
+  "target_unit_cost": null,
   "verdict": null,
   "plan_impact": null,
   "scenarios": null,

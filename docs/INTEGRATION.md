@@ -36,7 +36,7 @@ make mock    # mock service on :8100, invented bookings
 
 ## Assistants (Model Context Protocol)
 
-Eleven tools: portfolio, position, opportunities, allocation plan, decision ledger, position monitor, disruption stress test, contract terms, supplier-offer evaluation, negotiation brief, price grid. None records a decision or changes data. The token's role applies; the last six need `ENGINE=model`.
+Nineteen tools: portfolio, position, opportunities, allocation plan, decision ledger, position monitor, disruption stress test, contract terms, supplier-offer evaluation, offer comparison, negotiation brief, price grid, release advice, forecast explanation, direct-contract candidates, sensitivity, past events, fare outlook, track record. None records a decision or changes data. The token's role applies; all but the first five need `ENGINE=model`.
 
 ```bash
 make user NAME=assistant ROLE=viewer
@@ -97,7 +97,7 @@ uv run python -m engine.backtest          # writes data/processed/engine/plan_se
 | `datasets()` | none | list of `{source, dataset_id, tables {kind: {file, rows, coverage}}, active}` |
 | `rebuild(dataset_id)` | id from `ingest` | `source: "uploaded", dataset_id, switched, as_of, verdict, reasons[], lots, positions, seconds`; afterwards every method above answers from the uploaded data |
 
-Demo for the Data hub: `uv run python scripts/demo_upload.py` writes the Resort Hotel's bookings to `data/processed/demo/resort_bookings.csv` and ASSUMED contract terms to `ml/demo/resort_supplier_terms.csv` (committed). Upload both with the same dataset id (kinds `bookings` and `supplier_terms`) and rebuild: verdict `ready`, 62 positions on 130 lots, in EUR. The terms are the synthetic world's cost shares times each room type's median rate, not real supplier terms. Uploaded lot ids are `<product_key with : as ->-<week>` (for example `PT-RESORT-A-2017-12-04`).
+Demo for the Data hub: `uv run python scripts/demo_upload.py` writes the Resort Hotel's bookings to `data/processed/demo/resort_bookings.csv` and ASSUMED contract terms to `data/processed/demo/resort_supplier_terms_inr.csv`, both in rupees at an assumed ₹100 per euro (the API rejects other currencies). Upload both with the same dataset id (kinds `bookings` and `supplier_terms`) and rebuild: verdict `ready`, 62 positions on 130 lots. The terms are the synthetic world's cost shares times each room type's median rate, not real supplier terms. Uploaded lot ids are `<product_key with : as ->-<week>` (for example `PT-RESORT-A-2017-12-04`).
 
 Synthetic contract terms are assumptions: `ml/reports/synthetic_assumptions.md`. Elasticity
 (used by `pricing`) has only been validated on synthetic data.

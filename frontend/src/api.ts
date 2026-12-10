@@ -25,6 +25,16 @@ export type UploadedDatasets = S["UploadedDatasets"];
 export type Rebuild = S["Rebuild"];
 export type OfferEvaluation = S["OfferEvaluation"];
 export type OfferRequest = S["OfferRequest"];
+export type OfferComparison = S["OfferComparison"];
+export type ReleaseAdvice = S["ReleaseAdvice"];
+export type DirectCandidates = S["DirectCandidates"];
+export type Sensitivity = S["Sensitivity"];
+export type Explanation = S["Explanation"];
+export type RiskEvents = S["RiskEvents"];
+export type FareOutlook = S["FareOutlook"];
+export type TrackRecord = S["TrackRecord"];
+export type Replan = S["Replan"];
+export type Pledges = S["Pledges"];
 
 /** A written note from ml/reports, opened as text in a new tab. */
 export const note = (name: string) => `/api/reports/${name}`;

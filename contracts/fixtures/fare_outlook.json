@@ -1,0 +1,1756 @@
+{
+  "source": "real data",
+  "error": null,
+  "routes": [],
+  "data": "US airfares 2026 (public; research and education use only; not TBO data)",
+  "currency": "USD",
+  "route": "DFW-ORD",
+  "as_of": "2026-09-30",
+  "horizon_days": 7,
+  "median_change_p50": 0.0007,
+  "share_rising": 0.5862,
+  "hint": "No clear fare move expected over the next week.",
+  "departures": [
+    {
+      "departure_date": "2026-10-07",
+      "days_before": 7,
+      "fare": 178.0,
+      "p10": 142.78,
+      "p50": 189.6,
+      "p90": 211.67,
+      "change_p50": 0.0652,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-10-08",
+      "days_before": 8,
+      "fare": 176.0,
+      "p10": 143.95,
+      "p50": 187.47,
+      "p90": 211.52,
+      "change_p50": 0.0652,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-10-09",
+      "days_before": 9,
+      "fare": 156.0,
+      "p10": 136.01,
+      "p50": 174.68,
+      "p90": 195.18,
+      "change_p50": 0.1197,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-10-10",
+      "days_before": 10,
+      "fare": 155.0,
+      "p10": 132.23,
+      "p50": 167.82,
+      "p90": 189.97,
+      "change_p50": 0.0827,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-10-11",
+      "days_before": 11,
+      "fare": 198.0,
+      "p10": 164.3,
+      "p50": 204.37,
+      "p90": 235.18,
+      "change_p50": 0.0322,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-10-12",
+      "days_before": 12,
+      "fare": 156.0,
+      "p10": 136.98,
+      "p50": 168.82,
+      "p90": 193.36,
+      "change_p50": 0.0822,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-10-13",
+      "days_before": 13,
+      "fare": 123.0,
+      "p10": 98.09,
+      "p50": 142.29,
+      "p90": 164.07,
+      "change_p50": 0.1568,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-10-14",
+      "days_before": 14,
+      "fare": 128.0,
+      "p10": 103.55,
+      "p50": 145.77,
+      "p90": 167.54,
+      "change_p50": 0.1389,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-10-15",
+      "days_before": 15,
+      "fare": 156.0,
+      "p10": 120.75,
+      "p50": 155.98,
+      "p90": 192.01,
+      "change_p50": -0.0001,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-10-16",
+      "days_before": 16,
+      "fare": 142.0,
+      "p10": 116.08,
+      "p50": 152.55,
+      "p90": 177.66,
+      "change_p50": 0.0743,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-10-17",
+      "days_before": 17,
+      "fare": 128.0,
+      "p10": 101.77,
+      "p50": 145.77,
+      "p90": 167.37,
+      "change_p50": 0.1389,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-10-18",
+      "days_before": 18,
+      "fare": 142.0,
+      "p10": 125.29,
+      "p50": 161.28,
+      "p90": 178.97,
+      "change_p50": 0.1358,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-10-19",
+      "days_before": 19,
+      "fare": 135.0,
+      "p10": 111.74,
+      "p50": 148.41,
+      "p90": 173.29,
+      "change_p50": 0.0994,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-10-20",
+      "days_before": 20,
+      "fare": 73.0,
+      "p10": 71.64,
+      "p50": 108.02,
+      "p90": 136.04,
+      "change_p50": 0.4797,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-10-21",
+      "days_before": 21,
+      "fare": 73.0,
+      "p10": 71.64,
+      "p50": 103.06,
+      "p90": 134.44,
+      "change_p50": 0.4118,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-10-22",
+      "days_before": 22,
+      "fare": 94.0,
+      "p10": 90.98,
+      "p50": 115.08,
+      "p90": 147.57,
+      "change_p50": 0.2242,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-10-23",
+      "days_before": 23,
+      "fare": 86.0,
+      "p10": 85.81,
+      "p50": 113.11,
+      "p90": 145.71,
+      "change_p50": 0.3152,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-10-24",
+      "days_before": 24,
+      "fare": 76.0,
+      "p10": 73.47,
+      "p50": 105.82,
+      "p90": 131.22,
+      "change_p50": 0.3924,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-10-25",
+      "days_before": 25,
+      "fare": 139.0,
+      "p10": 130.85,
+      "p50": 167.23,
+      "p90": 188.58,
+      "change_p50": 0.2031,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-10-26",
+      "days_before": 26,
+      "fare": 125.0,
+      "p10": 107.53,
+      "p50": 137.86,
+      "p90": 159.28,
+      "change_p50": 0.1029,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-10-27",
+      "days_before": 27,
+      "fare": 77.0,
+      "p10": 61.03,
+      "p50": 95.48,
+      "p90": 126.61,
+      "change_p50": 0.2399,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-10-28",
+      "days_before": 28,
+      "fare": 58.0,
+      "p10": 53.06,
+      "p50": 81.46,
+      "p90": 107.37,
+      "change_p50": 0.4044,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-10-29",
+      "days_before": 29,
+      "fare": 94.0,
+      "p10": 66.19,
+      "p50": 94.59,
+      "p90": 132.29,
+      "change_p50": 0.0063,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-10-30",
+      "days_before": 30,
+      "fare": 104.0,
+      "p10": 78.56,
+      "p50": 104.44,
+      "p90": 131.18,
+      "change_p50": 0.0042,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-10-31",
+      "days_before": 31,
+      "fare": 94.0,
+      "p10": 64.69,
+      "p50": 94.59,
+      "p90": 130.46,
+      "change_p50": 0.0063,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-11-01",
+      "days_before": 32,
+      "fare": 87.0,
+      "p10": 61.95,
+      "p50": 88.43,
+      "p90": 125.03,
+      "change_p50": 0.0165,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-11-02",
+      "days_before": 33,
+      "fare": 94.0,
+      "p10": 65.85,
+      "p50": 94.59,
+      "p90": 132.31,
+      "change_p50": 0.0063,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-11-03",
+      "days_before": 34,
+      "fare": 58.0,
+      "p10": 52.98,
+      "p50": 81.46,
+      "p90": 104.59,
+      "change_p50": 0.4044,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-11-04",
+      "days_before": 35,
+      "fare": 58.0,
+      "p10": 52.97,
+      "p50": 81.46,
+      "p90": 103.73,
+      "change_p50": 0.4044,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-11-05",
+      "days_before": 36,
+      "fare": 73.0,
+      "p10": 55.74,
+      "p50": 88.37,
+      "p90": 116.98,
+      "change_p50": 0.2106,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-11-06",
+      "days_before": 37,
+      "fare": 86.0,
+      "p10": 64.27,
+      "p50": 95.2,
+      "p90": 126.41,
+      "change_p50": 0.107,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-11-07",
+      "days_before": 38,
+      "fare": 73.0,
+      "p10": 46.23,
+      "p50": 74.83,
+      "p90": 110.77,
+      "change_p50": 0.025,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-11-08",
+      "days_before": 39,
+      "fare": 114.0,
+      "p10": 86.52,
+      "p50": 116.34,
+      "p90": 152.23,
+      "change_p50": 0.0205,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-11-09",
+      "days_before": 40,
+      "fare": 102.0,
+      "p10": 64.05,
+      "p50": 102.05,
+      "p90": 129.43,
+      "change_p50": 0.0005,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-11-10",
+      "days_before": 41,
+      "fare": 73.0,
+      "p10": 54.48,
+      "p50": 90.56,
+      "p90": 111.84,
+      "change_p50": 0.2406,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-11-11",
+      "days_before": 42,
+      "fare": 73.0,
+      "p10": 54.48,
+      "p50": 90.56,
+      "p90": 111.88,
+      "change_p50": 0.2406,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-11-12",
+      "days_before": 43,
+      "fare": 73.0,
+      "p10": 55.55,
+      "p50": 90.56,
+      "p90": 116.14,
+      "change_p50": 0.2406,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-11-13",
+      "days_before": 44,
+      "fare": 104.0,
+      "p10": 75.28,
+      "p50": 104.18,
+      "p90": 128.81,
+      "change_p50": 0.0017,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-11-14",
+      "days_before": 45,
+      "fare": 73.0,
+      "p10": 55.16,
+      "p50": 90.54,
+      "p90": 116.12,
+      "change_p50": 0.2403,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-11-15",
+      "days_before": 46,
+      "fare": 87.0,
+      "p10": 68.75,
+      "p50": 97.9,
+      "p90": 134.78,
+      "change_p50": 0.1252,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-11-16",
+      "days_before": 47,
+      "fare": 94.0,
+      "p10": 63.27,
+      "p50": 94.16,
+      "p90": 128.57,
+      "change_p50": 0.0017,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-11-17",
+      "days_before": 48,
+      "fare": 58.0,
+      "p10": 53.6,
+      "p50": 80.31,
+      "p90": 102.78,
+      "change_p50": 0.3847,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-11-18",
+      "days_before": 49,
+      "fare": 58.0,
+      "p10": 53.6,
+      "p50": 80.31,
+      "p90": 102.83,
+      "change_p50": 0.3847,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-11-19",
+      "days_before": 50,
+      "fare": 92.0,
+      "p10": 61.06,
+      "p50": 92.96,
+      "p90": 125.7,
+      "change_p50": 0.0105,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-11-20",
+      "days_before": 51,
+      "fare": 139.0,
+      "p10": 95.66,
+      "p50": 138.94,
+      "p90": 153.94,
+      "change_p50": -0.0004,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-11-21",
+      "days_before": 52,
+      "fare": 104.0,
+      "p10": 69.82,
+      "p50": 104.18,
+      "p90": 124.3,
+      "change_p50": 0.0017,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-11-22",
+      "days_before": 53,
+      "fare": 114.0,
+      "p10": 74.55,
+      "p50": 113.75,
+      "p90": 137.46,
+      "change_p50": -0.0022,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-11-23",
+      "days_before": 54,
+      "fare": 104.0,
+      "p10": 76.88,
+      "p50": 105.32,
+      "p90": 137.52,
+      "change_p50": 0.0127,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-11-24",
+      "days_before": 55,
+      "fare": 114.0,
+      "p10": 68.1,
+      "p50": 115.03,
+      "p90": 133.59,
+      "change_p50": 0.009,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-11-25",
+      "days_before": 56,
+      "fare": 124.0,
+      "p10": 73.74,
+      "p50": 124.04,
+      "p90": 138.09,
+      "change_p50": 0.0003,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-11-26",
+      "days_before": 57,
+      "fare": 104.0,
+      "p10": 64.74,
+      "p50": 103.88,
+      "p90": 126.28,
+      "change_p50": -0.0012,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-11-27",
+      "days_before": 58,
+      "fare": 114.0,
+      "p10": 69.27,
+      "p50": 113.76,
+      "p90": 134.6,
+      "change_p50": -0.0021,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-11-28",
+      "days_before": 59,
+      "fare": 178.0,
+      "p10": 114.02,
+      "p50": 176.84,
+      "p90": 189.79,
+      "change_p50": -0.0065,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-11-29",
+      "days_before": 60,
+      "fare": 283.0,
+      "p10": 164.67,
+      "p50": 275.87,
+      "p90": 288.84,
+      "change_p50": -0.0252,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-11-30",
+      "days_before": 61,
+      "fare": 139.0,
+      "p10": 92.96,
+      "p50": 138.73,
+      "p90": 155.34,
+      "change_p50": -0.0019,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-12-01",
+      "days_before": 62,
+      "fare": 73.0,
+      "p10": 57.45,
+      "p50": 94.51,
+      "p90": 116.43,
+      "change_p50": 0.2947,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-12-02",
+      "days_before": 63,
+      "fare": 76.0,
+      "p10": 51.82,
+      "p50": 88.28,
+      "p90": 112.24,
+      "change_p50": 0.1615,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-12-03",
+      "days_before": 64,
+      "fare": 73.0,
+      "p10": 55.06,
+      "p50": 91.57,
+      "p90": 115.51,
+      "change_p50": 0.2544,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-12-04",
+      "days_before": 65,
+      "fare": 86.0,
+      "p10": 70.31,
+      "p50": 101.29,
+      "p90": 135.02,
+      "change_p50": 0.1778,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-12-05",
+      "days_before": 66,
+      "fare": 91.0,
+      "p10": 58.66,
+      "p50": 90.99,
+      "p90": 122.21,
+      "change_p50": -0.0001,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-12-06",
+      "days_before": 67,
+      "fare": 76.0,
+      "p10": 61.36,
+      "p50": 95.17,
+      "p90": 126.38,
+      "change_p50": 0.2523,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-12-07",
+      "days_before": 68,
+      "fare": 94.0,
+      "p10": 63.2,
+      "p50": 94.12,
+      "p90": 128.27,
+      "change_p50": 0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-12-08",
+      "days_before": 69,
+      "fare": 73.0,
+      "p10": 54.0,
+      "p50": 91.57,
+      "p90": 111.02,
+      "change_p50": 0.2544,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-12-09",
+      "days_before": 70,
+      "fare": 94.0,
+      "p10": 59.1,
+      "p50": 94.12,
+      "p90": 120.22,
+      "change_p50": 0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-12-10",
+      "days_before": 71,
+      "fare": 94.0,
+      "p10": 62.56,
+      "p50": 94.12,
+      "p90": 128.41,
+      "change_p50": 0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-12-11",
+      "days_before": 72,
+      "fare": 116.0,
+      "p10": 79.47,
+      "p50": 116.26,
+      "p90": 135.89,
+      "change_p50": 0.0023,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-12-12",
+      "days_before": 73,
+      "fare": 117.0,
+      "p10": 75.73,
+      "p50": 117.23,
+      "p90": 132.64,
+      "change_p50": 0.0019,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-12-13",
+      "days_before": 74,
+      "fare": 107.0,
+      "p10": 83.93,
+      "p50": 108.14,
+      "p90": 142.18,
+      "change_p50": 0.0107,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-12-14",
+      "days_before": 75,
+      "fare": 94.0,
+      "p10": 63.2,
+      "p50": 94.12,
+      "p90": 128.02,
+      "change_p50": 0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-12-15",
+      "days_before": 76,
+      "fare": 76.0,
+      "p10": 51.82,
+      "p50": 88.28,
+      "p90": 111.87,
+      "change_p50": 0.1615,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-12-16",
+      "days_before": 77,
+      "fare": 94.0,
+      "p10": 59.1,
+      "p50": 94.12,
+      "p90": 119.95,
+      "change_p50": 0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-12-17",
+      "days_before": 78,
+      "fare": 94.0,
+      "p10": 62.47,
+      "p50": 93.99,
+      "p90": 128.55,
+      "change_p50": -0.0001,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-12-18",
+      "days_before": 79,
+      "fare": 139.0,
+      "p10": 95.98,
+      "p50": 138.61,
+      "p90": 153.16,
+      "change_p50": -0.0028,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-12-19",
+      "days_before": 80,
+      "fare": 129.0,
+      "p10": 82.59,
+      "p50": 128.94,
+      "p90": 141.83,
+      "change_p50": -0.0005,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-12-20",
+      "days_before": 81,
+      "fare": 139.0,
+      "p10": 104.42,
+      "p50": 138.95,
+      "p90": 153.51,
+      "change_p50": -0.0003,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-12-21",
+      "days_before": 82,
+      "fare": 94.0,
+      "p10": 63.2,
+      "p50": 94.12,
+      "p90": 127.33,
+      "change_p50": 0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-12-22",
+      "days_before": 83,
+      "fare": 73.0,
+      "p10": 57.45,
+      "p50": 94.51,
+      "p90": 115.49,
+      "change_p50": 0.2947,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-12-23",
+      "days_before": 84,
+      "fare": 94.0,
+      "p10": 59.1,
+      "p50": 94.12,
+      "p90": 119.71,
+      "change_p50": 0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-12-24",
+      "days_before": 85,
+      "fare": 139.0,
+      "p10": 90.64,
+      "p50": 138.73,
+      "p90": 153.62,
+      "change_p50": -0.0019,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-12-25",
+      "days_before": 86,
+      "fare": 125.0,
+      "p10": 89.01,
+      "p50": 125.04,
+      "p90": 148.21,
+      "change_p50": 0.0003,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-12-26",
+      "days_before": 87,
+      "fare": 129.0,
+      "p10": 82.59,
+      "p50": 128.94,
+      "p90": 141.74,
+      "change_p50": -0.0005,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-12-27",
+      "days_before": 88,
+      "fare": 159.0,
+      "p10": 110.68,
+      "p50": 157.83,
+      "p90": 168.6,
+      "change_p50": -0.0074,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-12-28",
+      "days_before": 89,
+      "fare": 139.0,
+      "p10": 92.96,
+      "p50": 138.73,
+      "p90": 154.8,
+      "change_p50": -0.0019,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2026-12-29",
+      "days_before": 90,
+      "fare": 94.0,
+      "p10": 66.65,
+      "p50": 99.47,
+      "p90": 127.44,
+      "change_p50": 0.0582,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-12-30",
+      "days_before": 91,
+      "fare": 94.0,
+      "p10": 71.17,
+      "p50": 102.67,
+      "p90": 135.47,
+      "change_p50": 0.0922,
+      "hint": "likely to rise"
+    },
+    {
+      "departure_date": "2026-12-31",
+      "days_before": 92,
+      "fare": 126.0,
+      "p10": 81.44,
+      "p50": 125.81,
+      "p90": 141.5,
+      "change_p50": -0.0015,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-01",
+      "days_before": 93,
+      "fare": 129.0,
+      "p10": 88.09,
+      "p50": 128.88,
+      "p90": 146.61,
+      "change_p50": -0.0009,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-02",
+      "days_before": 94,
+      "fare": 155.0,
+      "p10": 103.32,
+      "p50": 154.41,
+      "p90": 172.92,
+      "change_p50": -0.0038,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-03",
+      "days_before": 95,
+      "fare": 159.0,
+      "p10": 111.2,
+      "p50": 157.83,
+      "p90": 168.73,
+      "change_p50": -0.0074,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-04",
+      "days_before": 96,
+      "fare": 149.0,
+      "p10": 100.28,
+      "p50": 148.71,
+      "p90": 164.18,
+      "change_p50": -0.0019,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-05",
+      "days_before": 97,
+      "fare": 94.0,
+      "p10": 59.07,
+      "p50": 94.12,
+      "p90": 119.33,
+      "change_p50": 0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-06",
+      "days_before": 98,
+      "fare": 102.0,
+      "p10": 63.27,
+      "p50": 102.13,
+      "p90": 119.14,
+      "change_p50": 0.0012,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-07",
+      "days_before": 99,
+      "fare": 104.0,
+      "p10": 71.67,
+      "p50": 104.0,
+      "p90": 124.64,
+      "change_p50": -0.0,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-08",
+      "days_before": 100,
+      "fare": 104.0,
+      "p10": 74.89,
+      "p50": 104.0,
+      "p90": 128.0,
+      "change_p50": -0.0,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-09",
+      "days_before": 101,
+      "fare": 94.0,
+      "p10": 61.59,
+      "p50": 94.12,
+      "p90": 125.39,
+      "change_p50": 0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-10",
+      "days_before": 102,
+      "fare": 129.0,
+      "p10": 88.09,
+      "p50": 128.4,
+      "p90": 141.17,
+      "change_p50": -0.0046,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-11",
+      "days_before": 103,
+      "fare": 94.0,
+      "p10": 63.39,
+      "p50": 94.12,
+      "p90": 126.82,
+      "change_p50": 0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-12",
+      "days_before": 104,
+      "fare": 94.0,
+      "p10": 59.47,
+      "p50": 94.12,
+      "p90": 119.33,
+      "change_p50": 0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-13",
+      "days_before": 105,
+      "fare": 94.0,
+      "p10": 59.53,
+      "p50": 94.12,
+      "p90": 119.31,
+      "change_p50": 0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-14",
+      "days_before": 106,
+      "fare": 94.0,
+      "p10": 65.23,
+      "p50": 94.12,
+      "p90": 127.05,
+      "change_p50": 0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-15",
+      "days_before": 107,
+      "fare": 104.0,
+      "p10": 78.57,
+      "p50": 104.0,
+      "p90": 128.06,
+      "change_p50": -0.0,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-16",
+      "days_before": 108,
+      "fare": 94.0,
+      "p10": 64.44,
+      "p50": 94.12,
+      "p90": 125.39,
+      "change_p50": 0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-17",
+      "days_before": 109,
+      "fare": 122.0,
+      "p10": 90.06,
+      "p50": 121.91,
+      "p90": 138.62,
+      "change_p50": -0.0007,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-18",
+      "days_before": 110,
+      "fare": 94.0,
+      "p10": 66.26,
+      "p50": 94.12,
+      "p90": 126.82,
+      "change_p50": 0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-19",
+      "days_before": 111,
+      "fare": 94.0,
+      "p10": 61.4,
+      "p50": 94.12,
+      "p90": 119.33,
+      "change_p50": 0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-20",
+      "days_before": 112,
+      "fare": 94.0,
+      "p10": 61.4,
+      "p50": 94.12,
+      "p90": 119.31,
+      "change_p50": 0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-21",
+      "days_before": 113,
+      "fare": 94.0,
+      "p10": 64.16,
+      "p50": 94.12,
+      "p90": 126.24,
+      "change_p50": 0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-22",
+      "days_before": 114,
+      "fare": 104.0,
+      "p10": 78.57,
+      "p50": 104.0,
+      "p90": 128.26,
+      "change_p50": -0.0,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-23",
+      "days_before": 115,
+      "fare": 94.0,
+      "p10": 61.18,
+      "p50": 93.76,
+      "p90": 122.89,
+      "change_p50": -0.0025,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-24",
+      "days_before": 116,
+      "fare": 127.0,
+      "p10": 95.61,
+      "p50": 127.02,
+      "p90": 139.76,
+      "change_p50": 0.0002,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-25",
+      "days_before": 117,
+      "fare": 94.0,
+      "p10": 64.89,
+      "p50": 94.12,
+      "p90": 126.02,
+      "change_p50": 0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-26",
+      "days_before": 118,
+      "fare": 94.0,
+      "p10": 59.38,
+      "p50": 94.1,
+      "p90": 117.31,
+      "change_p50": 0.0011,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-27",
+      "days_before": 119,
+      "fare": 94.0,
+      "p10": 59.13,
+      "p50": 93.76,
+      "p90": 116.17,
+      "change_p50": -0.0025,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-28",
+      "days_before": 120,
+      "fare": 94.0,
+      "p10": 64.22,
+      "p50": 94.12,
+      "p90": 126.28,
+      "change_p50": 0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-29",
+      "days_before": 121,
+      "fare": 104.0,
+      "p10": 77.95,
+      "p50": 104.1,
+      "p90": 125.8,
+      "change_p50": 0.0009,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-30",
+      "days_before": 122,
+      "fare": 94.0,
+      "p10": 64.34,
+      "p50": 94.12,
+      "p90": 125.43,
+      "change_p50": 0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-01-31",
+      "days_before": 123,
+      "fare": 125.0,
+      "p10": 93.17,
+      "p50": 124.96,
+      "p90": 137.8,
+      "change_p50": -0.0003,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-02-01",
+      "days_before": 124,
+      "fare": 94.0,
+      "p10": 64.8,
+      "p50": 94.12,
+      "p90": 125.86,
+      "change_p50": 0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-02-02",
+      "days_before": 125,
+      "fare": 94.0,
+      "p10": 59.21,
+      "p50": 93.76,
+      "p90": 115.97,
+      "change_p50": -0.0025,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-02-03",
+      "days_before": 126,
+      "fare": 94.0,
+      "p10": 59.21,
+      "p50": 93.76,
+      "p90": 115.95,
+      "change_p50": -0.0025,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-02-04",
+      "days_before": 127,
+      "fare": 94.0,
+      "p10": 64.07,
+      "p50": 94.12,
+      "p90": 126.01,
+      "change_p50": 0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-02-05",
+      "days_before": 128,
+      "fare": 104.0,
+      "p10": 78.74,
+      "p50": 104.0,
+      "p90": 129.64,
+      "change_p50": 0.0,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-02-06",
+      "days_before": 129,
+      "fare": 94.0,
+      "p10": 61.41,
+      "p50": 93.76,
+      "p90": 122.66,
+      "change_p50": -0.0025,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-02-07",
+      "days_before": 130,
+      "fare": 125.0,
+      "p10": 94.04,
+      "p50": 125.03,
+      "p90": 138.38,
+      "change_p50": 0.0002,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-02-08",
+      "days_before": 131,
+      "fare": 104.0,
+      "p10": 75.68,
+      "p50": 104.01,
+      "p90": 125.68,
+      "change_p50": 0.0001,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-02-09",
+      "days_before": 132,
+      "fare": 104.0,
+      "p10": 70.0,
+      "p50": 104.01,
+      "p90": 120.28,
+      "change_p50": 0.0001,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-02-10",
+      "days_before": 133,
+      "fare": 104.0,
+      "p10": 68.04,
+      "p50": 104.01,
+      "p90": 119.03,
+      "change_p50": 0.0001,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-02-11",
+      "days_before": 134,
+      "fare": 104.0,
+      "p10": 74.78,
+      "p50": 104.01,
+      "p90": 124.71,
+      "change_p50": 0.0001,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-02-12",
+      "days_before": 135,
+      "fare": 129.0,
+      "p10": 88.41,
+      "p50": 128.88,
+      "p90": 141.97,
+      "change_p50": -0.0009,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-02-13",
+      "days_before": 136,
+      "fare": 104.0,
+      "p10": 73.72,
+      "p50": 104.01,
+      "p90": 123.49,
+      "change_p50": 0.0001,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-02-14",
+      "days_before": 137,
+      "fare": 139.0,
+      "p10": 105.02,
+      "p50": 138.96,
+      "p90": 154.8,
+      "change_p50": -0.0003,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-02-15",
+      "days_before": 138,
+      "fare": 139.0,
+      "p10": 93.26,
+      "p50": 138.74,
+      "p90": 155.77,
+      "change_p50": -0.0019,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-02-16",
+      "days_before": 139,
+      "fare": 104.0,
+      "p10": 67.98,
+      "p50": 104.01,
+      "p90": 119.96,
+      "change_p50": 0.0001,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-02-17",
+      "days_before": 140,
+      "fare": 104.0,
+      "p10": 67.98,
+      "p50": 104.01,
+      "p90": 119.99,
+      "change_p50": 0.0001,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-02-18",
+      "days_before": 141,
+      "fare": 104.0,
+      "p10": 74.98,
+      "p50": 104.01,
+      "p90": 126.94,
+      "change_p50": 0.0001,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-02-19",
+      "days_before": 142,
+      "fare": 114.0,
+      "p10": 82.31,
+      "p50": 113.96,
+      "p90": 139.95,
+      "change_p50": -0.0003,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-02-20",
+      "days_before": 143,
+      "fare": 104.0,
+      "p10": 71.8,
+      "p50": 104.01,
+      "p90": 124.55,
+      "change_p50": 0.0001,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-02-21",
+      "days_before": 144,
+      "fare": 125.0,
+      "p10": 94.11,
+      "p50": 124.9,
+      "p90": 139.91,
+      "change_p50": -0.0008,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-02-22",
+      "days_before": 145,
+      "fare": 94.0,
+      "p10": 65.24,
+      "p50": 94.12,
+      "p90": 127.64,
+      "change_p50": 0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-02-23",
+      "days_before": 146,
+      "fare": 94.0,
+      "p10": 59.2,
+      "p50": 93.76,
+      "p90": 117.1,
+      "change_p50": -0.0025,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-02-24",
+      "days_before": 147,
+      "fare": 94.0,
+      "p10": 59.2,
+      "p50": 93.76,
+      "p90": 117.07,
+      "change_p50": -0.0025,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-02-25",
+      "days_before": 148,
+      "fare": 94.0,
+      "p10": 64.56,
+      "p50": 94.12,
+      "p90": 127.65,
+      "change_p50": 0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-02-26",
+      "days_before": 149,
+      "fare": 104.0,
+      "p10": 76.49,
+      "p50": 104.01,
+      "p90": 132.1,
+      "change_p50": 0.0001,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-02-27",
+      "days_before": 150,
+      "fare": 94.0,
+      "p10": 61.65,
+      "p50": 93.76,
+      "p90": 123.85,
+      "change_p50": -0.0025,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-02-28",
+      "days_before": 151,
+      "fare": 125.0,
+      "p10": 94.07,
+      "p50": 124.9,
+      "p90": 139.91,
+      "change_p50": -0.0008,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-01",
+      "days_before": 152,
+      "fare": 119.0,
+      "p10": 79.94,
+      "p50": 118.64,
+      "p90": 136.1,
+      "change_p50": -0.0031,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-02",
+      "days_before": 153,
+      "fare": 94.0,
+      "p10": 61.34,
+      "p50": 94.12,
+      "p90": 120.51,
+      "change_p50": 0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-03",
+      "days_before": 154,
+      "fare": 94.0,
+      "p10": 59.2,
+      "p50": 93.76,
+      "p90": 117.07,
+      "change_p50": -0.0025,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-04",
+      "days_before": 155,
+      "fare": 139.0,
+      "p10": 90.79,
+      "p50": 138.74,
+      "p90": 155.87,
+      "change_p50": -0.0019,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-05",
+      "days_before": 156,
+      "fare": 139.0,
+      "p10": 96.58,
+      "p50": 138.74,
+      "p90": 155.53,
+      "change_p50": -0.0019,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-06",
+      "days_before": 157,
+      "fare": 129.0,
+      "p10": 83.54,
+      "p50": 128.95,
+      "p90": 143.29,
+      "change_p50": -0.0004,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-07",
+      "days_before": 158,
+      "fare": 139.0,
+      "p10": 104.89,
+      "p50": 138.96,
+      "p90": 155.19,
+      "change_p50": -0.0003,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-08",
+      "days_before": 159,
+      "fare": 139.0,
+      "p10": 93.12,
+      "p50": 138.74,
+      "p90": 156.59,
+      "change_p50": -0.0019,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-09",
+      "days_before": 160,
+      "fare": 129.0,
+      "p10": 78.09,
+      "p50": 128.95,
+      "p90": 142.63,
+      "change_p50": -0.0004,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-10",
+      "days_before": 161,
+      "fare": 129.0,
+      "p10": 78.09,
+      "p50": 128.95,
+      "p90": 142.67,
+      "change_p50": -0.0004,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-11",
+      "days_before": 162,
+      "fare": 149.0,
+      "p10": 97.99,
+      "p50": 148.72,
+      "p90": 164.38,
+      "change_p50": -0.0019,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-12",
+      "days_before": 163,
+      "fare": 139.0,
+      "p10": 97.37,
+      "p50": 138.74,
+      "p90": 155.53,
+      "change_p50": -0.0019,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-13",
+      "days_before": 164,
+      "fare": 129.0,
+      "p10": 84.65,
+      "p50": 128.95,
+      "p90": 143.29,
+      "change_p50": -0.0004,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-14",
+      "days_before": 165,
+      "fare": 139.0,
+      "p10": 105.44,
+      "p50": 138.96,
+      "p90": 155.19,
+      "change_p50": -0.0003,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-15",
+      "days_before": 166,
+      "fare": 139.0,
+      "p10": 94.14,
+      "p50": 138.81,
+      "p90": 156.59,
+      "change_p50": -0.0014,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-16",
+      "days_before": 167,
+      "fare": 129.0,
+      "p10": 79.25,
+      "p50": 128.96,
+      "p90": 142.63,
+      "change_p50": -0.0003,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-17",
+      "days_before": 168,
+      "fare": 129.0,
+      "p10": 79.3,
+      "p50": 128.96,
+      "p90": 142.67,
+      "change_p50": -0.0003,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-18",
+      "days_before": 169,
+      "fare": 139.0,
+      "p10": 92.09,
+      "p50": 138.82,
+      "p90": 155.87,
+      "change_p50": -0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-19",
+      "days_before": 170,
+      "fare": 139.0,
+      "p10": 97.51,
+      "p50": 138.82,
+      "p90": 155.53,
+      "change_p50": -0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-20",
+      "days_before": 171,
+      "fare": 129.0,
+      "p10": 85.1,
+      "p50": 128.96,
+      "p90": 143.29,
+      "change_p50": -0.0003,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-21",
+      "days_before": 172,
+      "fare": 139.0,
+      "p10": 105.83,
+      "p50": 138.98,
+      "p90": 155.38,
+      "change_p50": -0.0002,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-22",
+      "days_before": 173,
+      "fare": 139.0,
+      "p10": 94.46,
+      "p50": 138.82,
+      "p90": 156.59,
+      "change_p50": -0.0013,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-23",
+      "days_before": 174,
+      "fare": 129.0,
+      "p10": 78.62,
+      "p50": 128.91,
+      "p90": 142.79,
+      "change_p50": -0.0007,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-24",
+      "days_before": 175,
+      "fare": 129.0,
+      "p10": 78.62,
+      "p50": 128.91,
+      "p90": 142.83,
+      "change_p50": -0.0007,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-25",
+      "days_before": 176,
+      "fare": 139.0,
+      "p10": 90.85,
+      "p50": 138.76,
+      "p90": 157.4,
+      "change_p50": -0.0017,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-26",
+      "days_before": 177,
+      "fare": 139.0,
+      "p10": 96.56,
+      "p50": 138.76,
+      "p90": 157.06,
+      "change_p50": -0.0017,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-27",
+      "days_before": 178,
+      "fare": 129.0,
+      "p10": 84.2,
+      "p50": 128.91,
+      "p90": 144.06,
+      "change_p50": -0.0007,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-28",
+      "days_before": 179,
+      "fare": 139.0,
+      "p10": 104.37,
+      "p50": 138.92,
+      "p90": 157.17,
+      "change_p50": -0.0006,
+      "hint": "no clear move"
+    },
+    {
+      "departure_date": "2027-03-29",
+      "days_before": 180,
+      "fare": 139.0,
+      "p10": 93.33,
+      "p50": 138.76,
+      "p90": 157.5,
+      "change_p50": -0.0017,
+      "hint": "no clear move"
+    }
+  ],
+  "model": "lightgbm_cqr, the model chosen in ml/reports/fares_us.md (p10-p90 coverage 75.8% out of sample), refitted on every row with a known 7-day-later fare"
+}

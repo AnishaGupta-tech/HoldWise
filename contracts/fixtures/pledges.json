@@ -1,0 +1,30 @@
+{
+  "source": "synthetic",
+  "error": null,
+  "results": [
+    {
+      "scope": "all leads",
+      "units": 378,
+      "pinball_without": 3.4892,
+      "pinball_with": 3.4874,
+      "change": -0.0005,
+      "difference_ci95": [
+        -0.0076,
+        0.004
+      ],
+      "significant": false
+    },
+    {
+      "scope": "leads up to 56 days",
+      "units": 378,
+      "pinball_without": 2.5993,
+      "pinball_with": 2.599,
+      "change": -0.0001,
+      "difference_ci95": [
+        -0.0135,
+        0.0125
+      ],
+      "significant": false
+    }
+  ]
+}

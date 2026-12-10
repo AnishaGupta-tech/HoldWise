@@ -25,7 +25,9 @@
       "Median demand is above the allotment",
       "Most of the block can be returned by release date"
     ],
-    "missing_data": []
+    "missing_data": [],
+    "product_key": null,
+    "week_start": null
   },
   "pace": [
     {

@@ -1,0 +1,159 @@
+{
+  "source": "reports",
+  "error": null,
+  "forecasts": {
+    "label": "SYNTHETIC",
+    "overall": {
+      "lot_nights": 9282,
+      "coverage_p10_p90": 0.764,
+      "bias": -0.0082,
+      "wape": 0.1404
+    },
+    "by_destination": [
+      {
+        "lot_nights": 2184,
+        "coverage_p10_p90": 0.7523,
+        "bias": -0.0062,
+        "wape": 0.1495,
+        "destination": "BKK",
+        "on_target": true
+      },
+      {
+        "lot_nights": 2730,
+        "coverage_p10_p90": 0.7982,
+        "bias": -0.0192,
+        "wape": 0.1296,
+        "destination": "DXB",
+        "on_target": true
+      },
+      {
+        "lot_nights": 2184,
+        "coverage_p10_p90": 0.7509,
+        "bias": -0.0054,
+        "wape": 0.1365,
+        "destination": "IST",
+        "on_target": true
+      },
+      {
+        "lot_nights": 2184,
+        "coverage_p10_p90": 0.7459,
+        "bias": 0.0045,
+        "wape": 0.1522,
+        "destination": "SIN",
+        "on_target": false
+      }
+    ]
+  },
+  "profits": {
+    "synthetic": {
+      "label": "SYNTHETIC",
+      "plans": [
+        {
+          "world": "0",
+          "origin": "2025-10-06",
+          "planned_expected_profit": 74754923.4,
+          "true_expected_profit": 77657325.88,
+          "actual_path_profit": 75290000.63
+        },
+        {
+          "world": "0",
+          "origin": "2026-05-04",
+          "planned_expected_profit": 62187220.69,
+          "true_expected_profit": 62142833.61,
+          "actual_path_profit": 61683078.45
+        },
+        {
+          "world": "1",
+          "origin": "2025-10-06",
+          "planned_expected_profit": 73635697.34,
+          "true_expected_profit": 73906647.32,
+          "actual_path_profit": 73603896.22
+        },
+        {
+          "world": "1",
+          "origin": "2026-05-04",
+          "planned_expected_profit": 51423281.26,
+          "true_expected_profit": 48833387.6,
+          "actual_path_profit": 50369073.2
+        },
+        {
+          "world": "2",
+          "origin": "2025-10-06",
+          "planned_expected_profit": 78931985.8,
+          "true_expected_profit": 81288344.38,
+          "actual_path_profit": 80344446.79
+        },
+        {
+          "world": "2",
+          "origin": "2026-05-04",
+          "planned_expected_profit": 66321303.74,
+          "true_expected_profit": 67674206.7,
+          "actual_path_profit": 66964059.12
+        }
+      ],
+      "true_over_planned": 1.0104,
+      "actual_over_planned": 1.0025,
+      "plans_with_actual_below_planned": 3
+    },
+    "real_hotels": {
+      "label": "REAL DATA (Portugal hotels; contract terms ASSUMED)",
+      "currency": "EUR",
+      "plans": [
+        {
+          "origin": "2016-08-01",
+          "hotels": [
+            "City Hotel",
+            "Resort Hotel"
+          ],
+          "planned_expected_profit": 42838.33,
+          "realised_profit": 44851.47,
+          "forecast_coverage_p10_p90": {
+            "City Hotel": 0.3297,
+            "Resort Hotel": 0.7692
+          }
+        },
+        {
+          "origin": "2016-11-07",
+          "hotels": [
+            "City Hotel",
+            "Resort Hotel"
+          ],
+          "planned_expected_profit": 42056.56,
+          "realised_profit": 30090.45,
+          "forecast_coverage_p10_p90": {
+            "City Hotel": 0.5934,
+            "Resort Hotel": 0.7802
+          }
+        },
+        {
+          "origin": "2017-02-06",
+          "hotels": [
+            "City Hotel",
+            "Resort Hotel"
+          ],
+          "planned_expected_profit": 69673.93,
+          "realised_profit": 72220.85,
+          "forecast_coverage_p10_p90": {
+            "City Hotel": 1.0,
+            "Resort Hotel": 0.9011
+          }
+        },
+        {
+          "origin": "2017-04-03",
+          "hotels": [
+            "City Hotel",
+            "Resort Hotel"
+          ],
+          "planned_expected_profit": 71547.73,
+          "realised_profit": 71907.62,
+          "forecast_coverage_p10_p90": {
+            "City Hotel": 0.978,
+            "Resort Hotel": 0.967
+          }
+        }
+      ],
+      "realised_over_planned": 0.9688,
+      "plans_with_realised_below_planned": 1
+    }
+  }
+}

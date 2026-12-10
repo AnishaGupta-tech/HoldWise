@@ -9,7 +9,7 @@ import { useSignOut, useUser } from "./session";
 
 export const groups: { title: string; links: [string, string, IconName][] }[] = [
   { title: "Overview", links: [["/", "Portfolio", "portfolio"], ["/monitor", "Position monitor", "monitor"], ["/contracts", "Contracts", "contracts"]] },
-  { title: "Decide", links: [["/radar", "Opportunity radar", "radar"], ["/allocator", "Allocator", "allocator"], ["/disruption", "Disruption desk", "disruption"], ["/pricing", "Pricing desk", "pricing"]] },
+  { title: "Decide", links: [["/radar", "Opportunity radar", "radar"], ["/allocator", "Allocator", "allocator"], ["/disruption", "Disruption desk", "disruption"], ["/pricing", "Pricing desk", "pricing"], ["/fares", "Fare outlook", "trend"]] },
   { title: "Negotiate", links: [["/supplier", "Supplier desk", "supplier"]] },
   { title: "Evidence", links: [["/replay", "Season replay", "replay"], ["/models", "Model lab", "models"]] },
   { title: "Govern", links: [["/ledger", "Decision ledger", "ledger"], ["/data", "Data hub", "data"]] },

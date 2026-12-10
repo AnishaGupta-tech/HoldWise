@@ -1,0 +1,52 @@
+{
+  "source": "synthetic",
+  "position_id": "A-DEL-IST-2026-06-22",
+  "error": null,
+  "series": "air|IST|DEL",
+  "unit": "requests",
+  "average_week": 850.1,
+  "series_forecast_p50": 1380.7,
+  "lot_demand_p50": 1200.5,
+  "drivers": [
+    {
+      "driver": "pace",
+      "label": "Bookings already on the books",
+      "effect": 318.8,
+      "effect_share_of_average": 0.375,
+      "direction": "up"
+    },
+    {
+      "driver": "market",
+      "label": "This market's usual size",
+      "effect": 211.0,
+      "effect_share_of_average": 0.2482,
+      "direction": "up"
+    },
+    {
+      "driver": "calendar",
+      "label": "Season and day of week",
+      "effect": -0.8,
+      "effect_share_of_average": -0.0009,
+      "direction": "down"
+    },
+    {
+      "driver": "holidays",
+      "label": "Public holidays near these nights",
+      "effect": 0.8,
+      "effect_share_of_average": 0.001,
+      "direction": "up"
+    },
+    {
+      "driver": "level",
+      "label": "Last year's level and the last 4 weeks",
+      "effect": 0.8,
+      "effect_share_of_average": 0.0009,
+      "direction": "up"
+    }
+  ],
+  "text": [
+    "Bookings already on the books: +319 requests for the week (+38% against an average week).",
+    "This market's usual size: +211 requests for the week (+25% against an average week)."
+  ],
+  "method": "SHAP contributions (LightGBM pred_contrib) of the planner's p50 demand model, summed over the lot's 7 nights and grouped by driver"
+}

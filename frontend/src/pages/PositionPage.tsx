@@ -1,7 +1,8 @@
 import { type FormEvent, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { type DecisionAction, type PositionDetail, request, useApi } from "../api";
+import { type DecisionAction, type PositionDetail, request, type TrackRecord, useApi } from "../api";
 import { PaceChart } from "../components/PaceChart";
+import { ForecastDrivers, ReleaseAdviceCard, SensitivityCard } from "../components/insights";
 import { Icon } from "../components/brand";
 import { Figures, Load, Notice, Page, Section, Segments, SourceTag, Terms } from "../components/ui";
 import { day, rupees, share } from "../format";
@@ -45,6 +46,17 @@ function Decide({ id, abstain }: { id: string; abstain: boolean }) {
   );
 }
 
+/** Warns when forecasts for this destination have missed their accuracy target. */
+function Gate({ destination }: { destination: string }) {
+  const { data } = useApi<TrackRecord>("/track-record");
+  const record = data?.forecasts?.by_destination.find((d) => d.destination === destination);
+  if (!record || record.on_target) return null;
+  return (
+    <Notice tone="warn"><b>Check this one yourself.</b> Forecasts for {destination} have been outside their accuracy target
+      (the 10–90% range held {Math.round(record.coverage_p10_p90 * 100)}% of the time). <Link to="/models">Track record</Link></Notice>
+  );
+}
+
 function DemandRange({ p }: { p: PositionDetail["position"] }) {
   const top = Math.max(p.demand.p90, p.units, 1) * 1.08;
   const at = (v: number) => `${(v / top) * 100}%`;
@@ -80,6 +92,7 @@ export function PositionPage() {
       <Load data={current} error={error} retry={reload}>
         {({ position: p, pace }) => (
           <>
+            {current!.source === "synthetic" && <Gate destination={p.destination} />}
             {p.verdict === "abstain" ? (
               <Notice tone="warn"><b>No recommendation.</b> Missing: {p.missing_data?.join(", ")}.</Notice>
             ) : (
@@ -95,6 +108,8 @@ export function PositionPage() {
               <div>
                 {p.verdict !== "abstain" && <Section title="Booking pace" note="Booked up to today, then the forecast range" aside={<SourceTag source={current!.source} />}><PaceChart pace={pace} units={p.units} /></Section>}
                 <Section title="Why this view"><ul className="reasons">{p.reasons.map((r) => <li key={r}>{r}</li>)}</ul></Section>
+                {current!.source !== "sample" && <ForecastDrivers id={p.id} />}
+                {current!.source !== "sample" && p.instrument !== "free_sale" && p.verdict !== "abstain" && <SensitivityCard id={p.id} />}
               </div>
               <div>
                 <Section title="Your decision" note="Saved to the ledger under your name">
@@ -102,6 +117,7 @@ export function PositionPage() {
                     ? <Decide key={p.id} id={p.id} abstain={p.verdict === "abstain"} />
                     : <p className="muted">Only an approver can record decisions.</p>}
                 </Section>
+                {current!.source !== "sample" && p.instrument !== "free_sale" && p.verdict !== "abstain" && <ReleaseAdviceCard id={p.id} />}
                 {p.instrument !== "free_sale" && p.verdict !== "abstain" && (
                   <Section title="Desks for this position">
                     <div className="shortcuts">

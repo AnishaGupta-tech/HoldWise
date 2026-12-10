@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { type Monitor, useApi } from "../api";
 import { Inbox } from "../components/Inbox";
 import { Bullet, StackBar } from "../components/charts";
-import { CsvButton, Empty, Figures, Load, Page, Section, Segments, SourceTag, Terms, Waiting } from "../components/ui";
+import { CsvButton, Empty, Figures, Load, Notice, Page, Section, Segments, SourceTag, Terms, Waiting } from "../components/ui";
 import { day, downloadCsv, share } from "../format";
 
 type Row = Monitor["positions"][number];
@@ -43,6 +43,7 @@ export function MonitorPage() {
                   <p className="muted" style={{ marginTop: 16 }}>In the table below, the shaded band is the 10–90% range expected by now, the line is the median, and the dot is what has booked.</p>
                 </Section></div>
               </div>
+              {m.note && <Notice tone="warn">{m.note}</Notice>}
               <Section flush title="Held positions" note={`As of ${day(m.as_of)}. Release decisions due first.`}
                 aside={<div className="toolbar"><SourceTag source={m.source} />
                   <CsvButton onClick={() => downloadCsv("position-monitor", ["id", "destination", "week_start", "terms", "units", "booked_to_date", "expected_p10", "expected_p50", "expected_p90", "status", "release_by", "days_to_release", "release_decision_due"],

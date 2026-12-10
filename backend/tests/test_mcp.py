@@ -38,6 +38,14 @@ def test_only_read_and_plan_tools_are_exposed(tmp_path):
         "get_negotiation_brief",
         "get_price_grid",
         "evaluate_offer",
+        "compare_offers",
+        "get_release_advice",
+        "explain_forecast",
+        "get_direct_contract_candidates",
+        "get_sensitivity",
+        "get_past_events",
+        "get_fare_outlook",
+        "get_track_record",
     }
 
 

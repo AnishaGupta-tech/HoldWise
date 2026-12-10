@@ -70,6 +70,8 @@ class Position(BaseModel):
     release_by: date | None = None
     reasons: list[str]
     missing_data: list[str] = []
+    product_key: str | None = Field(default=None, description="Pass to the offer evaluator")
+    week_start: date | None = Field(default=None, description="Pass to the offer evaluator")
 
 
 class PacePoint(BaseModel):
@@ -243,6 +245,9 @@ class TermOption(BaseModel):
     cancellation_terms: str | None = None
     pay_share_upfront: float | None = None
     current_terms: bool = False
+    min_take_share: float | None = Field(
+        default=None, description="Direct contracts: share of units paid even if unsold"
+    )
     expected_profit: float | None = None
     profit_p50: float | None = None
     prob_loss: float | None = None
@@ -357,6 +362,9 @@ class OfferEvaluation(BaseModel):
     walk_away_unit_cost: float | None = Field(
         default=None, description="Unit cost at which the offer is worth exactly free sale"
     )
+    target_unit_cost: float | None = Field(
+        default=None, description="Unit cost at which the worst 5% breaks even against free sale"
+    )
     verdict: OfferVerdict | None = None
     plan_impact: PlanImpact | None = None
     scenarios: int | None = None
@@ -424,6 +432,7 @@ class StatusCounts(BaseModel):
 class Monitor(BaseModel):
     source: DataSource
     as_of: date
+    note: str | None = Field(default=None, description="Show above the table when set")
     positions: list[MonitoredPosition]
     counts: StatusCounts
     release_decisions_due: int
@@ -480,6 +489,283 @@ class Rebuild(BaseModel):
     lots: int | None = None
     positions: int | None = None
     seconds: float | None = None
+
+
+# ----- several offers at once ----------------------------------------------------------------
+class OffersRequest(BaseModel):
+    offers: list[OfferRequest] = Field(min_length=1, max_length=12)
+
+
+class ScoredOffer(OfferEvaluation):
+    index: int
+    chosen: bool
+
+
+class PlanState(Outcome):
+    capital: float
+
+
+class OfferComparison(BaseModel):
+    source: DataSource
+    error: str | None = None
+    offers: list[ScoredOffer] = []
+    chosen: list[int] = []
+    before: PlanState | None = None
+    after: PlanState | None = None
+    budget: float | None = None
+    risk_limit: float | None = None
+    method: str | None = None
+    seconds: float | None = None
+
+
+# ----- release advice ------------------------------------------------------------------------
+class ReleaseAdvice(BaseModel):
+    source: DataSource
+    position_id: str
+    error: str | None = Field(default=None, description="Set when no contract is held")
+    instrument: Instrument | None = None
+    week_start: date | None = None
+    booked_to_date: float | None = None
+    expected_to_date: Quantiles | None = None
+    release_by: date | None = None
+    days_to_release: int | None = None
+    current_units: int | None = None
+    can_release: bool | None = None
+    recommended_units: int | None = None
+    release_units: int | None = None
+    expected_profit_hold: float | None = None
+    expected_profit_recommended: float | None = None
+    expected_profit_change: float | None = None
+    prob_loss_hold: float | None = None
+    prob_loss_recommended: float | None = None
+    effective_scenarios: float | None = None
+    action: Literal["release", "hold"] | None = None
+    reason: str | None = None
+    method: str | None = None
+    note: str | None = None
+
+
+# ----- direct contracts ----------------------------------------------------------------------
+class DirectCandidate(BaseModel):
+    position_id: str
+    product_key: str
+    destination: str
+    week_start: date
+    current_instrument: Instrument
+    current_expected_profit: float
+    current_cvar95_loss: float
+    direct_qty_per_night: int
+    direct_unit_cost: float
+    min_take_units: int
+    direct_capital: float
+    direct_expected_profit: float
+    direct_profit_p50: float
+    direct_prob_loss: float
+    direct_cvar95_loss: float
+    gain: float
+    break_even_unit_cost: float
+
+
+class DirectCandidates(BaseModel):
+    source: DataSource
+    synthetic: bool
+    candidates: list[DirectCandidate]
+    lots_checked: int
+    terms: dict[str, float]
+    note: str
+    assumptions: str
+
+
+# ----- sensitivity ---------------------------------------------------------------------------
+class SensitivityRow(Outcome):
+    parameter: str
+    change: float
+    label: str
+    change_vs_baseline: float | None = None
+
+
+class Sensitivity(BaseModel):
+    source: DataSource
+    error: str | None = None
+    position_id: str | None = None
+    positions: int | None = None
+    rows: list[SensitivityRow] = []
+    method: str | None = None
+
+
+# ----- why this forecast ---------------------------------------------------------------------
+class Driver(BaseModel):
+    driver: str
+    label: str
+    effect: float
+    effect_share_of_average: float | None = None
+    direction: Literal["up", "down", "none"]
+
+
+class Explanation(BaseModel):
+    source: DataSource
+    position_id: str
+    error: str | None = None
+    series: str | None = None
+    unit: str | None = None
+    average_week: float | None = None
+    series_forecast_p50: float | None = None
+    lot_demand_p50: float | None = None
+    drivers: list[Driver] = []
+    text: list[str] = []
+    method: str | None = None
+
+
+# ----- past events ---------------------------------------------------------------------------
+class EventPreset(BaseModel):
+    destination: str
+    demand_shock: float
+    days: int
+    kind: str
+
+
+class PastEvent(BaseModel):
+    event_id: str
+    kind: str
+    name: str
+    destination: str
+    starts_on: date
+    ends_on: date
+    days: int
+    demand_ratio: float
+    demand_change: float
+    preset: EventPreset
+
+
+class DestinationRisk(BaseModel):
+    destination: str
+    weekly_probability: float
+    past_disruptions: int
+    median_demand_ratio: float | None = None
+
+
+class RiskEvents(BaseModel):
+    source: DataSource
+    events: list[PastEvent]
+    destinations: list[DestinationRisk]
+    note: str | None = None
+
+
+# ----- air fare outlook (public US data) -----------------------------------------------------
+class FareDeparture(BaseModel):
+    departure_date: date
+    days_before: int
+    fare: float
+    p10: float
+    p50: float
+    p90: float
+    change_p50: float
+    hint: str
+
+
+class FareOutlook(BaseModel):
+    source: TaskSource
+    error: str | None = None
+    routes: list[str] = Field(default=[], description="Choices when the route is unknown")
+    data: str | None = None
+    currency: str | None = None
+    route: str | None = None
+    as_of: date | None = None
+    horizon_days: int | None = None
+    median_change_p50: float | None = None
+    share_rising: float | None = None
+    hint: str | None = None
+    departures: list[FareDeparture] = []
+    model: str | None = None
+
+
+# ----- track record, weekly re-plan, pledges (written reports) -------------------------------
+class Accuracy(BaseModel):
+    lot_nights: int
+    coverage_p10_p90: float
+    bias: float
+    wape: float
+
+
+class DestinationAccuracy(Accuracy):
+    destination: str
+    on_target: bool
+
+
+class ForecastRecord(BaseModel):
+    label: str
+    overall: Accuracy
+    by_destination: list[DestinationAccuracy]
+
+
+class SyntheticPlan(BaseModel):
+    world: str
+    origin: date
+    planned_expected_profit: float
+    true_expected_profit: float
+    actual_path_profit: float
+
+
+class SyntheticProfits(BaseModel):
+    label: str
+    plans: list[SyntheticPlan]
+    true_over_planned: float
+    actual_over_planned: float
+    plans_with_actual_below_planned: int
+
+
+class RealPlan(BaseModel):
+    origin: date
+    hotels: list[str]
+    planned_expected_profit: float
+    realised_profit: float
+    forecast_coverage_p10_p90: dict[str, float]
+
+
+class RealProfits(BaseModel):
+    label: str
+    currency: str
+    plans: list[RealPlan]
+    realised_over_planned: float
+    plans_with_realised_below_planned: int
+
+
+class ProfitRecord(BaseModel):
+    synthetic: SyntheticProfits
+    real_hotels: RealProfits
+
+
+class TrackRecord(BaseModel):
+    source: DataSource
+    error: str | None = None
+    forecasts: ForecastRecord | None = None
+    profits: ProfitRecord | None = None
+
+
+class Replan(BaseModel):
+    source: DataSource
+    error: str | None = None
+    units: list[dict] = []
+    mean_gain_true_expected_profit: float | None = None
+    gain_ci95: tuple[float, float] | None = None
+    units_with_gain: int | None = None
+    mean_gain_actual_path: float | None = None
+
+
+class PledgeResult(BaseModel):
+    scope: str
+    units: int
+    pinball_without: float
+    pinball_with: float
+    change: float
+    difference_ci95: tuple[float, float]
+    significant: bool
+
+
+class Pledges(BaseModel):
+    source: DataSource
+    error: str | None = None
+    results: list[PledgeResult] = []
 
 
 class LoginRequest(BaseModel):

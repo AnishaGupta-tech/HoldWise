@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from "react";
 import { Link } from "react-router-dom";
-import { note, type Portfolio, request, type StressResult, useApi } from "../api";
+import { note, type Portfolio, request, type RiskEvents, type StressResult, useApi } from "../api";
 import { Icon } from "../components/brand";
 import { Dumbbell } from "../components/charts";
 import { CsvButton, Figures, Load, Notice, Page, Section, SourceTag, Waiting } from "../components/ui";
@@ -73,6 +73,25 @@ export function DisruptionPage() {
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const place = destination || places[0] || "";
+  const library = useApi<RiskEvents>("/risk-events").data;
+
+  /** Fill the form from a past event, starting on the first held week at that destination. */
+  function applyPreset(id: string) {
+    const preset = library?.events.find((e) => e.event_id === id)?.preset;
+    if (!preset) return;
+    const first = portfolio.data?.positions.filter((p) => p.destination === preset.destination).map((p) => p.travel_start).sort()[0];
+    const start = starts || first || portfolio.data?.as_of || "";
+    setDestination(preset.destination);
+    // A festival raises demand, so the drop is negative.
+    setDrop(String(Math.round((1 - preset.demand_shock) * 100)));
+    setKind(preset.kind);
+    if (start) {
+      const end = new Date(`${start}T00:00:00Z`);
+      end.setUTCDate(end.getUTCDate() + preset.days - 1);
+      setStarts(start);
+      setEnds(end.toISOString().slice(0, 10));
+    }
+  }
 
   async function run(event: FormEvent) {
     event.preventDefault();
@@ -92,17 +111,24 @@ export function DisruptionPage() {
     <Page title="Disruption desk" eyebrow="Decide"
       lead="Describe an event that cuts demand. Every held position is re-scored and given an action: release units while you still can, hold, or resell.">
       <Section title="Describe the event" note="Pick where and when demand drops, and by how much.">
+        {library?.note && <p className="muted">{library.note}</p>}
+        {!!library?.events.length && <label className="picker">Start from a past event (simulated)
+          <select value="" onChange={(e) => applyPreset(e.target.value)}>
+            <option value="">Choose…</option>
+            {library.events.map((e) => <option key={e.event_id} value={e.event_id}>
+              {e.name} · {e.destination} · {day(e.starts_on)} · demand {e.demand_change > 0 ? "+" : ""}{Math.round(e.demand_change * 100)}%</option>)}
+          </select></label>}
         <form className="fields" onSubmit={run}>
           <label>Destination<select value={place} onChange={(e) => setDestination(e.target.value)} required>
             {places.map((d) => <option key={d}>{d}</option>)}</select></label>
           <label>First night<input type="date" required value={starts} onChange={(e) => setStarts(e.target.value)} /></label>
           <label>Last night<input type="date" required min={starts} value={ends} onChange={(e) => setEnds(e.target.value)} /></label>
-          <label>Demand drop (%)<input type="number" min={0} max={100} step={1} required value={drop} onChange={(e) => setDrop(e.target.value)} /></label>
+          <label>Demand drop (%)<input type="number" min={-200} max={100} step={1} required value={drop} onChange={(e) => setDrop(e.target.value)} /></label>
           <label>Kind<select value={kind} onChange={(e) => setKind(e.target.value)}>
-            {["disruption", "weather", "strike", "health", "political"].map((k) => <option key={k}>{k}</option>)}</select></label>
+            {["disruption", "festival", "weather", "strike", "health", "political"].map((k) => <option key={k}>{k}</option>)}</select></label>
           <button className="button primary" disabled={busy || !place}>{busy ? "Re-scoring…" : <><Icon name="disruption" size={15} />Stress the portfolio</>}</button>
         </form>
-        <p className="muted" style={{ marginTop: 12 }}>A {drop || 0}% drop multiplies demand on the affected nights by {(1 - Number(drop || 0) / 100).toFixed(2)}.</p>
+        <p className="muted" style={{ marginTop: 12 }}>A {drop || 0}% drop (negative means a rise) multiplies demand on the affected nights by {(1 - Number(drop || 0) / 100).toFixed(2)}.</p>
       </Section>
       {busy && <Waiting text="Re-scoring held positions on the demand scenarios…" />}
       {(result || error) && <Load data={result} error={error}>{(r) => <Result r={r} />}</Load>}

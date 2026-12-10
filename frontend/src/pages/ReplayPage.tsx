@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { type Replay, useApi } from "../api";
+import { type Replan, type Replay, useApi } from "../api";
 import { BarList, TableView, Tooltip, usePointer } from "../components/charts";
 import { Figures, Load, Notice, Page, Section, Segments, SourceTag } from "../components/ui";
 import { day, niceTicks, rupees, rupeesShort } from "../format";
@@ -13,6 +13,7 @@ const names: Record<string, string> = {
   greedy: "Greedy by margin",
   newsvendor: "Newsvendor",
   milp_cvar: "Risk-limited optimiser",
+  milp_cvar_weekly_topup: "Optimiser with weekly top-ups",
 };
 // Colour follows the policy, not its rank. The two weakest baselines stay neutral.
 const look: Record<string, { stroke: string; width: number; dash?: string }> = {
@@ -21,6 +22,7 @@ const look: Record<string, { stroke: string; width: number; dash?: string }> = {
   newsvendor: { stroke: "var(--series-3)", width: 2 },
   last_year_growth: { stroke: "var(--faint)", width: 1.6, dash: "2 4" },
   mean_forecast: { stroke: "var(--faint)", width: 1.6, dash: "7 4" },
+  milp_cvar_weekly_topup: { stroke: "var(--series-4)", width: 2, dash: "6 3" },
 };
 const count = (v: number) => Math.round(v).toLocaleString("en-IN");
 const measures = {
@@ -113,17 +115,28 @@ function Chart({ replay, measure }: { replay: Replay; measure: Measure }) {
   );
 }
 
+function Replanning() {
+  const { data } = useApi<Replan>("/replan");
+  if (!data?.gain_ci95) return null;
+  return (
+    <Notice>
+      <b>Does re-planning each week pay?</b> Not here. Across {data.units.length} simulated plans the mean gain was {rupees(data.mean_gain_true_expected_profit ?? 0)}{" "}
+      (95% interval {rupees(data.gain_ci95[0])} to {rupees(data.gain_ci95[1])}), not distinguishable from zero: the first plan already spends the budget.
+    </Notice>
+  );
+}
+
 export function ReplayPage() {
   const { data, error, reload } = useApi<Replay>("/replay");
   const [measure, setMeasure] = useState<Measure>("cumulative_profit");
   return (
     <Page title="Season replay" eyebrow={<>Evidence <SourceTag source={data?.synthetic === false ? "uploaded" : "synthetic"} /></>}
-      lead="Five buying policies run through the same simulated season. Profit is counted over what free sale would have earned.">
+      lead="Buying policies run through the same simulated season. Profit is counted over what free sale would have earned.">
       <Load data={data} error={error} retry={reload}>
         {(replay) => {
           const last = replay.weeks[replay.weeks.length - 1].policies;
           const mine = last.milp_cvar, base = last.greedy;
-          const best = replay.policies.filter((p) => p !== "milp_cvar")
+          const best = replay.policies.filter((p) => !p.startsWith("milp_cvar"))
             .reduce((a, b) => (last[a].cumulative_profit >= last[b].cumulative_profit ? a : b));
           const ranked = [...replay.policies].sort((a, b) => last[b].cumulative_profit - last[a].cumulative_profit);
           return (
@@ -144,6 +157,7 @@ export function ReplayPage() {
                   options={(Object.keys(measures) as Measure[]).map((m) => [m, measures[m].label])} />}>
                 <Chart replay={replay} measure={measure} />
               </Section>
+              <Replanning />
               <div className="grid-2">
                 <Section title="End-of-season profit" note="Above free sale, by policy">
                   <BarList format={rupees} series={[{ key: "v", label: "Profit", color: "var(--series-1)" }]}

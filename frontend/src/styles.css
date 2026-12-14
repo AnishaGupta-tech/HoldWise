@@ -556,9 +556,10 @@ details.table-view table { font-size: 12.5px; }
 
 /* ───────────────────────── Sign in ───────────────────────── */
 .signin { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); background: var(--surface); }
-.signin-story { background: linear-gradient(170deg, #ffdc9e, #ffedd0 45%, #eef3f8); margin: 14px; border-radius: 24px; padding: 32px 40px; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
-.signin-story h2 { font-size: 30px; line-height: 1.28; letter-spacing: -0.022em; max-width: 22ch; }
-.signin-story dl { margin: 28px 0 0; display: grid; max-width: 46ch; }
+.signin-story { background: linear-gradient(170deg, #ffdc9e, #ffedd0 45%, #eef3f8); margin: 14px; border-radius: 24px; padding: 32px 40px; display: flex; flex-direction: column; gap: 24px; }
+.signin-art { flex: 1 1 0; width: 100%; min-height: 220px; max-height: 460px; margin: auto 0; }
+.signin-story h2 { font-size: 30px; line-height: 1.28; letter-spacing: -0.022em; max-width: 24ch; margin-top: 8px; }
+.signin-story dl { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .signin-story dl { gap: 8px; }
 .signin-story dl div { padding: 14px 16px; border-radius: var(--radius); background: var(--surface); }
 .signin-story dt { font-weight: 800; }
@@ -598,6 +599,7 @@ details.table-view table { font-size: 12.5px; }
   .headline.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 1180px) {
+  .signin-story dl { grid-template-columns: minmax(0, 1fr); }
   .grid-2, .grid-3-1 { grid-template-columns: minmax(0, 1fr); }
   .who { display: none; }
   .search-trigger kbd { display: none; }
@@ -621,7 +623,7 @@ details.table-view table { font-size: 12.5px; }
   .lab-list { position: static; max-height: 320px; }
   .signin { grid-template-columns: minmax(0, 1fr); }
   .signin-story { padding: 20px; }
-  .signin-story dl, .signin-story footer { display: none; }
+  .signin-story dl, .signin-story footer, .signin-art { display: none; }
   .signin-story h2 { font-size: 22px; }
 }
 @media (max-width: 640px) {

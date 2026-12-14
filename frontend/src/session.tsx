@@ -1,6 +1,7 @@
 import { createContext, type FormEvent, type ReactNode, useContext, useEffect, useState } from "react";
 import { request, type User } from "./api";
 import { Icon, PRODUCT, Wordmark } from "./components/brand";
+import { SignInArt } from "./components/SignInArt";
 
 const Session = createContext<{ user: User; signOut: () => void } | undefined>(undefined);
 
@@ -57,14 +58,13 @@ function SignIn({ onDone }: { onDone: (user: User) => void }) {
     <main className="signin">
       <section className="signin-story">
         <Wordmark />
-        <div>
-          <h2>Decide what inventory to buy before the demand arrives.</h2>
-          <dl>
+        <h2>Decide what inventory to buy before the demand arrives.</h2>
+        <SignInArt />
+        <dl>
             <div><dt>Plan a budget</dt><dd>See which rooms and seats are worth committing to, and on what contract terms.</dd></div>
             <div><dt>Watch the pace</dt><dd>Compare bookings with the expected range and act before a release date passes.</dd></div>
             <div><dt>Keep the record</dt><dd>Every approval, override and rejection goes into a ledger that detects edits.</dd></div>
-          </dl>
-        </div>
+        </dl>
       </section>
       <div className="signin-panel"><div className="signin-box">
         <h1>{creating ? "Create your account" : `Sign in to ${PRODUCT}`}</h1>

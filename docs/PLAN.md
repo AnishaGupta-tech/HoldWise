@@ -1,4 +1,4 @@
-# Holdwise (working name): inventory investment desk for TBO
+# HoldWise (working name): inventory investment desk for TBO
 
 Team BlackBox. VoyageHack, TBO.com, Inventory Optimization. Revised 5 Dec 2026.
 Submission closes 24 Dec 2026, 11:59 PM IST. Internal target: submit 23 Dec.

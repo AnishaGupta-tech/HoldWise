@@ -1,4 +1,4 @@
-# Travel inventory investment desk (working name: Holdwise)
+# Travel inventory investment desk (working name: HoldWise)
 
 VoyageHack, TBO.com, Inventory Optimization.
 

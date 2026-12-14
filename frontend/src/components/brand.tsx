@@ -1,5 +1,5 @@
-/* The product name lives here. "Holdwise" is a working name, not yet trademark checked. */
-export const PRODUCT = "Holdwise";
+/* The product name lives here. "HoldWise" is a working name, not yet trademark checked. */
+export const PRODUCT = "HoldWise";
 export const TAGLINE = "Inventory investment desk";
 
 export function Mark({ size = 28 }: { size?: number }) {

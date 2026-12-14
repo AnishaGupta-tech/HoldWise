@@ -1366,9 +1366,17 @@ class ModelEngine:
         an overall hint for an air series on the route: when market fares are expected to rise,
         seats locked now are worth more (buy now); when they are expected to fall, waiting a
         week is cheaper. Threshold: a median move of FARE_MOVE either way."""
+        from ml.data import aviation
         from ml.tasks import fares
 
         start = time.perf_counter()
+        if not aviation.US_FARES.exists():
+            return {
+                "source": "real data",
+                "error": "The US fares data is not on this server: its licence (research and "
+                "education use only) does not allow redistributing it with a public deployment.",
+                "routes": [],
+            }
         model = fares.outlook_model("us")
         routes = sorted(model["latest"]["route"].astype(str).unique())
         if route not in routes:

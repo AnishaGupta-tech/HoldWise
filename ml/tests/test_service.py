@@ -473,3 +473,11 @@ def test_pledge_signal_uses_only_pledges_made_before_the_origin():
     out, _ = pledges.add_signal(panel, pledged)
     assert np.isnan(out.loc[0, pledges.FEATURE])  # pledge made after this origin: unknown
     assert out.loc[1, pledges.FEATURE] == 20 * 0.7  # known, times the rate from finished nights
+
+
+def test_fare_outlook_says_so_when_the_data_is_absent(engine, monkeypatch, tmp_path):
+    from ml.data import aviation
+
+    monkeypatch.setattr(aviation, "US_FARES", tmp_path / "missing.parquet")
+    result = engine.fare_outlook("DFW-ORD")
+    assert "not on this server" in result["error"] and result["routes"] == []

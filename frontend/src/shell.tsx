@@ -12,6 +12,7 @@ export const groups: { title: string; links: [string, string, IconName][] }[] = 
   { title: "Negotiate", links: [["/supplier", "Supplier desk", "supplier"]] },
   { title: "Evidence", links: [["/replay", "Season replay", "replay"], ["/models", "Model lab", "models"]] },
   { title: "Govern", links: [["/ledger", "Decision ledger", "ledger"], ["/data", "Data hub", "data"]] },
+  { title: "Help", links: [["/guide", "Guide", "info"]] },
 ];
 
 const notices: Record<DataSource, [string, string] | undefined> = {

@@ -1,11 +1,21 @@
 import { type FormEvent, useState } from "react";
 import { type Ingest, type Rebuild, request, type UploadedDatasets, useApi } from "../api";
-import { Empty, Load, Notice, Page, Section, SourceTag, Waiting } from "../components/ui";
+import { Icon } from "../components/brand";
+import { Empty, Load, Notice, Page, Section, Waiting } from "../components/ui";
 import { day } from "../format";
 import { useUser } from "../session";
 
 const LIMIT = 50 * 1024 * 1024;
 const NEW = "";
+
+const about: Record<string, string> = {
+  bookings: "Past bookings: what sold, for which dates, at what price",
+  supplier_terms: "Contract prices, release dates and payments",
+  searches: "What agents searched for, including what was not booked",
+  events: "Festivals and disruptions that moved demand",
+  inventory_snapshots: "What was available to book on each day",
+};
+const words = (text: string) => text.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 
 function Coverage({ value }: { value?: Record<string, (string | null)[]> | null }) {
   if (!value || !Object.keys(value).length) return <span className="muted">–</span>;
@@ -41,6 +51,7 @@ export function DataHubPage() {
   const [kind, setKind] = useState("bookings");
   const [target, setTarget] = useState(NEW);
   const [file, setFile] = useState<File>();
+  const [over, setOver] = useState(false);
   const [busy, setBusy] = useState(false);
   const [checked, setChecked] = useState<Ingest>();
   const [failure, setFailure] = useState<string>();
@@ -82,56 +93,96 @@ export function DataHubPage() {
 
   const canUpload = user.role !== "viewer";
   return (
-    <Page title="Data hub"
-      lead="Upload your own bookings and supplier terms. Each file is checked against the published table layout; a dataset that passes can replace the modelled market for every screen.">
+    <Page title="Data hub" lead="Bring your own bookings and supplier terms, and plan every screen on them.">
       <Load data={data} error={error} retry={reload}>
-        {(hub) => (
-          <>
-            <Section title="Upload a table" note="CSV or Parquet, at most 50 MB, with amounts in rupees (INR). Every row is checked against the published layout before anything changes.">
-              {!canUpload ? <p className="muted">Uploading needs the buyer or approver role.</p> : (
-                <form className="drop" onSubmit={upload}>
-                  <div className="fields">
-                    <label>Table<select value={kind} onChange={(e) => setKind(e.target.value)}>
-                      {hub.kinds.map((k) => <option key={k} value={k}>{k.replace(/_/g, " ")}</option>)}</select></label>
-                    <label>Dataset<select value={target} onChange={(e) => setTarget(e.target.value)}>
-                      <option value={NEW}>New dataset</option>
-                      {hub.datasets.map((d) => <option key={d.dataset_id} value={d.dataset_id}>Add to {d.dataset_id}</option>)}</select></label>
-                    <label>File<input type="file" accept=".csv,.parquet" required onChange={(e) => setFile(e.target.files?.[0])} /></label>
-                    <button className="button primary" disabled={busy || !file}>{busy ? "Checking…" : "Upload and check"}</button>
-                  </div>
-                </form>
+        {(hub) => {
+          const active = hub.datasets.find((d) => d.active);
+          return (
+            <>
+              <section className="answer">
+                <div>
+                  <small>In use on every screen</small>
+                  <h2>{active ? `Your dataset ${active.dataset_id}` : "Modelled market"}</h2>
+                  <p>{active ? "Forecasts and plans are built on the files you uploaded." : "Upload your files below to replace it with your own numbers."}</p>
+                </div>
+                <dl>
+                  <div><dt>Datasets uploaded</dt><dd>{hub.datasets.length}</dd></div>
+                  <div><dt>Money in</dt><dd>₹ INR</dd></div>
+                </dl>
+              </section>
+
+              <ol className="flow three">
+                <li><span className="flow-number">1</span><h3>Upload</h3><p>Add one table at a time, as CSV or Parquet.</p></li>
+                <li><span className="flow-number">2</span><h3>Check</h3><p>Every row is checked. Problems are listed with their row numbers.</p></li>
+                <li><span className="flow-number">3</span><h3>Switch</h3><p>An approver rebuilds, and every screen moves to your data.</p></li>
+              </ol>
+
+              <Section title="Upload a table" note="Nothing changes on screen until the data is checked and rebuilt.">
+                {!canUpload ? <p className="muted">Uploading needs the buyer or approver role.</p> : (
+                  <form className="upload" onSubmit={upload}>
+                    <fieldset className="choices">
+                      <legend>What is in the file?</legend>
+                      {hub.kinds.map((k) => (
+                        <label key={k} className={kind === k ? "on" : undefined}>
+                          <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} />
+                          <b>{words(k)}</b><small>{about[k]}</small>
+                        </label>
+                      ))}
+                    </fieldset>
+                    <label className={over ? "dropzone over" : "dropzone"}
+                      onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
+                      onDrop={(e) => { e.preventDefault(); setOver(false); setFile(e.dataTransfer.files[0]); }}>
+                      <input type="file" className="sr-only" accept=".csv,.parquet" onChange={(e) => setFile(e.target.files?.[0])} />
+                      <Icon name="data" size={24} />
+                      <b>{file ? file.name : "Drop a file here, or click to choose"}</b>
+                      <small>{file ? `${(file.size / 1024 / 1024).toFixed(1)} MB · click to change` : "CSV or Parquet, up to 50 MB"}</small>
+                    </label>
+                    <div className="upload-actions">
+                      <label className="picker">Add to
+                        <select value={target} onChange={(e) => setTarget(e.target.value)}>
+                          <option value={NEW}>A new dataset</option>
+                          {hub.datasets.map((d) => <option key={d.dataset_id} value={d.dataset_id}>{d.dataset_id}</option>)}</select></label>
+                      <button className="button primary" disabled={busy || !file}>{busy ? "Checking…" : "Upload and check"}</button>
+                    </div>
+                  </form>
+                )}
+              </Section>
+              {busy && <Waiting text="Checking every row…" />}
+              {failure && <Notice tone="bad" role="alert">{failure}</Notice>}
+              {checked && <Checked r={checked} />}
+              {rebuilding && <Waiting text="Forecasting and planning on the uploaded data…" />}
+              {rebuilt && (
+                <Notice tone={rebuilt.switched ? "good" : "warn"} role="status">
+                  {rebuilt.switched
+                    ? <>Rebuilt on {rebuilt.dataset_id} in {rebuilt.seconds} s: {rebuilt.lots} lots, {rebuilt.positions} positions on contract terms. Verdict: {rebuilt.verdict}{rebuilt.reasons.length ? ` (${rebuilt.reasons.join("; ")})` : ""}. Every screen now shows your data; reloading…</>
+                    : <>Not switched: {rebuilt.reasons.join("; ") || rebuilt.verdict}.</>}
+                </Notice>
               )}
-            </Section>
-            {busy && <Waiting text="Checking every row…" />}
-            {failure && <Notice tone="bad" role="alert">{failure}</Notice>}
-            {checked && <Checked r={checked} />}
-            <Section flush title="Datasets" note="Rebuilding forecasts and plans on a dataset switches every screen to it.">
-              {hub.datasets.length === 0 ? <Empty icon="data">Nothing uploaded yet. Every screen runs on the modelled market.</Empty> : (
-                <div className="scroll"><table>
-                  <thead><tr><th>Dataset</th><th>Tables</th><th>Coverage</th><th /></tr></thead>
-                  <tbody>{hub.datasets.map((d) => (
-                    <tr key={d.dataset_id}>
-                      <td><b>{d.dataset_id}</b>{d.active && <> <SourceTag source="uploaded" /></>}<small>{d.active ? "In use on every screen" : ""}</small></td>
-                      <td className="reason">{Object.entries(d.tables).map(([k, t]) => <div key={k}>{k.replace(/_/g, " ")}<small>{t.file} · {t.rows.toLocaleString("en-IN")} rows</small></div>)}</td>
-                      <td>{Object.entries(d.tables).map(([k, t]) => <Coverage key={k} value={t.coverage} />)}</td>
-                      <td className="num">{user.role === "approver"
-                        ? <button className="button" disabled={!!rebuilding} onClick={() => rebuild(d.dataset_id)}>{rebuilding === d.dataset_id ? "Rebuilding…" : d.active ? "Rebuild again" : "Rebuild"}</button>
-                        : <small>Approver rebuilds</small>}</td>
-                    </tr>
-                  ))}</tbody>
-                </table></div>
-              )}
-            </Section>
-            {rebuilding && <Waiting text="Forecasting and planning on the uploaded data…" />}
-            {rebuilt && (
-              <Notice tone={rebuilt.switched ? "good" : "warn"} role="status">
-                {rebuilt.switched
-                  ? <>Rebuilt on {rebuilt.dataset_id} in {rebuilt.seconds} s: {rebuilt.lots} lots, {rebuilt.positions} positions on contract terms. Verdict: {rebuilt.verdict}{rebuilt.reasons.length ? ` (${rebuilt.reasons.join("; ")})` : ""}. Every screen now shows UPLOADED data; reloading…</>
-                  : <>Not switched: {rebuilt.reasons.join("; ") || rebuilt.verdict}.</>}
-              </Notice>
-            )}
-          </>
-        )}
+
+              <Section title="Your datasets">
+                {hub.datasets.length === 0 ? <Empty icon="data">Nothing uploaded yet.</Empty> : (
+                  <div className="datasets">{hub.datasets.map((d) => (
+                    <article key={d.dataset_id} className={d.active ? "dataset active" : "dataset"}>
+                      <header>
+                        <b>{d.dataset_id}</b>
+                        {d.active && <span className="pill good plain-dot">In use</span>}
+                        {user.role === "approver"
+                          ? <button className="button small" disabled={!!rebuilding} onClick={() => rebuild(d.dataset_id)}>{rebuilding === d.dataset_id ? "Rebuilding…" : d.active ? "Rebuild again" : "Use this dataset"}</button>
+                          : <small>An approver can switch to it</small>}
+                      </header>
+                      <ul>{Object.entries(d.tables).map(([k, t]) => (
+                        <li key={k}>
+                          <div><b>{words(k)}</b><small>{t.file} · {t.rows.toLocaleString("en-IN")} rows</small></div>
+                          <div className="covers"><Coverage value={t.coverage} /></div>
+                        </li>
+                      ))}</ul>
+                    </article>
+                  ))}</div>
+                )}
+              </Section>
+            </>
+          );
+        }}
       </Load>
     </Page>
   );

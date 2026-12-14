@@ -1,23 +1,58 @@
-import type { ReactNode } from "react";
+import { type KeyboardEvent, type ReactNode, useEffect, useId, useState } from "react";
 import { type DataSource, type Instrument, type Portfolio, useApi } from "../api";
 import { instrumentColor, instrumentName } from "../format";
-import { Icon, type IconName } from "./brand";
+import { Icon, type IconName, PRODUCT } from "./brand";
 
-export function Page({ title, lead, eyebrow, actions, children }: {
-  title: string; lead?: ReactNode; eyebrow?: ReactNode; actions?: ReactNode; children: ReactNode;
+export function Page({ title, heading, lead, crumbs, tag, actions, children }: {
+  title: string; heading?: string; lead?: ReactNode; crumbs?: ReactNode; tag?: ReactNode; actions?: ReactNode; children: ReactNode;
 }) {
+  useEffect(() => { document.title = `${title} · ${PRODUCT}`; }, [title]);
   return (
-    <main className="page">
+    <main className="page" id="content" tabIndex={-1}>
       <header className="page-head">
-        <div>
-          {eyebrow && <div className="eyebrow">{eyebrow}</div>}
-          <h1>{title}</h1>
-          {lead && <p>{lead}</p>}
-        </div>
-        {actions && <div className="page-actions">{actions}</div>}
+        {crumbs && <nav className="crumbs" aria-label="Breadcrumb">{crumbs}</nav>}
+        <div className="page-title"><h1>{heading ?? title}</h1>{tag}</div>
       </header>
-      {children}
+      {(lead || actions) && (
+        <div className="page-bar">
+          {lead ? <p>{lead}</p> : <span />}
+          {actions && <div className="page-actions">{actions}</div>}
+        </div>
+      )}
+      <div className="page-body">{children}</div>
     </main>
+  );
+}
+
+/** Sections of one screen. Panels stay mounted, so a half-filled form survives a tab switch. */
+export function Tabs({ label, tabs }: { label: string; tabs: { key: string; label: string; count?: number; content: ReactNode }[] }) {
+  const [chosen, setChosen] = useState("");
+  const base = useId();
+  const active = tabs.some((t) => t.key === chosen) ? chosen : tabs[0]?.key;
+  const move = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    const at = tabs.findIndex((t) => t.key === active);
+    const next = (at + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+    setChosen(tabs[next].key);
+    (e.currentTarget.children[next] as HTMLElement).focus();
+  };
+  return (
+    <div className="tabs">
+      <div className="tablist" role="tablist" aria-label={label} onKeyDown={move}>
+        {tabs.map((t) => (
+          <button key={t.key} type="button" role="tab" id={`${base}-tab-${t.key}`} aria-controls={`${base}-panel-${t.key}`}
+            aria-selected={t.key === active} tabIndex={t.key === active ? 0 : -1} onClick={() => setChosen(t.key)}>
+            {t.label}{t.count != null && <span className="count">{t.count}</span>}
+          </button>
+        ))}
+      </div>
+      {tabs.map((t) => (
+        <div key={t.key} className="tabpanel" role="tabpanel" id={`${base}-panel-${t.key}`} aria-labelledby={`${base}-tab-${t.key}`} hidden={t.key !== active}>
+          {t.content}
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -45,7 +80,7 @@ export function Notice({ tone = "info", children, role = "note" }: {
 export function Skeleton() {
   return (
     <div className="skeleton-page" aria-label="Loading" role="status">
-      <div className="skeleton-row">{[0, 1, 2, 3].map((i) => <div key={i} className="skeleton tile" />)}</div>
+      <div className="skeleton tile" />
       <div className="skeleton" />
     </div>
   );
@@ -66,14 +101,14 @@ export function Load<T>({ data, error, retry, children }: {
   return <>{children(data)}</>;
 }
 
-export type Figure = { label: string; value: string; note?: ReactNode; tone?: "good" | "risk" | "accent"; icon?: IconName };
+export type Figure = { label: string; value: string; note?: ReactNode; tone?: "good" | "risk" };
 
 export function Figures({ items }: { items: Figure[] }) {
   return (
     <dl className="figures">
       {items.map((item) => (
         <div key={item.label} className={item.tone}>
-          <dt>{item.icon && <span className="ico"><Icon name={item.icon} size={15} /></span>}{item.label}</dt>
+          <dt>{item.label}</dt>
           <dd title={item.value}>{item.value}</dd>
           {item.note && <small>{item.note}</small>}
         </div>
@@ -104,13 +139,35 @@ export function Segments<T extends string>({ label, value, options, onChange }: 
 }
 
 const sourceText: Record<DataSource, string> = {
-  sample: "SAMPLE", synthetic: "SYNTHETIC", uploaded: "UPLOADED", reports: "REPORTS",
+  sample: "SAMPLE", synthetic: "MODELLED", uploaded: "UPLOADED", reports: "REPORTS",
 };
 
-/** Every model answer says where its numbers come from. SYNTHETIC is never hidden. */
+/** Every model answer says where its numbers come from. Modelled data is always tagged. */
 export function SourceTag({ source }: { source: DataSource | "real data" }) {
   const text = source === "real data" ? "REAL DATA" : sourceText[source];
-  return <span className={`tag tag-${source.replace(" ", "-")}`} title={source === "synthetic" ? "Simulated TBO-like market. Not TBO data." : undefined}>{text}</span>;
+  return <span className={`tag tag-${source.replace(" ", "-")}`} title={source === "synthetic" ? "Modelled demand and contract terms, not TBO bookings." : undefined}>{text}</span>;
+}
+
+/** True when every typed word appears in one of the fields. */
+export function matches(query: string, ...fields: (string | number | null | undefined)[]) {
+  const text = fields.join(" ").toLowerCase();
+  return query.toLowerCase().split(/\s+/).every((word) => text.includes(word));
+}
+
+export function SearchFilter({ value, onChange, placeholder }: { value: string; onChange: (value: string) => void; placeholder: string }) {
+  return <input type="search" value={value} placeholder={placeholder} aria-label={placeholder} onChange={(e) => onChange(e.target.value)} />;
+}
+
+/** A dropdown filter; the empty value means everything. */
+export function SelectFilter({ label, all, value, options, onChange }: {
+  label: string; all: string; value: string; options: string[]; onChange: (value: string) => void;
+}) {
+  return (
+    <select className="filter-select" aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
+      <option value="">{all}</option>
+      {[...new Set(options)].sort().map((o) => <option key={o} value={o}>{o}</option>)}
+    </select>
+  );
 }
 
 /** Choose a held position (a lot bought on contract terms). */

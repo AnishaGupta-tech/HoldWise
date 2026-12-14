@@ -54,17 +54,20 @@ function SignIn({ onDone }: { onDone: (user: User) => void }) {
   }
 
   return (
-    <div className="signin">
-      <div className="signin-card">
+    <main className="signin">
+      <section className="signin-story">
         <Wordmark />
-        <div className="signin-head">
-          <h1>{creating ? "Create your account" : "Sign in"}</h1>
-          <p>{creating ? `Set up access to ${PRODUCT} in a few seconds.` : `Welcome back to ${PRODUCT}.`}</p>
+        <div>
+          <h2>Decide what inventory to buy before the demand arrives.</h2>
+          <dl>
+            <div><dt>Plan a budget</dt><dd>See which rooms and seats are worth committing to, and on what contract terms.</dd></div>
+            <div><dt>Watch the pace</dt><dd>Compare bookings with the expected range and act before a release date passes.</dd></div>
+            <div><dt>Keep the record</dt><dd>Every approval, override and rejection goes into a ledger that detects edits.</dd></div>
+          </dl>
         </div>
-        <div className="signin-tabs" role="tablist">
-          <button type="button" role="tab" aria-selected={!creating} onClick={() => switchTo("in")}>Sign in</button>
-          <button type="button" role="tab" aria-selected={creating} onClick={() => switchTo("up")}>Create account</button>
-        </div>
+      </section>
+      <div className="signin-panel"><div className="signin-box">
+        <h1>{creating ? "Create your account" : `Sign in to ${PRODUCT}`}</h1>
         <form onSubmit={submit} className="form">
           <label>Name<input required minLength={2} maxLength={80} autoComplete="username" autoFocus value={name}
             placeholder={creating ? "Your name, e.g. Priya Sharma" : ""} onChange={(e) => setName(e.target.value)} /></label>
@@ -99,8 +102,7 @@ function SignIn({ onDone }: { onDone: (user: User) => void }) {
           {creating ? <>Already have an account? <button type="button" onClick={() => switchTo("in")}>Sign in</button></>
             : <>New here? <button type="button" onClick={() => switchTo("up")}>Create an account</button></>}
         </p>
-      </div>
-      <p className="signin-foot">Prototype on simulated data · Not TBO data</p>
-    </div>
+      </div></div>
+    </main>
   );
 }

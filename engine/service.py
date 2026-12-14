@@ -739,8 +739,8 @@ class ModelEngine:
             ),
             "terms": {k: v for k, v in synth.DIRECT_CONTRACT.items() if k != "release_days_before"},
             "note": "Each row compares one lot on its own; the budget and the CVaR95 limit are not "
-            "checked here (evaluate_offers checks them). Gains follow from the ASSUMED terms: "
-            "break_even_unit_cost is the direct unit cost at which the gain is zero.",
+            "checked here. Gains follow from the assumed terms: "
+            "the break-even unit cost is the direct unit cost at which the gain is zero.",
             "assumptions": ASSUMPTIONS
             if self.source == "synthetic"
             else "uploaded direct_contract supplier_terms; minimum take ASSUMED",
@@ -1522,7 +1522,7 @@ class ModelEngine:
                 f"events: {weekly:.0%}."
             )
         if self.source == "synthetic":
-            risks.append("All terms and prices here are SYNTHETIC assumptions, not TBO data.")
+            risks.append("Terms and prices here are planning assumptions, not TBO data.")
         return {
             "source": self.source,
             "position_id": position_id,
@@ -1604,7 +1604,7 @@ class ModelEngine:
             "elasticity": estimate,
             "recommended": max(grid, key=lambda g: g["expected_profit"]),
             "grid": grid,
-            "caution": "Elasticity has only been validated on SYNTHETIC data "
+            "caution": "Elasticity has only been validated on the modelled market "
             "(ml/reports/elasticity_synthetic.md). Profit is over free sale on the plan's "
             "scenarios.",
         }

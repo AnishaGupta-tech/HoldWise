@@ -4,7 +4,7 @@ import { BarList, TableView, Tooltip, usePointer } from "../components/charts";
 import { Figures, Load, Notice, Page, Section, Segments, SourceTag } from "../components/ui";
 import { day, niceTicks, rupees, rupeesShort } from "../format";
 
-const W = 760, H = 320, L = 60, R = 20, T = 14, B = 28;
+const W = 1100, H = 320, L = 60, R = 20, T = 14, B = 28;
 
 type Policy = Replay["policies"][number];
 const names: Record<string, string> = {
@@ -120,7 +120,7 @@ function Replanning() {
   if (!data?.gain_ci95) return null;
   return (
     <Notice>
-      <b>Does re-planning each week pay?</b> Not here. Across {data.units.length} simulated plans the mean gain was {rupees(data.mean_gain_true_expected_profit ?? 0)}{" "}
+      <b>Does re-planning each week pay?</b> Not here. Across {data.units.length} plans the mean gain was {rupees(data.mean_gain_true_expected_profit ?? 0)}{" "}
       (95% interval {rupees(data.gain_ci95[0])} to {rupees(data.gain_ci95[1])}), not distinguishable from zero: the first plan already spends the budget.
     </Notice>
   );
@@ -130,8 +130,8 @@ export function ReplayPage() {
   const { data, error, reload } = useApi<Replay>("/replay");
   const [measure, setMeasure] = useState<Measure>("cumulative_profit");
   return (
-    <Page title="Season replay" eyebrow={<>Evidence <SourceTag source={data?.synthetic === false ? "uploaded" : "synthetic"} /></>}
-      lead="Buying policies run through the same simulated season. Profit is counted over what free sale would have earned.">
+    <Page title="Season replay" tag={<SourceTag source={data?.synthetic === false ? "uploaded" : "synthetic"} />}
+      lead="Buying policies run through the same modelled season. Profit is counted over what free sale would have earned.">
       <Load data={data} error={error} retry={reload}>
         {(replay) => {
           const last = replay.weeks[replay.weeks.length - 1].policies;
@@ -141,16 +141,19 @@ export function ReplayPage() {
           const ranked = [...replay.policies].sort((a, b) => last[b].cumulative_profit - last[a].cumulative_profit);
           return (
             <>
-              <Notice tone="warn">
-                <b>Simulated.</b> {replay.note.replace(/^SYNTHETIC\.\s*/, "")} Seed {replay.seed}, planned on {day(replay.planning_date)}. This is not TBO data,
-                and one simulated season is a demonstration, not a forecast of results.
+              <Notice>
+                <b>Modelled season.</b> One season shows how the policies compare; it is not a forecast of results.
+                <details className="howto">
+                  <summary>How this replay counts profit</summary>
+                  <p>Profit is what each policy earns over free sale, counted in the travel week. Unsold units go back on the release rule in the plan. Planned on {day(replay.planning_date)}.</p>
+                </details>
               </Notice>
               <Figures items={[
-                { label: "Optimiser profit", value: rupees(mine.cumulative_profit), icon: "trend", tone: "good", note: "Cumulative, end of season" },
-                { label: `Next best: ${names[best] ?? best}`, value: rupees(last[best].cumulative_profit), icon: "replay",
+                { label: "Optimiser profit", value: rupees(mine.cumulative_profit), tone: "good", note: "Cumulative, end of season" },
+                { label: `Next best: ${names[best] ?? best}`, value: rupees(last[best].cumulative_profit),
                   note: `Optimiser is ${rupees(mine.cumulative_profit - last[best].cumulative_profit)} ahead` },
-                { label: "Capital committed", value: rupees(mine.capital_committed), icon: "wallet", tone: "accent", note: `Greedy: ${rupees(base.capital_committed)}` },
-                { label: "Units unsold", value: String(Math.round(mine.units_unsold)), icon: "box", note: `of ${Math.round(mine.units_released + mine.units_unsold + mine.units_held)} bought` },
+                { label: "Capital committed", value: rupees(mine.capital_committed), note: `Greedy: ${rupees(base.capital_committed)}` },
+                { label: "Units unsold", value: String(Math.round(mine.units_unsold)), note: `of ${Math.round(mine.units_released + mine.units_unsold + mine.units_held)} bought` },
               ]} />
               <Section title="Policies through the season"
                 aside={<Segments label="Measure" value={measure} onChange={setMeasure}
@@ -161,7 +164,7 @@ export function ReplayPage() {
               <div className="grid-2">
                 <Section title="End-of-season profit" note="Above free sale, by policy">
                   <BarList format={rupees} series={[{ key: "v", label: "Profit", color: "var(--series-1)" }]}
-                    rows={ranked.map((p) => ({ key: p, label: names[p] ?? p, badge: p === "milp_cvar" ? "Ours" : undefined, values: { v: last[p].cumulative_profit } }))} />
+                    rows={ranked.map((p) => ({ key: p, label: names[p] ?? p, badge: p === "milp_cvar" ? "In use" : undefined, values: { v: last[p].cumulative_profit } }))} />
                 </Section>
                 <Section flush title="End of season" note="Released lots go back to free sale on the release rule in the plan.">
                   <div className="scroll"><table>

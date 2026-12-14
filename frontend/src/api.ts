@@ -36,8 +36,6 @@ export type TrackRecord = S["TrackRecord"];
 export type Replan = S["Replan"];
 export type Pledges = S["Pledges"];
 
-/** A written note from ml/reports, opened as text in a new tab. */
-export const note = (name: string) => `/api/reports/${name}`;
 
 export async function request<T>(path: string, body?: unknown): Promise<T> {
   const response = await fetch(`/api${path}`, body === undefined ? undefined : body instanceof FormData

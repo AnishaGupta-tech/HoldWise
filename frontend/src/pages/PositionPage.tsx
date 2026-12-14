@@ -4,7 +4,7 @@ import { type DecisionAction, type PositionDetail, request, type TrackRecord, us
 import { PaceChart } from "../components/PaceChart";
 import { ForecastDrivers, ReleaseAdviceCard, SensitivityCard } from "../components/insights";
 import { Icon } from "../components/brand";
-import { Figures, Load, Notice, Page, Section, Segments, SourceTag, Terms } from "../components/ui";
+import { Figures, Load, Notice, Page, Section, Segments, SourceTag, Tabs, Terms } from "../components/ui";
 import { day, rupees, share } from "../format";
 import { useUser } from "../session";
 
@@ -85,7 +85,7 @@ export function PositionPage() {
   const current = data?.position.id === id ? data : undefined;
   const p = current?.position;
   return (
-    <Page title={p?.name ?? "Position"} eyebrow={<><Link to="/">Portfolio</Link> / {id}</>}
+    <Page title={p?.name ?? "Position"} crumbs={<><Link to="/">Dashboard</Link> / {id}</>}
       lead={p && `${p.destination} · ${day(p.travel_start)} to ${day(p.travel_end)}`}
       actions={p && <div className="verdict"><Terms instrument={p.instrument} abstain={p.verdict === "abstain"} />
         {p.release_by && <small>Release by {day(p.release_by)}</small>}</div>}>
@@ -97,19 +97,23 @@ export function PositionPage() {
               <Notice tone="warn"><b>No recommendation.</b> Missing: {p.missing_data?.join(", ")}.</Notice>
             ) : (
               <Figures items={[
-                { label: "Units", value: String(p.units), icon: "box", note: `Median demand ${p.demand.p50}` },
-                { label: "Buy rate", value: rupees(p.unit_cost), icon: "pricing", note: `Sell ${rupees(p.sell_price)} · margin ${share(p.sell_price - p.unit_cost, p.sell_price)}` },
-                { label: "Capital", value: rupees(p.capital), icon: "wallet", tone: "accent", note: "Due at commitment" },
-                { label: "Profit above free sale", value: rupees(p.incremental_profit), icon: "trend", tone: "good" },
-                { label: "Loss in worst 5%", value: rupees(p.downside), icon: "shield", tone: "risk" },
+                { label: "Units", value: String(p.units), note: `Median demand ${p.demand.p50}` },
+                { label: "Buy rate", value: rupees(p.unit_cost), note: `Sell ${rupees(p.sell_price)} · margin ${share(p.sell_price - p.unit_cost, p.sell_price)}` },
+                { label: "Capital", value: rupees(p.capital), note: "Due at commitment" },
+                { label: "Profit above free sale", value: rupees(p.incremental_profit), tone: "good" },
+                { label: "Loss in worst 5%", value: rupees(p.downside), tone: "risk" },
               ]} />
             )}
             <div className="grid-3-1">
               <div>
-                {p.verdict !== "abstain" && <Section title="Booking pace" note="Booked up to today, then the forecast range" aside={<SourceTag source={current!.source} />}><PaceChart pace={pace} units={p.units} /></Section>}
-                <Section title="Why this view"><ul className="reasons">{p.reasons.map((r) => <li key={r}>{r}</li>)}</ul></Section>
-                {current!.source !== "sample" && <ForecastDrivers id={p.id} />}
-                {current!.source !== "sample" && p.instrument !== "free_sale" && p.verdict !== "abstain" && <SensitivityCard id={p.id} />}
+                <Tabs key={p.id} label="Evidence for this position" tabs={[
+                  { key: "summary", label: "Summary", content: <>
+                    {p.verdict !== "abstain" && <Section title="Booking pace" note="Booked up to today, then the forecast range" aside={<SourceTag source={current!.source} />}><PaceChart pace={pace} units={p.units} /></Section>}
+                    <Section title="Why this view"><ul className="reasons">{p.reasons.map((r) => <li key={r}>{r}</li>)}</ul></Section>
+                  </> },
+                  ...(current!.source !== "sample" ? [{ key: "drivers", label: "Forecast drivers", content: <ForecastDrivers id={p.id} /> }] : []),
+                  ...(current!.source !== "sample" && p.instrument !== "free_sale" && p.verdict !== "abstain" ? [{ key: "sensitivity", label: "Sensitivity", content: <SensitivityCard id={p.id} /> }] : []),
+                ]} />
               </div>
               <div>
                 <Section title="Your decision" note="Saved to the ledger under your name">
@@ -119,10 +123,10 @@ export function PositionPage() {
                 </Section>
                 {current!.source !== "sample" && p.instrument !== "free_sale" && p.verdict !== "abstain" && <ReleaseAdviceCard id={p.id} />}
                 {p.instrument !== "free_sale" && p.verdict !== "abstain" && (
-                  <Section title="Desks for this position">
+                  <Section flush title="Desks for this position">
                     <div className="shortcuts">
-                      <Link className="shortcut" to={`/supplier/${p.id}`}><span className="ico"><Icon name="supplier" /></span><span><b>Contract terms and brief</b><small>Value each set of terms</small></span><Icon name="chevron" /></Link>
-                      <Link className="shortcut" to={`/pricing/${p.id}`}><span className="ico"><Icon name="pricing" /></span><span><b>Price grid</b><small>Profit at each selling price</small></span><Icon name="chevron" /></Link>
+                      <Link className="shortcut" to={`/supplier/${p.id}`}><span><b>Contract terms and brief</b><small>Value each set of terms</small></span><Icon name="chevron" /></Link>
+                      <Link className="shortcut" to={`/pricing/${p.id}`}><span><b>Price grid</b><small>Profit at each selling price</small></span><Icon name="chevron" /></Link>
                     </div>
                   </Section>
                 )}

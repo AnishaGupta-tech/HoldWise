@@ -47,12 +47,6 @@ export function PaceChart({ pace, units }: { pace: PositionDetail["pace"]; units
           points.forEach((q, i) => { if (Math.abs(x(q.days_before) - px) < Math.abs(x(points[best].days_before) - px)) best = i; });
           setHover(best);
         }}>
-        <defs>
-          <linearGradient id="booked-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="var(--series-1)" stopOpacity="0.22" />
-            <stop offset="1" stopColor="var(--series-1)" stopOpacity="0" />
-          </linearGradient>
-        </defs>
         {ticks.map((t) => (
           <g key={t}>
             <line className={t === 0 ? "baseline" : "grid"} x1={L} x2={W - R} y1={y(t)} y2={y(t)} />
@@ -68,7 +62,7 @@ export function PaceChart({ pace, units }: { pace: PositionDetail["pace"]; units
         <path d={bookedLine} className="booked" />
         {last && ahead.length > 0 && <g>
           <line className="asof" x1={x(last.days_before)} x2={x(last.days_before)} y1={T} y2={H - B} />
-          <rect x={x(last.days_before) - 21} y={T - 2} width="42" height="17" rx="8.5" fill="var(--ink)" />
+          <rect x={x(last.days_before) - 21} y={T - 2} width="42" height="17" rx="3" fill="var(--ink)" />
           <text x={x(last.days_before)} y={T + 10} textAnchor="middle" style={{ fill: "var(--surface)", fontWeight: 600, fontSize: 10.5 }}>Today</text>
         </g>}
         {units > 0 && <g>

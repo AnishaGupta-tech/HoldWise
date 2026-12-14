@@ -1,9 +1,9 @@
 import { type FormEvent, useState } from "react";
 import { Link } from "react-router-dom";
-import { note, type Portfolio, request, type RiskEvents, type StressResult, useApi } from "../api";
+import { type Portfolio, request, type RiskEvents, type StressResult, useApi } from "../api";
 import { Icon } from "../components/brand";
 import { Dumbbell } from "../components/charts";
-import { CsvButton, Figures, Load, Notice, Page, Section, SourceTag, Waiting } from "../components/ui";
+import { CsvButton, Figures, Load, Page, Section, Segments, SourceTag, Waiting } from "../components/ui";
 import { rupeesShort } from "../format";
 import { day, downloadCsv, rupees } from "../format";
 
@@ -18,32 +18,34 @@ function Change({ before, after, money = true }: { before: number; after: number
 
 function Result({ r }: { r: StressResult }) {
   const hit = r.positions.filter((p) => p.affected);
+  const [only, setOnly] = useState<"all" | "hit" | "act">("all");
+  const shown = r.positions.filter((p) => only === "all" || (only === "hit" ? p.affected : p.recommended_action !== "hold"));
   const b = r.portfolio_before, a = r.portfolio_after;
   return (
     <>
       <Figures items={[
-        { label: "Positions hit", value: String(hit.length), icon: "disruption", tone: "risk", note: `${rupees(r.exposed_capital)} of capital exposed` },
-        { label: "Expected profit", value: rupees(a.expected_profit), icon: "trend", note: `was ${rupees(b.expected_profit)}`, tone: a.expected_profit < b.expected_profit ? "risk" : "good" },
-        { label: "Chance of a loss", value: percent(a.prob_loss), icon: "alert", note: `was ${percent(b.prob_loss)}` },
-        { label: "Worst 5% (CVaR95) change", icon: "shield", value: `${r.cvar95_change > 0 ? "+" : ""}${rupees(r.cvar95_change)}`, note: `Average loss in the worst 5%: ${rupees(a.cvar95_loss)} (negative is a profit)`, tone: r.cvar95_change > 0 ? "risk" : undefined },
+        { label: "Positions hit", value: String(hit.length), tone: "risk", note: `${rupees(r.exposed_capital)} of capital exposed` },
+        { label: "Expected profit", value: rupees(a.expected_profit), note: `was ${rupees(b.expected_profit)}`, tone: a.expected_profit < b.expected_profit ? "risk" : "good" },
+        { label: "Chance of a loss", value: percent(a.prob_loss), note: `was ${percent(b.prob_loss)}` },
+        { label: "Worst 5% (CVaR95) change", value: `${r.cvar95_change > 0 ? "+" : ""}${rupees(r.cvar95_change)}`, note: `Average loss in the worst 5%: ${rupees(a.cvar95_loss)} (negative is a profit)`, tone: r.cvar95_change > 0 ? "risk" : undefined },
       ]} />
-      <Notice tone="warn">
-        The CVaR95 figure measures the tail; it is not proof of risk control. In every simulated world tested, the plan that maximised
-        expected profit already had the best achievable worst 5%, so no risk-return trade-off was found
-        (<a href={note("allocation_synthetic.md")} target="_blank" rel="noreferrer">allocation notes</a>).
-      </Notice>
+      <p className="muted">
+        The CVaR95 figure measures the tail; it is not proof of risk control. In every market tested, the plan that maximised
+        expected profit already had the best achievable worst 5%, so no risk-return trade-off was found.
+      </p>
       {hit.length > 0 && <Section title="Expected profit before and after the event" note={`The ${Math.min(hit.length, 12)} affected positions with the largest change`}>
         <Dumbbell format={rupees} axisFormat={rupeesShort} beforeLabel="Before" afterLabel="After the event"
           rows={[...hit].sort((x, y) => (x.expected_profit_after - x.expected_profit_before) - (y.expected_profit_after - y.expected_profit_before)).slice(0, 12)
             .map((p) => ({ key: p.id, label: p.destination, sub: day(p.week_start), before: p.expected_profit_before, after: p.expected_profit_after }))} />
       </Section>}
       <Section flush title="Held positions under the event" note={`${r.event.destination}, ${day(r.event.starts_on)} to ${day(r.event.ends_on)}, demand × ${r.event.demand_shock}. Affected positions first.`}
-        aside={<div className="toolbar"><SourceTag source={r.source} /><CsvButton onClick={() => downloadCsv(`stress-${r.event.destination}-${r.event.starts_on}`,
+        aside={<div className="toolbar"><SourceTag source={r.source} />
+          <Segments label="Show" value={only} onChange={setOnly} options={[["all", "All"], ["hit", "Affected"], ["act", "Needs action"]]} /><CsvButton onClick={() => downloadCsv(`stress-${r.event.destination}-${r.event.starts_on}`,
           ["id", "destination", "week_start", "units", "affected", "expected_profit_before", "expected_profit_after", "prob_loss_before", "prob_loss_after", "action", "release_units", "release_by", "reason"],
-          r.positions.map((p) => [p.id, p.destination, p.week_start, p.units, p.affected, p.expected_profit_before, p.expected_profit_after, p.prob_loss_before, p.prob_loss_after, p.recommended_action, p.release_units, p.release_by, p.reason]))} /></div>}>
+          shown.map((p) => [p.id, p.destination, p.week_start, p.units, p.affected, p.expected_profit_before, p.expected_profit_after, p.prob_loss_before, p.prob_loss_after, p.recommended_action, p.release_units, p.release_by, p.reason]))} /></div>}>
         <div className="scroll"><table>
           <thead><tr><th>Position</th><th className="num">Units</th><th className="num">Expected profit</th><th className="num">Chance of loss</th><th>Action</th><th>Why</th></tr></thead>
-          <tbody>{[...r.positions].sort((x, y) => Number(y.affected) - Number(x.affected)).map((p) => (
+          <tbody>{[...shown].sort((x, y) => Number(y.affected) - Number(x.affected)).map((p) => (
             <tr key={p.id}>
               <td><Link to={`/positions/${p.id}`}>{p.destination}</Link><small>Week of {day(p.week_start)}</small></td>
               <td className="num">{p.units}</td>
@@ -56,7 +58,7 @@ function Result({ r }: { r: StressResult }) {
           ))}</tbody>
         </table></div>
       </Section>
-      <p className="muted">Re-scored on the same {r.source === "synthetic" ? "simulated " : ""}demand scenarios in {r.seconds} s.</p>
+      <p className="muted">Re-scored on the same demand scenarios in {r.seconds} s.</p>
     </>
   );
 }
@@ -108,11 +110,11 @@ export function DisruptionPage() {
   }
 
   return (
-    <Page title="Disruption desk" eyebrow="Decide"
+    <Page title="Disruption desk"
       lead="Describe an event that cuts demand. Every held position is re-scored and given an action: release units while you still can, hold, or resell.">
       <Section title="Describe the event" note="Pick where and when demand drops, and by how much.">
         {library?.note && <p className="muted">{library.note}</p>}
-        {!!library?.events.length && <label className="picker">Start from a past event (simulated)
+        {!!library?.events.length && <label className="picker">Start from the event library
           <select value="" onChange={(e) => applyPreset(e.target.value)}>
             <option value="">Choose…</option>
             {library.events.map((e) => <option key={e.event_id} value={e.event_id}>

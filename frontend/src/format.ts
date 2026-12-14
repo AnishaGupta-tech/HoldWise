@@ -1,10 +1,10 @@
 import type { Instrument } from "./api";
 
 export function rupees(value: number): string {
-  const size = Math.abs(value);
-  if (size >= 1e7) return `₹${(value / 1e7).toFixed(2)} Cr`;
-  if (size >= 1e5) return `₹${(value / 1e5).toFixed(2)} L`;
-  return `₹${Math.round(value).toLocaleString("en-IN")}`;
+  const size = Math.abs(value), sign = Math.round(value) < 0 ? "−" : "";
+  if (size >= 1e7) return `${sign}₹${(size / 1e7).toFixed(2)} Cr`;
+  if (size >= 1e5) return `${sign}₹${(size / 1e5).toFixed(2)} L`;
+  return `${sign}₹${Math.round(size).toLocaleString("en-IN")}`;
 }
 
 /** ASSUMED fixed rates, for public datasets priced in other currencies. */

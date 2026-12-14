@@ -1,15 +1,24 @@
 import { useState } from "react";
 import { type OpportunityMap, useApi } from "../api";
 import { BarList, type Tip, Tooltip, usePointer } from "../components/charts";
-import { Figures, Load, Page, Section, Segments, SourceTag } from "../components/ui";
+import { Figures, Load, Page, Section, Segments, SelectFilter, SourceTag } from "../components/ui";
 
 type Cell = OpportunityMap["cells"][number];
 
-/** Diverging: cool (surplus) ← neutral at 1.00 → hot (shortage). */
+/** Seven steps, blue (surplus) to neutral (balanced) to red (shortage); safe for colour-blind readers. */
+const steps: { below: number; label: string; fill: string; ink?: string }[] = [
+  { below: 0.8, label: "under 0.80", fill: "#2166ac", ink: "#fff" },
+  { below: 0.9, label: "0.80–0.90", fill: "#7fb6d9" },
+  { below: 0.97, label: "0.90–0.97", fill: "#cfe4f1" },
+  { below: 1.03, label: "balanced", fill: "#f3f2ef" },
+  { below: 1.1, label: "1.03–1.10", fill: "#fddcc4" },
+  { below: 1.25, label: "1.10–1.25", fill: "#f2956b" },
+  { below: Infinity, label: "1.25 and over", fill: "#b2182b", ink: "#fff" },
+];
+
 function shade(pressure: number) {
-  const strength = Math.min(Math.abs(pressure - 1) / 0.35, 1);
-  const pole = pressure >= 1 ? "var(--div-hot)" : "var(--div-cool)";
-  return { background: `color-mix(in oklab, ${pole} ${(strength * 88).toFixed(0)}%, var(--div-mid))`, color: strength > 0.55 ? "#fff" : "var(--ink)" };
+  const step = steps.find((s) => pressure < s.below) ?? steps[steps.length - 1];
+  return { background: step.fill, color: step.ink ?? "var(--ink)" };
 }
 
 const week = (value: string) => new Date(`${value}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
@@ -48,12 +57,16 @@ function Heatmap({ map }: { map: OpportunityMap }) {
 
 export function RadarPage() {
   const [product, setProduct] = useState<"hotel" | "air">("hotel");
+  const [place, setPlace] = useState("");
+  const [show, setShow] = useState<"all" | "short">("all");
   const { data, error, reload } = useApi<OpportunityMap>(`/opportunities?product=${product}`);
   return (
-    <Page title="Opportunity radar" eyebrow={<>Decide {data && <SourceTag source={data.source} />}</>} lead="Where demand is expected to outrun bookable supply, week by week."
-      actions={<Segments label="Product" value={product} onChange={setProduct} options={[["hotel", "Hotels"], ["air", "Air"]]} />}>
+    <Page title="Opportunity radar" tag={data && <SourceTag source={data.source} />} lead="Where demand is expected to outrun bookable supply, week by week."
+      actions={<Segments label="Product" value={product} onChange={(next) => { setProduct(next); setPlace(""); }} options={[["hotel", "Hotels"], ["air", "Air"]]} />}>
       <Load data={data?.product === product ? data : undefined} error={error} retry={reload}>
-        {(map) => {
+        {(full) => {
+          const short = new Set(full.cells.filter((c) => c.pressure > 1).map((c) => c.destination));
+          const map = { ...full, cells: full.cells.filter((c) => (!place || c.destination === place) && (show === "all" || short.has(c.destination))) };
           const ranked = [...map.cells].sort((a, b) => b.pressure - a.pressure);
           const tight = map.cells.filter((c) => c.pressure > 1).length;
           const peak = ranked[0];
@@ -63,17 +76,21 @@ export function RadarPage() {
           const hasRisk = map.cells.some((c) => c.sellout_risk != null);
           return (
             <>
+              <div className="toolbar">
+                <SelectFilter label="Destination" all="All destinations" value={place} onChange={setPlace} options={full.cells.map((c) => c.destination)} />
+                <Segments label="Rows" value={show} onChange={setShow} options={[["all", "All"], ["short", "With a shortage"]]} />
+              </div>
               <Figures items={[
-                { label: "Weeks with a shortage", value: `${tight} of ${map.cells.length}`, icon: "radar", tone: "accent", note: "Demand above bookable supply" },
-                { label: "Tightest", value: peak?.destination ?? "–", icon: "trend", note: peak && `${peak.pressure.toFixed(2)} in week of ${week(peak.week_start)}`, tone: "risk" },
-                { label: "Softest", value: soft?.destination ?? "–", icon: "layers", note: soft && `${soft.pressure.toFixed(2)} in week of ${week(soft.week_start)}` },
-                ...(risky ? [{ label: "Highest sell-out risk", value: risky.destination, icon: "alert" as const, tone: "risk" as const,
+                { label: "Weeks with a shortage", value: `${tight} of ${map.cells.length}`, note: "Demand above bookable supply" },
+                { label: "Tightest", value: peak?.destination ?? "–", note: peak && `${peak.pressure.toFixed(2)} in week of ${week(peak.week_start)}`, tone: "risk" },
+                { label: "Softest", value: soft?.destination ?? "–", note: soft && `${soft.pressure.toFixed(2)} in week of ${week(soft.week_start)}` },
+                ...(risky ? [{ label: "Highest sell-out risk", value: risky.destination, tone: "risk" as const,
                   note: `${risk(risky)} chance in week of ${week(risky.week_start)}` }] : []),
               ]} />
               <Section title="Demand pressure by week" note={hasRisk
                 ? "Median demand divided by bookable supply; 1.00 is balanced. The small figure is the chance that at least one night that week sells out."
                 : "Median demand divided by bookable supply. 1.00 is balanced."}
-                aside={<div className="heat-scale"><span>Surplus</span><i /><span>Shortage</span></div>}>
+                aside={<div className="heat-scale"><span>Surplus</span>{steps.map((s) => <i key={s.label} title={s.label} style={{ background: s.fill }} />)}<span>Shortage</span></div>}>
                 <Heatmap map={map} />
               </Section>
               <Section title="Tightest weeks" note="The ten destination-weeks where demand most outruns supply">

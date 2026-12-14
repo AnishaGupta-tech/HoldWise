@@ -1,5 +1,5 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { type Portfolio, type Pricing, note, useApi } from "../api";
+import { type Portfolio, type Pricing, useApi } from "../api";
 import { Columns } from "../components/charts";
 import { CsvButton, Figures, Load, Notice, Page, PositionPicker, Section, SourceTag, Waiting } from "../components/ui";
 import { downloadCsv, instrumentName, rupees, rupeesShort } from "../format";
@@ -12,14 +12,11 @@ function Grid({ p }: { p: Pricing }) {
   const best = p.recommended.price_multiplier;
   return (
     <>
-      {/* The caution is shown word for word. */}
-      <Notice tone="warn"><b>Caution.</b> {p.caution}{" "}
-        <a href={note("elasticity_synthetic.md")} target="_blank" rel="noreferrer">Elasticity note</a>.</Notice>
       <Figures items={[
-        { label: "Recommended price", value: rupees(p.recommended.price), icon: "pricing", note: `${Math.round(best * 100)}% of list (${rupees(p.list_price ?? 0)})`, tone: "good" },
-        { label: "Expected profit at that price", value: rupees(p.recommended.expected_profit), icon: "trend", tone: "accent", note: `10–90%: ${rupees(p.recommended.profit_p10)} to ${rupees(p.recommended.profit_p90)}` },
-        { label: "Price elasticity", value: e.estimate.toFixed(2), icon: "models", note: `95% interval ${e.ci95[0].toFixed(2)} to ${e.ci95[1].toFixed(2)}, from ${e.nights} nights` },
-        { label: "Held on", value: p.instrument ? instrumentName[p.instrument] : "–", icon: "contracts", note: `${p.qty_per_night ?? 0} units a night` },
+        { label: "Recommended price", value: rupees(p.recommended.price), note: `${Math.round(best * 100)}% of list (${rupees(p.list_price ?? 0)})`, tone: "good" },
+        { label: "Expected profit at that price", value: rupees(p.recommended.expected_profit), note: `10–90%: ${rupees(p.recommended.profit_p10)} to ${rupees(p.recommended.profit_p90)}` },
+        { label: "Price elasticity", value: e.estimate.toFixed(2), note: `95% interval ${e.ci95[0].toFixed(2)} to ${e.ci95[1].toFixed(2)}, from ${e.nights} nights` },
+        { label: "Held on", value: p.instrument ? instrumentName[p.instrument] : "–", note: `${p.qty_per_night ?? 0} units a night` },
       ]} />
       <Section title="Expected profit by selling price" note="Bars show expected profit over free sale; whiskers show the 10th to 90th percentile. The recommended price is highlighted.">
         <Columns valueLabel="Expected profit" format={rupees} axisFormat={rupeesShort}
@@ -41,7 +38,6 @@ function Grid({ p }: { p: Pricing }) {
           ))}</tbody>
         </table></div>
       </Section>
-      <p className="muted">Method: {e.method}.</p>
     </>
   );
 }
@@ -55,7 +51,7 @@ export function PricingPage() {
   const { data, error, reload } = useApi<Pricing>(lot ? `/positions/${lot}/pricing` : null);
   const current = data?.position_id === lot ? data : undefined;
   return (
-    <Page title="Pricing desk" eyebrow="Decide"
+    <Page title="Pricing desk"
       lead="Expected units and profit at each selling price, from the estimated price elasticity."
       actions={lot && <Link className="button" to={`/positions/${lot}`}>Open position</Link>}>
       <PositionPicker value={lot} onChange={(next) => navigate(`/pricing/${next}`)} />

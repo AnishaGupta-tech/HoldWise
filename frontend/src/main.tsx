@@ -1,5 +1,4 @@
-import "@fontsource-variable/inter";
-import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/manrope";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
@@ -45,7 +44,7 @@ createRoot(document.getElementById("root")!).render(
             <Route path="/pricing/:id?" element={<PricingPage />} />
             <Route path="/fares" element={<FaresPage />} />
             <Route path="/data" element={<DataHubPage />} />
-            <Route path="*" element={<Page title="Page not found"><Empty icon="search">This page does not exist. <Link to="/">Back to the portfolio</Link></Empty></Page>} />
+            <Route path="*" element={<Page title="Page not found"><Empty icon="search">This page does not exist. <Link to="/">Back to the dashboard</Link></Empty></Page>} />
           </Routes>
         </Shell>
       </BrowserRouter>

@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { type Allocation, type Instrument, note, type Portfolio, request, useApi } from "../api";
-import { Icon } from "../components/brand";
-import { Donut, type Slice } from "../components/charts";
-import { CsvButton, Empty, Figures, Load, Notice, Page, Section, SourceTag, Terms, Waiting } from "../components/ui";
-import { downloadCsv, instrumentColor, instrumentName, rupees, share } from "../format";
+import { type Allocation, type Instrument, type Portfolio, request, useApi } from "../api";
+import { Breakdown, type Slice } from "../components/charts";
+import { CsvButton, Empty, Figures, Load, Notice, Page, Section, Tabs, Terms, Waiting } from "../components/ui";
+import { day, downloadCsv, instrumentColor, instrumentName, rupees, share } from "../format";
 import { useUser } from "../session";
 
 const shares = [0.25, 0.5, 0.75, 1];
@@ -29,8 +28,8 @@ function Compare({ plan, before, label }: { plan: Allocation; before: Allocation
 
 function Frontier({ plan }: { plan: Allocation }) {
   return (
-    <Section flush title="Risk-return frontier from the back-test" note="The loss limit tightened step by step on the simulated base world. A row with no profit means no plan met that limit.">
-      <div style={{ padding: "0 20px 14px" }}><Notice tone="warn">No risk-return trade-off was found: in every world tested, the profit-maximising plan already had the best achievable worst 5%. This table shows that; it is not evidence that the limit controls risk.</Notice></div>
+    <Section flush title="Risk-return frontier from the back-test" note="The loss limit tightened step by step on the modelled base market. A row with no profit means no plan met that limit.">
+      <div style={{ padding: "14px 18px" }}><p className="muted">No risk-return trade-off was found: in every market tested, the profit-maximising plan already had the best achievable worst 5%. This table shows that; it is not evidence that the limit controls risk.</p></div>
       <div className="scroll"><table>
         <thead><tr><th className="num">Loss limit (CVaR95)</th><th className="num">Expected profit</th><th className="num">Worst 5% (CVaR95)</th><th className="num">Chance of loss</th><th className="num">Unsold share</th><th className="num">Capital</th></tr></thead>
         <tbody>{plan.frontier.map((f, i) => (
@@ -50,7 +49,7 @@ function Mix({ plan }: { plan: Allocation }) {
   slices.push({ key: "free", label: "Left unspent", value: Math.max(0, plan.budget - plan.capital), color: "var(--surface-3)" });
   return (
     <Section title="Where the budget goes" note="Capital by contract terms">
-      <Donut slices={slices} total={plan.budget} format={rupees} center={{ value: share(plan.capital, plan.budget), label: "of budget used" }} />
+      <Breakdown slices={slices} total={plan.budget} format={rupees} />
     </Section>
   );
 }
@@ -89,7 +88,7 @@ export function AllocatorPage() {
   const maxLakh = Math.max(1, Math.ceil((base * 1.5) / 1e5));
 
   if (!allowed) {
-    return <Page title="Allocator" eyebrow="Decide"><Notice tone="warn">Allocation needs the buyer or approver role.</Notice></Page>;
+    return <Page title="Allocator"><Notice tone="warn">Allocation needs the buyer or approver role.</Notice></Page>;
   }
 
   const known = new Map(portfolio.data?.positions.map((p) => [p.id, p]));
@@ -105,7 +104,8 @@ export function AllocatorPage() {
           <thead><tr><th>Position</th><th>Terms</th><th className="num">Units</th><th className="num">Price</th><th className="num">Capital</th><th className="num">Extra profit</th></tr></thead>
           <tbody>{shown.map((l) => (
             <tr key={l.position_id}>
-              <td><Link to={`/positions/${l.position_id}`}>{label(l.position_id)}</Link></td>
+              <td className="position"><Link to={`/positions/${l.position_id}`}>{label(l.position_id).split(", week of ")[0]}</Link>
+                {known.get(l.position_id)?.week_start && <small>Week of {day(known.get(l.position_id)!.week_start!)}</small>}</td>
               <td><Terms instrument={l.instrument} /></td>
               <td className="num">{l.units}</td>
               <td className="num">{Math.round(l.price_multiplier * 100)}% of list</td>
@@ -121,12 +121,12 @@ export function AllocatorPage() {
 
   const fill = `${Math.min(100, (Number(lakh || 0) / maxLakh) * 100)}%`;
   return (
-    <Page title="Allocator" eyebrow="Decide" lead="Set the most you are willing to commit. The optimiser builds the most profitable plan that never exceeds it.">
+    <Page title="Allocator" lead="Set the most you are willing to commit. The optimiser builds the most profitable plan that never exceeds it.">
       <Section title="Maximum budget" note="Drag, type, or pick a preset. The plan rebuilds when you let go.">
         <form className="budget" onSubmit={(e) => { e.preventDefault(); apply(lakh); }}>
           <div className="budget-row">
             <label className="money"><span>₹</span><input aria-label="Maximum budget in lakh" type="number" min={0.1} step="any" required value={lakh} onChange={(e) => setLakh(e.target.value)} /><span>lakh</span></label>
-            <button className="button primary"><Icon name="sparkle" size={15} />Build plan</button>
+            <button className="button primary">Build plan</button>
             <div className="presets">{shares.map((v) => (
               <button type="button" key={v} className="button small" aria-pressed={budget !== undefined && Math.abs(budget - base * v) < 1e5}
                 onClick={() => apply(String(Math.round((base * v) / 1e4) / 10))}>{Math.round(v * 100)}% · {rupees(base * v)}</button>
@@ -137,7 +137,7 @@ export function AllocatorPage() {
           <div className="range-scale"><span>₹1 L</span><span>Portfolio budget {rupees(base)}</span><span>{rupees(maxLakh * 1e5)}</span></div>
         </form>
       </Section>
-      {!result && !error && budget !== undefined && <Waiting text="Optimising. The solver stops after about 8 seconds and returns the best plan found." />}
+      {!result && !error && budget !== undefined && <Waiting text="Optimising. This takes about 8 seconds." />}
       <Load data={result} error={error}>
         {(plan) => (
           <>
@@ -148,10 +148,10 @@ export function AllocatorPage() {
               </Notice>
             )}
             <Figures items={[
-              { label: "Capital used", value: rupees(plan.capital), icon: "wallet", tone: "accent", note: `${share(plan.capital, plan.budget)} of ${rupees(plan.budget)}` },
-              { label: "Expected profit above free sale", value: rupees(plan.incremental_profit), icon: "trend", tone: "good", note: `${share(plan.incremental_profit, plan.capital)} return on capital` },
-              { label: "Left unspent", value: rupees(plan.budget - plan.capital), icon: "layers" },
-              { label: "Positions in plan", value: String(plan.selected.length), icon: "box", note: `${plan.left_out.length} also profitable but left out` },
+              { label: "Capital used", value: rupees(plan.capital), note: `${share(plan.capital, plan.budget)} of ${rupees(plan.budget)}` },
+              { label: "Expected profit above free sale", value: rupees(plan.incremental_profit), tone: "good", note: `${share(plan.incremental_profit, plan.capital)} return on capital` },
+              { label: "Left unspent", value: rupees(plan.budget - plan.capital) },
+              { label: "Positions in plan", value: String(plan.selected.length), note: `${plan.left_out.length} also profitable but left out` },
             ]} />
             <div className="grid-3-1">
               <div>
@@ -160,8 +160,8 @@ export function AllocatorPage() {
                     <div className="notes">
                       {plan.binding.length > 0 ? <p>Stopped by: <b>{plan.binding.join(", ")}</b>.</p> : <p className="muted">No constraint is binding.</p>}
                       {plan.downside != null && plan.risk_limit != null && (
-                        <p className="muted">{plan.downside > 0 ? `Loss in the worst 5% of cases: ${rupees(plan.downside)}` : "Profit stays positive in the worst 5% of simulated cases"}. Loss limit set at {rupees(plan.risk_limit)}.
-                          {" "}This limit is not evidence of risk control: in every world tested, the profit-maximising plan already had the best achievable worst 5%, so no risk-return trade-off was found (<a href={note("allocation_synthetic.md")} target="_blank" rel="noreferrer">notes</a>).</p>
+                        <p className="muted">{plan.downside > 0 ? `Loss in the worst 5% of cases: ${rupees(plan.downside)}` : "Profit stays positive in the worst 5% of cases"}. Loss limit set at {rupees(plan.risk_limit)}.
+                          {" "}This limit is not evidence of risk control: in every market tested, the profit-maximising plan already had the best achievable worst 5%, so no risk-return trade-off was found.</p>
                       )}
                     </div>
                     <div className="meter" style={{ marginTop: 14 }} role="img" aria-label={`${share(plan.capital, plan.budget)} of budget used`}><i style={{ width: `${Math.min(100, (plan.capital / plan.budget) * 100)}%` }} /></div>
@@ -170,11 +170,12 @@ export function AllocatorPage() {
               </div>
               <div><Mix plan={plan} /></div>
             </div>
-            <Section flush title="In the plan" note={`${plan.lines.length} lines, largest expected profit first`}
+            <Tabs label="Plan detail" tabs={[
+              { key: "lines", label: "Plan lines", count: plan.lines.length, content: <Section flush title="In the plan" note={`${plan.lines.length} lines, largest expected profit first`}
               aside={<CsvButton onClick={() => downloadCsv(`plan-${Math.round(plan.budget)}`, ["position_id", "name", "terms", "units", "price_multiplier", "capital", "extra_profit"],
-                plan.lines.map((l) => [l.position_id, label(l.position_id), l.instrument, l.units, l.price_multiplier, l.capital, l.incremental_profit]))} />}>{lines(plan)}</Section>
-            {plan.frontier.length > 0 && <Frontier plan={plan} />}
-            <p className="muted"><SourceTag source={plan.source} /> Method: {plan.method}.{plan.solver && ` Solver: ${plan.solver.status}, ${plan.solver.seconds} s.`}</p>
+                plan.lines.map((l) => [l.position_id, label(l.position_id), l.instrument, l.units, l.price_multiplier, l.capital, l.incremental_profit]))} />}>{lines(plan)}</Section> },
+              ...(plan.frontier.length > 0 ? [{ key: "frontier", label: "Risk-return frontier", content: <Frontier plan={plan} /> }] : []),
+            ]} />
           </>
         )}
       </Load>

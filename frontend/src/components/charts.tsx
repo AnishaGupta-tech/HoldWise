@@ -39,53 +39,28 @@ export function TableView({ children }: { children: ReactNode }) {
   );
 }
 
-/* ───────────── Donut ───────────── */
+/* ───────────── Breakdown: one bar, then the figures ───────────── */
 
 export type Slice = { key: string; label: string; value: number; color: string };
 
-function arc(cx: number, cy: number, r: number, r0: number, a0: number, a1: number) {
-  const large = a1 - a0 > Math.PI ? 1 : 0;
-  const p = (rad: number, a: number) => `${cx + rad * Math.cos(a)},${cy + rad * Math.sin(a)}`;
-  return `M${p(r, a0)}A${r},${r} 0 ${large} 1 ${p(r, a1)}L${p(r0, a1)}A${r0},${r0} 0 ${large} 0 ${p(r0, a0)}Z`;
-}
-
-export function Donut({ slices, total, center, format }: {
-  slices: Slice[]; total?: number; center: { value: string; label: string }; format: (v: number) => string;
-}) {
-  const [on, setOn] = useState<string>();
+export function Breakdown({ slices, total, format }: { slices: Slice[]; total?: number; format: (v: number) => string }) {
   const sum = total ?? slices.reduce((t, s) => t + s.value, 0);
-  let angle = 0;
-  const shapes = slices.filter((s) => s.value > 0).map((s) => {
-    const sweep = (s.value / (sum || 1)) * Math.PI * 2;
-    const a0 = angle, a1 = angle + Math.max(sweep - 0.0001, 0.0001);
-    angle += sweep;
-    return { ...s, d: arc(90, 90, 88, 62, a0, a1) };
-  });
-  const active = slices.find((s) => s.key === on);
-  const pct = (v: number) => `${Math.round((v / (sum || 1)) * 100)}%`;
   return (
-    <div className="donut">
-      <div className="donut-svg">
-        <svg viewBox="0 0 180 180" role="img" aria-label={slices.map((s) => `${s.label} ${format(s.value)}`).join(", ")}>
-          <circle cx="90" cy="90" r="75" fill="none" stroke="var(--surface-3)" strokeWidth="26" />
-          {shapes.map((s) => (
-            <path key={s.key} d={s.d} fill={s.color} stroke="var(--surface)" strokeWidth="2" strokeLinejoin="round"
-              className={on && on !== s.key ? "dim" : undefined}
-              onPointerEnter={() => setOn(s.key)} onPointerLeave={() => setOn(undefined)} />
-          ))}
-        </svg>
-        <div className="donut-center">
-          <b>{active ? format(active.value) : center.value}</b>
-          <small>{active ? active.label : center.label}</small>
-        </div>
-      </div>
-      <ul className="donut-legend">
-        {slices.map((s) => (
-          <li key={s.key} className={on === s.key ? "on" : undefined} onPointerEnter={() => setOn(s.key)} onPointerLeave={() => setOn(undefined)}>
-            <i style={{ background: s.color }} /><span>{s.label}</span><em>{format(s.value)}</em><small>{pct(s.value)}</small>
-          </li>
+    <div className="breakdown">
+      <div className="stackbar" role="img" aria-label={slices.map((s) => `${s.label} ${format(s.value)}`).join(", ")}>
+        {slices.filter((s) => s.value > 0).map((s) => (
+          <span key={s.key} style={{ width: `${(s.value / (sum || 1)) * 100}%`, background: s.color }} />
         ))}
-      </ul>
+      </div>
+      <table>
+        <tbody>{slices.map((s) => (
+          <tr key={s.key}>
+            <td><span className="terms"><i style={{ background: s.color }} />{s.label}</span></td>
+            <td className="num">{format(s.value)}</td>
+            <td className="num muted">{Math.round((s.value / (sum || 1)) * 100)}%</td>
+          </tr>
+        ))}</tbody>
+      </table>
     </div>
   );
 }
@@ -170,7 +145,7 @@ export type Column = { key: string; label: string; sub?: string; value: number; 
 export function Columns({ data, format, axisFormat, valueLabel, height = 260 }: {
   data: Column[]; format: (v: number) => string; axisFormat: (v: number) => string; valueLabel: string; height?: number;
 }) {
-  const W = 760, H = height, L = 58, R = 12, T = 16, B = 30;
+  const W = 1100, H = height, L = 58, R = 12, T = 16, B = 30;
   const { ref, at } = usePointer<HTMLDivElement>();
   const [hover, setHover] = useState<number>();
   const all = data.flatMap((d) => [d.value, d.low ?? d.value, d.high ?? d.value]);
@@ -235,7 +210,7 @@ export type Dumb = { key: string; label: string; sub?: string; to?: string; befo
 export function Dumbbell({ rows, format, axisFormat, beforeLabel, afterLabel }: {
   rows: Dumb[]; format: (v: number) => string; axisFormat: (v: number) => string; beforeLabel: string; afterLabel: string;
 }) {
-  const W = 760, L = 190, R = 20, T = 26, row = 32, H = T + rows.length * row + 8;
+  const W = 1100, L = 190, R = 20, T = 26, row = 32, H = T + rows.length * row + 8;
   const { ref, at } = usePointer<HTMLDivElement>();
   const [tip, setTip] = useState<Tip>();
   const vals = rows.flatMap((r) => [r.before, r.after]);

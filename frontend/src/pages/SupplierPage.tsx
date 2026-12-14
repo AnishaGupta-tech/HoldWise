@@ -1,8 +1,8 @@
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { type Instrument, type NegotiationBrief, note, type OfferComparison, type OfferEvaluation, type OfferRequest, type Portfolio, request, type TermValue, useApi } from "../api";
+import { type Instrument, type NegotiationBrief, type OfferComparison, type OfferEvaluation, type OfferRequest, type Portfolio, request, type TermValue, useApi } from "../api";
 import { BarList } from "../components/charts";
-import { CsvButton, Figures, Load, Notice, Page, PositionPicker, Section, SourceTag, Terms, Waiting } from "../components/ui";
+import { CsvButton, Figures, Load, Notice, Page, PositionPicker, Section, SourceTag, Tabs, Terms, Waiting } from "../components/ui";
 import { day, downloadCsv, instrumentColor, instrumentName, rupees } from "../format";
 
 const percent = (value?: number | null) => (value == null ? "–" : `${Math.round(value * 100)}%`);
@@ -10,10 +10,9 @@ const signed = (value?: number | null) => (value == null ? "–" : `${value > 0 
 
 function Assumed({ source }: { source: string }) {
   return (
-    <Notice tone="warn">
-      {source === "synthetic" ? "Contract terms here are SYNTHETIC assumptions, not TBO terms. " : "Contract terms come from your uploaded supplier terms. "}
-      See <a href={note("synthetic_assumptions.md")} target="_blank" rel="noreferrer">the written assumptions</a>.
-    </Notice>
+    <p className="muted">
+      {source === "synthetic" ? "Contract terms are planning assumptions. " : "Contract terms come from your uploaded supplier terms. "}
+    </p>
   );
 }
 
@@ -45,7 +44,7 @@ function Options({ t }: { t: TermValue }) {
             <td className={`num ${o.value_vs_chosen && o.value_vs_chosen > 0 ? "up" : ""}`}>{o.current_terms ? "–" : signed(o.value_vs_chosen)}</td>
           </tr>
         ) : (
-          <tr key={i}><td><Terms instrument={o.instrument} /></td><td colSpan={7} className="muted">Not modelled. {o.note}</td></tr>
+          <tr key={i}><td><Terms instrument={o.instrument} /></td><td colSpan={7} className="muted">Not modelled: {(o.note ?? "").replace(/^not modelled:\s*/i, "")}</td></tr>
         ))}</tbody>
       </table></div>
     </Section>
@@ -58,9 +57,9 @@ function Brief({ b }: { b: NegotiationBrief }) {
   return (
     <Section title="Negotiation brief" note={b.instrument ? `${instrumentName[b.instrument]} terms` : undefined} aside={<SourceTag source={b.source} />}>
       <Figures items={[
-        { label: "Current unit cost", value: b.current_price == null ? "–" : rupees(b.current_price), icon: "wallet" },
-        { label: "Target price", icon: "target", value: b.target_price == null ? "–" : rupees(b.target_price), note: b.evidence?.target_price, tone: "good" },
-        { label: "Walk-away price", icon: "x", value: b.walk_away_price == null ? "–" : rupees(b.walk_away_price), note: b.evidence?.walk_away_price, tone: "risk" },
+        { label: "Current unit cost", value: b.current_price == null ? "–" : rupees(b.current_price) },
+        { label: "Target price", value: b.target_price == null ? "–" : rupees(b.target_price), note: b.evidence?.target_price, tone: "good" },
+        { label: "Walk-away price", value: b.walk_away_price == null ? "–" : rupees(b.walk_away_price), note: b.evidence?.walk_away_price, tone: "risk" },
       ]} />
       <h3>Ask for, in order of value</h3>
       <ol className="asks">{b.ask.map((a) => (
@@ -108,7 +107,6 @@ function Verdict({ r }: { r: OfferEvaluation }) {
           Scored on {r.scenarios} demand scenarios. This is a screening limit, not proof of risk control.
         </p>
       </Section>
-      {r.assumptions && <p className="muted">Terms not given come from: {r.assumptions.startsWith("ml/") ? <a href={note(r.assumptions.split("/").pop()!)} target="_blank" rel="noreferrer">{r.assumptions}</a> : r.assumptions}</p>}
     </>
   );
 }
@@ -232,15 +230,18 @@ export function SupplierPage() {
   const t = terms.data?.position_id === lot ? terms.data : undefined;
   const b = brief.data?.position_id === lot ? brief.data : undefined;
   return (
-    <Page title="Supplier desk" eyebrow="Negotiate"
+    <Page title="Supplier desk"
       lead="What each set of contract terms is worth on one position, whether to take a supplier's offer, and a brief for the conversation."
       actions={lot && <Link className="button" to={`/positions/${lot}`}>Open position</Link>}>
       <PositionPicker value={lot} onChange={(next) => navigate(`/supplier/${next}`)} />
       {t && <Assumed source={t.source} />}
-      {lot && <Load data={t} error={terms.error} retry={terms.reload}>{(value) => <Options t={value} />}</Load>}
-      {lot && portfolio.data && <OfferDesk key={lot} portfolio={portfolio.data} lot={lot} />}
-      {lot && !b && !brief.error && <Waiting text="Writing the brief. The first one can take about 10 seconds…" />}
-      {lot && (b || brief.error) && <Load data={b} error={brief.error} retry={brief.reload}>{(value) => <Brief b={value} />}</Load>}
+      {lot && <Tabs label="Supplier desk" tabs={[
+        { key: "terms", label: "Contract terms", content: <Load data={t} error={terms.error} retry={terms.reload}>{(value) => <Options t={value} />}</Load> },
+        { key: "offer", label: "Evaluate an offer", content: portfolio.data ? <OfferDesk key={lot} portfolio={portfolio.data} lot={lot} /> : <Waiting text="Loading the position…" /> },
+        { key: "brief", label: "Negotiation brief", content: b || brief.error
+          ? <Load data={b} error={brief.error} retry={brief.reload}>{(value) => <Brief b={value} />}</Load>
+          : <Waiting text="Writing the brief. The first one can take about 10 seconds…" /> },
+      ]} />}
     </Page>
   );
 }

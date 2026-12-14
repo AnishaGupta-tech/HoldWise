@@ -21,17 +21,17 @@ TITLES = {
     "demand_unseen42": "Hotel demand, unseen products",
     "demand_upload_resort_hotel": "Hotel demand, uploaded resort hotel",
     "unconstrain_retail_real_stockouts": "Sold-out correction, real retail stock-outs",
-    "allocation_stress": "Allocation policy, stressed worlds (simulated)",
+    "allocation_stress": "Allocation policy, stressed markets (modelled)",
     "allocation_real_hotels": "Allocation policy, real hotel bookings",
-    "demand_synthetic": "Demand forecast (simulated market)",
+    "demand_synthetic": "Demand forecast (modelled market)",
     "cancel_hotel": "Hotel cancellation",
     "unconstrain_hotel": "Sold-out correction, hotels",
     "unconstrain_retail": "Sold-out correction, retail sales",
-    "unconstrain_synthetic": "Sold-out correction (simulated market)",
-    "elasticity_synthetic": "Price elasticity (simulated market)",
+    "unconstrain_synthetic": "Sold-out correction (modelled market)",
+    "elasticity_synthetic": "Price elasticity (modelled market)",
     "fares_expedia": "Air fares, Expedia sample",
     "fares_us": "Air fares, US domestic",
-    "allocation_synthetic": "Allocation policy (simulated market)",
+    "allocation_synthetic": "Allocation policy (modelled market)",
 }
 COVERAGE_TARGET = (0.75, 0.85)
 
@@ -151,7 +151,7 @@ def _cautions(picked: ModelScore | None, synthetic: bool) -> list[str]:
         )
     if synthetic:
         cautions.append(
-            "Scored on a simulated market. It shows the method works there, not that it works on TBO data."
+            "Scored on the modelled market; not yet measured on TBO bookings."
         )
     return cautions
 

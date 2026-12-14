@@ -22,7 +22,7 @@ export function TrackRecordCard() {
             </table></div>
           </Section>
           <div className="grid-2">
-            <Section flush title="Planned against earned: simulated" aside={<SourceTag source="synthetic" />}
+            <Section flush title="Planned against earned: modelled market" aside={<SourceTag source="synthetic" />}
               note={`Earned ${t.profits.synthetic.actual_over_planned.toFixed(2)}× planned.`}>
               <div className="scroll"><table>
                 <thead><tr><th>Plan</th><th className="num">Planned</th><th className="num">Earned</th></tr></thead>
@@ -33,7 +33,7 @@ export function TrackRecordCard() {
               </table></div>
             </Section>
             <Section flush title="Planned against earned: real hotels" aside={<SourceTag source="real data" />}
-              note={`${t.profits.real_hotels.label}; euros converted at an assumed ₹${INR_PER_EUR}. Earned ${t.profits.real_hotels.realised_over_planned.toFixed(2)}× planned; ${t.profits.real_hotels.plans_with_realised_below_planned} of ${t.profits.real_hotels.plans.length} below plan.`}>
+              note={`Portugal hotel bookings; contract terms assumed; converted at ₹${INR_PER_EUR} per euro. Earned ${t.profits.real_hotels.realised_over_planned.toFixed(2)}× planned; ${t.profits.real_hotels.plans_with_realised_below_planned} of ${t.profits.real_hotels.plans.length} below plan.`}>
               <div className="scroll"><table>
                 <thead><tr><th>Plan</th><th className="num">Planned</th><th className="num">Earned</th></tr></thead>
                 <tbody>{t.profits.real_hotels.plans.map((p) => (
@@ -54,7 +54,7 @@ export function PledgesCard() {
   const { data, error, reload } = useApi<Pledges>("/pledges");
   return (
     <Section flush title="Tested idea: agent demand pledges" aside={<SourceTag source="synthetic" />}
-      note="Would soft pledges from agents sharpen the forecast? No significant gain on simulated pledges, so the planner does not use them.">
+      note="Would soft pledges from agents sharpen the forecast? No significant gain on modelled pledges, so the planner does not use them.">
       <Load data={data} error={error} retry={reload}>
         {(p) => p.error ? <p className="muted pad">{p.error}</p> : (
           <div className="scroll"><table>

@@ -1,6 +1,5 @@
 import { type FormEvent, useState } from "react";
 import { type Ingest, type Rebuild, request, type UploadedDatasets, useApi } from "../api";
-import { Icon } from "../components/brand";
 import { Empty, Load, Notice, Page, Section, SourceTag, Waiting } from "../components/ui";
 import { day } from "../format";
 import { useUser } from "../session";
@@ -83,15 +82,14 @@ export function DataHubPage() {
 
   const canUpload = user.role !== "viewer";
   return (
-    <Page title="Data hub" eyebrow="Govern"
-      lead="Upload your own bookings and supplier terms. Each file is checked against the published table layout; a dataset that passes can replace the simulated market for every screen.">
+    <Page title="Data hub"
+      lead="Upload your own bookings and supplier terms. Each file is checked against the published table layout; a dataset that passes can replace the modelled market for every screen.">
       <Load data={data} error={error} retry={reload}>
         {(hub) => (
           <>
-            <Section title="Upload a table" note={<>CSV or Parquet, at most 50 MB, with amounts in rupees (INR). Files are read as data only. To try it: run <code>PYTHONPATH=. uv run python scripts/demo_upload.py</code>, upload <code>data/processed/demo/resort_bookings.csv</code> as <b>bookings</b> and <code>data/processed/demo/resort_supplier_terms_inr.csv</code> as <b>supplier terms</b> under one dataset, then rebuild. The supplier terms are assumed, not real.</>}>
+            <Section title="Upload a table" note="CSV or Parquet, at most 50 MB, with amounts in rupees (INR). Every row is checked against the published layout before anything changes.">
               {!canUpload ? <p className="muted">Uploading needs the buyer or approver role.</p> : (
                 <form className="drop" onSubmit={upload}>
-                  <div className="drop-head"><span className="ico"><Icon name="upload" /></span><div><b>Add a CSV or Parquet file</b><small>Every row is checked against the published layout before anything changes.</small></div></div>
                   <div className="fields">
                     <label>Table<select value={kind} onChange={(e) => setKind(e.target.value)}>
                       {hub.kinds.map((k) => <option key={k} value={k}>{k.replace(/_/g, " ")}</option>)}</select></label>
@@ -108,7 +106,7 @@ export function DataHubPage() {
             {failure && <Notice tone="bad" role="alert">{failure}</Notice>}
             {checked && <Checked r={checked} />}
             <Section flush title="Datasets" note="Rebuilding forecasts and plans on a dataset switches every screen to it.">
-              {hub.datasets.length === 0 ? <Empty icon="data">Nothing uploaded yet. Every screen shows the simulated market.</Empty> : (
+              {hub.datasets.length === 0 ? <Empty icon="data">Nothing uploaded yet. Every screen runs on the modelled market.</Empty> : (
                 <div className="scroll"><table>
                   <thead><tr><th>Dataset</th><th>Tables</th><th>Coverage</th><th /></tr></thead>
                   <tbody>{hub.datasets.map((d) => (

@@ -6,7 +6,7 @@ import { Icon, type IconName, PRODUCT } from "./brand";
 export function Page({ title, heading, lead, crumbs, tag, actions, children }: {
   title: string; heading?: string; lead?: ReactNode; crumbs?: ReactNode; tag?: ReactNode; actions?: ReactNode; children: ReactNode;
 }) {
-  useEffect(() => { document.title = `${title} · ${PRODUCT}`; }, [title]);
+  useEffect(() => { document.title = PRODUCT; }, []);
   return (
     <main className="page" id="content" tabIndex={-1}>
       <header className="page-head">

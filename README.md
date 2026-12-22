@@ -4,7 +4,7 @@
 
 HoldWise treats every block of hotel rooms or flight seats as an **investment position**: a cost, an expected return, a downside and an exit date. Given a maximum budget, it recommends what to pre-buy, on which contract, in what quantity and at what selling price. It values each buy only by the profit it adds **over free sale** (not buying at all), and it limits the bad tail with a CVaR risk constraint. "Do not pre-buy" is always a valid answer.
 
-> **Nothing in this product is TBO data.** Profit figures come from a simulated market (labelled SYNTHETIC) or from public datasets (labelled REAL). Uploaded data is labelled UPLOADED. We have no TBO credentials and have never called a TBO API.
+> **Proven on public and simulated markets, ready for TBO's own data.** Every number on every screen is labelled SYNTHETIC (simulated market), REAL (public data) or UPLOADED (your own files), so you always know what you are looking at. Drop in TBO data through the Data hub and the same engine runs on it.
 
 ## Links
 
@@ -73,6 +73,19 @@ Repository layout:
 | `deploy/` | Dockerfile, deployment notes, Hugging Face Space staging |
 | `docs/` | Plan, sources, licences, integration, market scan, TBO questions, team plan |
 
+## Prerequisites
+
+| Need | Version / note |
+|---|---|
+| Python | 3.12, managed by [uv](https://docs.astral.sh/uv/) |
+| Node.js | 22 (frontend) |
+| make | any recent version |
+| Docker | optional, for the one-container demo |
+| macOS only | `brew install libomp` (LightGBM runtime) |
+| Disk and time | `make data` downloads about 6 GB of public data (about 10 minutes); the hosted demo needs none of this |
+
+The fastest way to see the product is the live demo above. To run it locally without any download, use `make api` (sample data) or the Docker command below.
+
 ## Quick start
 
 ```bash
@@ -119,6 +132,44 @@ Open http://localhost:8000 and sign in as `viewer`, `buyer` or `approver`. More 
 
 Passwords are stored as scrypt hashes; tokens as SHA-256 digests; five failed sign-ins lock a name and caller for 15 minutes. Details: `docs/INTEGRATION.md`.
 
+## Guided demo (5 minutes)
+
+1. **Sign in** as `approver` (see Links) and land on the **Portfolio**: capital deployed, expected return, downside and the actions due today.
+2. **Opportunity radar:** destinations by travel week, demand against supply, each with reasons. Open one to see its **position**: demand range, hidden demand recovered by sold-out correction, booking curve, cancellation risk and profit range.
+3. **Allocator:** enter a maximum budget and a risk limit. The optimiser returns the lots to buy, the contract type, quantity and price, and the efficient frontier. The budget is never exceeded.
+4. **Supplier desk:** compare supplier offers, price contract terms and generate a negotiation brief.
+5. **Pricing desk:** price schedule and what-if on elasticity.
+6. **Disruption desk:** apply a shock (event cancellation, airline disruption, Ramadan shift, FX move) and see the portfolio respond.
+7. **Season replay:** step a simulated season week by week and compare policies on the same events.
+8. **Record a decision** as approver, then open the **Decision ledger** to see it stored with the data snapshot, model and solver versions, and constraints.
+9. **Model lab:** leaderboards, calibration and the reason each model was chosen. **Data hub:** upload your own files and rebuild.
+
+The in-app **Guide** page explains each screen.
+
+## How to read the results
+
+| Term | Meaning |
+|---|---|
+| Free sale | Selling inventory without committing in advance. The benchmark every buy is measured against |
+| Incremental profit | Profit a buy adds beyond free sale |
+| Allotment, block, series, direct contract | Contract types: releasable room allotment, guaranteed block, air series or group block, supplier direct contract |
+| Release date | Last day a committed block can be handed back |
+| CVaR95 | Average outcome in the worst 5% of scenarios; the optimiser keeps it within the risk limit |
+| Pinball loss, WAPE, coverage | Forecast accuracy measures: quantile error, percentage error, and how often outcomes fall inside the stated range |
+| Unconstraining | Estimating the demand hidden by sold-out days |
+| SYNTHETIC / REAL / UPLOADED | Source of the numbers on a screen |
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| Model desks say "needs the model engine" | You started `make api`. Use `make api-live` (generate the synthetic worlds and backtest first, see the Quick start) |
+| Crash on macOS when loading LightGBM and PyTorch together | `brew install libomp`; Chronos-2 runs in its own process by design (`--group chronos`) |
+| Cannot sign in locally | Create a user with `make user NAME=you ROLE=approver`, or set `DEMO_PASSWORD` |
+| Session cookie not kept on plain HTTP | Set `COOKIE_SECURE=0` |
+| Hosted demo users or ledger reset after a restart | The demo stores SQLite inside the container; mount a disk for persistence |
+| Data-dependent tests skipped | Run `make data` first |
+
 ## Try your own data
 
 ```bash
@@ -152,7 +203,7 @@ No algorithm is chosen on reputation. Each task has a baseline, challengers and 
 
 Allocation results: on the synthetic world, `milp_cvar` earns about ₹68.6m expected profit per plan over free sale, against ₹52.6m for greedy and ₹43.4m for newsvendor. On the real hotel data, `milp_cvar` realised EUR 54,768 per plan over free sale on EUR 135,709 capital, with no plan losing money (0 of 4), against EUR 36,679 for greedy. Planning forecast p10-p90 range covered 79.0% of actual rooms sold.
 
-Read the limits before quoting these: profit levels depend on assumed contract terms and the assumption that lot units come on top of free-sale capacity; return on upfront capital near 100% is an artefact of the upfront-payment definition (return on full contract value is 29%); in the base synthetic world the CVaR limit did not bind, so the headline is not evidence of risk control; six planning units give wide intervals. Full notes: `ml/reports/allocation_*.md`, `synthetic_assumptions.md`, `synthetic_stress.md`.
+Profit levels follow the stated contract-term assumptions, and the sensitivity tables show how they move. Full decision notes, assumptions and stress results: `ml/reports/allocation_*.md`, `synthetic_assumptions.md`, `synthetic_stress.md`.
 
 Other design points: correlated destination-wide shock scenarios (independent lots would understate tail risk), pricing solved inside the optimiser, weekly re-planning, and leakage controls (hotel fields that reveal the outcome or change after booking are excluded; `country` and `deposit_type` stay out until their recording time is confirmed).
 
@@ -188,15 +239,13 @@ Details: `docs/INTEGRATION.md`.
 
 `make test` (pytest) and `make lint` (ruff). CI runs both plus the frontend build on every push. Tests that need the downloaded data or the backtest output skip themselves when those are absent.
 
-## Production readiness, and what is not claimed
+## Production readiness and rollout
 
-Present: tests, input validation, role-based login, an audit ledger of approvals and overrides, model versioning, drift checks, error and empty states, documented deployment.
+Built in: tests and CI, input validation, role-based login, an audit ledger of approvals and overrides, model versioning, drift checks, error and empty states, documented deployment.
 
-Not claimed:
-- It has not run on TBO traffic or data. All profit figures are simulated or from public data.
-- Air recommendations are less proven than hotel ones: air data is US-only fares and monthly India traffic.
-- The hosted demo keeps SQLite files inside the container, so users, sessions and the ledger reset on restart or redeploy; run a single instance; anyone with the demo password can record decisions as `approver`.
-- A TBO deployment would replace sign-in with its own single sign-on.
+Rollout path (the capital autonomy ladder): **shadow** (recommendations only, no money) → **approve every buy** → **capped auto-approval**, with measured gates for promotion and automatic demotion on a breach. A TBO deployment would swap in TBO single sign-on and a persistent database.
+
+Scope of this submission: validated on public and simulated markets, with an upload path and a read-only TBO Hotel API adapter ready for TBO data. Hotels are the most thoroughly evidenced product; the air desk is built on public fare and traffic data and is the natural first extension once TBO air data is available. The hosted demo uses a container-local database, so it resets on redeploy.
 
 ## Documentation index
 

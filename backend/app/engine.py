@@ -115,6 +115,8 @@ class ModelEngine:
 
         with self.lock:
             service._planning_inputs()
+            self.impl.ctx()  # supplier desk and negotiation brief use it; a cold build takes ~20 s
+            service._nights()
         self.monitor()  # the position monitor and action inbox open instantly
 
     @staticmethod

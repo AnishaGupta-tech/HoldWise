@@ -42,6 +42,7 @@ export async function request<T>(path: string, body?: unknown): Promise<T> {
     ? { method: "POST", body }
     : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   if (response.status === 401 && path !== "/login" && path !== "/signup" && path !== "/me") window.location.reload();
+  if (path === "/login" || path === "/signup" || path === "/logout") clearCache();
   if (!response.ok) {
     const detail = await response.json().then((b: { detail?: unknown }) => b.detail).catch(() => undefined);
     throw new Error(typeof detail === "string" ? detail : `Request failed (${response.status})`);
@@ -49,20 +50,52 @@ export async function request<T>(path: string, body?: unknown): Promise<T> {
   return (response.status === 204 ? undefined : await response.json()) as T;
 }
 
-/** GET `path` (nothing while it is null). */
+const CACHE_PREFIX = "hw:";
+const memory = new Map<string, unknown>();
+
+function cached<T>(path: string): T | undefined {
+  if (memory.has(path)) return memory.get(path) as T;
+  try {
+    const stored = sessionStorage.getItem(CACHE_PREFIX + path);
+    if (stored) { const value = JSON.parse(stored) as T; memory.set(path, value); return value; }
+  } catch { /* storage unavailable or full: run without the saved copy */ }
+  return undefined;
+}
+
+function remember(path: string, value: unknown) {
+  memory.set(path, value);
+  try { sessionStorage.setItem(CACHE_PREFIX + path, JSON.stringify(value)); } catch { /* too large: memory only */ }
+}
+
+/** Forget saved responses (on sign-in or sign-out, so nobody sees another user's data). */
+export function clearCache() {
+  memory.clear();
+  try {
+    Object.keys(sessionStorage).filter((k) => k.startsWith(CACHE_PREFIX)).forEach((k) => sessionStorage.removeItem(k));
+  } catch { /* nothing to clear */ }
+}
+
+/**
+ * GET `path` (nothing while it is null). Shows the last response for the path straight away,
+ * then replaces it when the fresh one arrives. A failed refresh keeps the last response on screen.
+ */
 export function useApi<T>(path: string | null) {
-  const [data, setData] = useState<T>();
-  const [error, setError] = useState<string>();
+  const [state, setState] = useState<{ path: string | null; data?: T; error?: string }>(
+    () => ({ path, data: path === null ? undefined : cached<T>(path) }),
+  );
   const [version, setVersion] = useState(0);
   useEffect(() => {
     let stale = false;
-    setError(undefined);
-    if (path === null) return;
+    if (path === null) { setState({ path, data: undefined }); return; }
+    setState((old) => (old.path === path ? { ...old, error: undefined } : { path, data: cached<T>(path) }));
     request<T>(path)
-      .then((value) => { if (!stale) setData(value); })
-      .catch((reason: Error) => { if (!stale) setError(reason.message); });
+      .then((value) => { remember(path, value); if (!stale) setState({ path, data: value }); })
+      .catch((reason: Error) => { if (!stale) setState((old) => ({ path, data: old.path === path ? old.data : cached<T>(path), error: reason.message })); });
     return () => { stale = true; };
   }, [path, version]);
   const reload = useCallback(() => setVersion((v) => v + 1), []);
-  return { data, error, reload };
+  const current = state.path === path;
+  const data = current ? state.data : path === null ? undefined : cached<T>(path);
+  // With a saved copy on screen a failed refresh is not an error page.
+  return { data, error: current && data === undefined ? state.error : undefined, reload };
 }

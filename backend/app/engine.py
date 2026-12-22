@@ -1,5 +1,6 @@
 """Boundary between the product and the models. The ML track implements `Engine`."""
 
+import logging
 import threading
 import time
 from datetime import date
@@ -121,7 +122,7 @@ class ModelEngine:
         try:  # the fare outlook fits a model on 1.6 m rows at its first call; do it now
             self.fare_outlook("DFW-ORD")
         except Exception:  # the screen still works, only its first call is slow
-            pass
+            logging.getLogger(__name__).exception("fare outlook warm-up failed")
 
     @staticmethod
     def _readable(position: dict) -> dict:

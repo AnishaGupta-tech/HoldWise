@@ -118,6 +118,10 @@ class ModelEngine:
             self.impl.ctx()  # supplier desk and negotiation brief use it; a cold build takes ~20 s
             service._nights()
         self.monitor()  # the position monitor and action inbox open instantly
+        try:  # the fare outlook fits a model on 1.6 m rows at its first call; do it now
+            self.fare_outlook("DFW-ORD")
+        except Exception:  # the screen still works, only its first call is slow
+            pass
 
     @staticmethod
     def _readable(position: dict) -> dict:

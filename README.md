@@ -216,4 +216,4 @@ Not claimed:
 
 ## Team
 
-Team BlackBox. Track A (data, simulation, models, optimiser, backtest): Vibhor. Track B (API, database, screens, integrations, deployment): Anisha Gupta.
+Team BlackBox.

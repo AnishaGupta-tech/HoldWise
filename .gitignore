@@ -12,3 +12,4 @@ dist/
 mlruns/
 .DS_Store
 build/
+.claude/

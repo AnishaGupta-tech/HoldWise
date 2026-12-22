@@ -66,7 +66,7 @@ Extras (alerts, supplier scorecard, agent demand pledges, buyer copilot) are pic
 ## Setup
 
 ```bash
-git clone https://github.com/AnishaGupta-tech/prebuy-iq.git && cd prebuy-iq
+git clone https://github.com/AnishaGupta-tech/HoldWise.git && cd HoldWise
 brew install libomp   # macOS only
 make setup && make data && make test
 ```

@@ -50,7 +50,7 @@ Client configuration:
   "mcpServers": {
     "inventory-desk": {
       "command": "uv",
-      "args": ["run", "--directory", "/path/to/prebuy-iq", "python", "-m", "app.mcp_server"],
+      "args": ["run", "--directory", "/path/to/HoldWise", "python", "-m", "app.mcp_server"],
       "env": { "PYTHONPATH": "backend", "INVENTORY_TOKEN": "paste-token-here" }
     }
   }

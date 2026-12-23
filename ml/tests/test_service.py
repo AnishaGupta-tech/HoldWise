@@ -481,3 +481,36 @@ def test_fare_outlook_says_so_when_the_data_is_absent(engine, monkeypatch, tmp_p
     monkeypatch.setattr(aviation, "US_FARES", tmp_path / "missing.parquet")
     result = engine.fare_outlook("DFW-ORD")
     assert "not on this server" in result["error"] and result["routes"] == []
+
+
+def test_concurrent_first_requests_build_the_planning_inputs_once(engine, monkeypatch):
+    """On a 1 GB host, parallel builds ran out of memory (Railway 502s on 22 Dec)."""
+    import threading
+    import time
+
+    real = service._planning_inputs()
+    calls = []
+
+    def slow_build(seed, origin):
+        calls.append(1)
+        time.sleep(0.3)
+        return real
+
+    service._planning_inputs.cache_clear()
+    monkeypatch.setattr(service.backtest, "plan_inputs", slow_build)
+    threads = [threading.Thread(target=service._planning_inputs) for _ in range(5)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert len(calls) == 1 and service._planning_inputs() is real
+
+
+def test_release_share_from_memory_matches_the_planner():
+    from engine import plan
+
+    for product_type in ("hotel", "air"):
+        for days in (7, 21, 30, 60):
+            assert service._release_share(product_type, days) == plan.release_share(
+                service.SEED, service.ORIGIN, product_type, days
+            )

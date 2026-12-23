@@ -17,8 +17,9 @@ upload (engine/upload.py). Synthetic contract terms are assumptions
 
 import itertools
 import json
+import threading
 import time
-from functools import cache
+from functools import cache, wraps
 from pathlib import Path
 
 import numpy as np
@@ -118,7 +119,9 @@ class ModelEngine:
     # ----- context -----------------------------------------------------------------------------
     def ctx(self) -> dict:
         if self._ctx is None:
-            self._ctx = _synthetic_context(self.plan)
+            with _BUILD:  # concurrent first requests wait for one build instead of each building
+                if self._ctx is None:
+                    self._ctx = _synthetic_context(self.plan)
         return self._ctx
 
     def _lot_profit(
@@ -1196,23 +1199,28 @@ class ModelEngine:
 
     # ----- 2f. why this forecast -----------------------------------------------------------------
     def _explainer(self):
-        """The planner's p50 demand model and forecast panel for the current data (cached)."""
+        """The planner's p50 demand model and forecast panel for the current data (cached;
+        concurrent first callers wait for one fit)."""
+        ctx = self.ctx()
+        with _BUILD:
+            if self._explain is None or self._explain[0] is not ctx:
+                self._explain = (ctx, *self._fit_explainer(ctx))
+        return self._explain[1], self._explain[2]
+
+    def _fit_explainer(self, ctx):
         import lightgbm as lgb
 
         from ml.tasks import demand
 
-        ctx = self.ctx()
-        if self._explain is None or self._explain[0] is not ctx:
-            if self.source == "synthetic":
-                train, test = plan.demand_panels(SEED, ORIGIN)
-            else:
-                train, test = ctx["panels"]
-            model = lgb.LGBMRegressor(
-                objective="quantile", alpha=0.5, random_state=0, verbose=-1, **plan.LGB_PARAMS
-            )
-            model.fit(train[demand.FEATURES], train["y"])
-            self._explain = (ctx, model, test)
-        return self._explain[1], self._explain[2]
+        if self.source == "synthetic":
+            train, test = plan.demand_panels(SEED, ORIGIN)
+        else:
+            train, test = ctx["panels"]
+        model = lgb.LGBMRegressor(
+            objective="quantile", alpha=0.5, random_state=0, verbose=-1, **plan.LGB_PARAMS
+        )
+        model.fit(train[demand.FEATURES], train["y"])
+        return model, test
 
     def explain(self, position_id: str) -> dict:
         """Why the demand forecast for a lot is what it is: the planner's p50 model (LightGBM,
@@ -1951,13 +1959,30 @@ def _section(text: str, label: str) -> str:
     return match.group(1).strip() if match else ""
 
 
-@cache
+_BUILD = threading.RLock()  # one build of the large cached inputs at a time (memory)
+
+
+def _once(fn):
+    """`functools.cache` that also makes concurrent first callers wait for one computation:
+    on a 1 GB host, parallel builds of the planning inputs ran out of memory."""
+    cached = cache(fn)
+
+    @wraps(fn)
+    def wrapper(*args):
+        with _BUILD:
+            return cached(*args)
+
+    wrapper.cache_clear = cached.cache_clear
+    return wrapper
+
+
+@_once
 def _planning_inputs() -> dict:
     """Synthetic planning inputs (lots, scenarios, candidates); cached for warm calls."""
     return backtest.plan_inputs(SEED, ORIGIN)
 
 
-@cache
+@_once
 def _nights() -> pd.DataFrame:
     b = synth.load(SEED, "bookings")
     return pd.DataFrame(
@@ -1971,14 +1996,24 @@ def _nights() -> pd.DataFrame:
     )
 
 
-@cache
+@_once
 def _products() -> pd.DataFrame:
     return synth.load(SEED, "products").set_index("product_key")
 
 
+@_once
+def _leads(product_type: str) -> np.ndarray:
+    """Lead days of finished, kept bookings before the as-of date, from the bookings already in
+    memory (`_nights`); plan.release_share reads the bookings file on every call."""
+    n = _nights()
+    past = n[(n["night"] < ORIGIN) & n["cancel_date"].isna() & (n["product_type"] == product_type)]
+    return (past["night"] - past["booking_date"]).dt.days.to_numpy()
+
+
 @cache
 def _release_share(product_type: str, days: int) -> float:
-    return plan.release_share(SEED, ORIGIN, product_type, days)
+    """Same value as plan.release_share(SEED, ORIGIN, product_type, days) (tested)."""
+    return float((_leads(product_type) > days).mean())
 
 
 def _synthetic_context(plan_table: pd.DataFrame) -> dict:

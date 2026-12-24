@@ -93,7 +93,7 @@ function SignIn({ onDone }: { onDone: (user: User) => void }) {
               ))}
             </fieldset>
           )}
-          {!creating && <small className="hint">Demo sign-in: username <b>approver</b>, password <b>HoldWise@2026</b></small>}
+          {!creating && <div className="demo-creds" role="note"><b>Demo sign-in</b><span>Username: <code>approver</code></span><span>Password: <code>HoldWise@2026</code></span></div>}
           {error && <p role="alert" className="form-error"><Icon name="alert" size={15} />{error}</p>}
           <button className="button primary" disabled={busy}>
             {busy ? (creating ? "Creating account…" : "Signing in…") : (creating ? "Create account" : "Sign in")}

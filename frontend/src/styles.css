@@ -749,3 +749,6 @@ details.table-view table { font-size: 12.5px; }
 @container (max-width: 470px) {
   .barlist li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 }
+
+.demo-creds{display:flex;flex-direction:column;gap:3px;padding:10px 12px;margin:2px 0 4px;border:1px solid #c3cfe6;border-left:3px solid #F26B25;border-radius:6px;background:#E6ECF8;color:#021851;font-size:13px}
+.demo-creds code{font-family:ui-monospace,Menlo,monospace;font-weight:600}

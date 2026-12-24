@@ -11,8 +11,6 @@ HoldWise treats every block of hotel rooms or flight seats as an **investment po
 | | |
 |---|---|
 | Live demo | https://holdwise-tbo.vercel.app (web app on Vercel; API on Railway at `https://inventory-desk-production.up.railway.app`, health check `/api/health`) |
-| Demo video | **TODO: paste link** |
-| 10-slide deck | **TODO: paste link or path** |
 | Code | https://github.com/AnishaGupta-tech/HoldWise |
 | Demo sign-in | **TODO: state the viewer / buyer / approver password you set as `DEMO_PASSWORD`, or how judges get one.** Self-service sign-up is off on the hosted demo |
 

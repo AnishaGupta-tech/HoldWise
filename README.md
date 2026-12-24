@@ -254,9 +254,6 @@ Scope of this submission: validated on public and simulated markets, with an upl
 | `docs/DATA_LICENSES.md` | Licence log and how each dataset is used |
 | `docs/MARKET_AND_DIFFERENTIATION.md` | Competitor scan (vendor pages only) and differentiators |
 | `docs/INTEGRATION.md` | Roles, TBO API adapter, MCP tools |
-| `docs/TBO_QUESTIONS.md` | Questions drafted for TBO (not sent) |
-| `docs/TEAM_PLAN.md` | Team tracks and schedule |
-| `docs/DATASET_SEARCH.md` | Datasets considered and not used |
 | `ml/README.md` | Full model-run guide |
 | `deploy/README.md` | Container demo |
 | `contracts/schema.md` | Canonical data tables |

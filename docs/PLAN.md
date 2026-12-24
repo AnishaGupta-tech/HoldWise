@@ -31,7 +31,7 @@ Done: research, source register, market scan, TBO questions (not sent), phase 0 
 | Portugal hotels 2023-26 (Zenodo) | Access request pending |
 | Holidays, weather, FX; synthetic TBO-like data | Phase 1 |
 
-Licences and caveats: `DATA_LICENSES.md`. Not used: `DATASET_SEARCH.md`.
+Licences and caveats: `DATA_LICENSES.md`.
 
 ## 0. Concept
 
@@ -67,7 +67,6 @@ Free sale (do not pre-buy) is always a valid answer.
 
 - Facts, grades and page numbers: [docs/SOURCES.md](docs/SOURCES.md)
 - Competitors, differentiators, integration levels, engineering targets: [docs/MARKET_AND_DIFFERENTIATION.md](docs/MARKET_AND_DIFFERENTIATION.md)
-- Questions for TBO: [docs/TBO_QUESTIONS.md](docs/TBO_QUESTIONS.md)
 
 Core objective: **incremental** risk-adjusted profit over free sale, within the maximum budget.
 

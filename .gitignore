@@ -13,3 +13,6 @@ mlruns/
 .DS_Store
 build/
 .claude/
+
+# Submission files, kept locally only
+docs/BlackBox_TBO_*

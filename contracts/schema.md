@@ -177,7 +177,7 @@ fills and which only the synthetic world can provide.
 | cancelled_at | `reservation_status_date` when cancelled | Outcome |
 | cost_price, cancel_deadline, lot_id | not available | Synthetic world only |
 
-`searches`, `inventory_snapshots` and `supplier_terms` have no public source joined to bookings
-(`docs/DATASET_SEARCH.md`, "Still not found"); they come from the synthetic world or from TBO.
+`searches`, `inventory_snapshots` and `supplier_terms` have no public source joined to bookings;
+they come from the synthetic world or from TBO.
 Partial real proxies: US and India fare snapshots feed `inventory_snapshots.price` for air;
 Inside Airbnb calendars give a destination-level availability signal, not supplier inventory.
